@@ -69,23 +69,23 @@ sttc	::llc::err_t	queryGetDetail
 	}
 	else {
 		const ::llc::SJSONFile								& currentDBBlock					= *databaseToRead.Val.Blocks[blockIndex];
-		const s2_t										indexRecordNode						= ::llc::jsonArrayValueGet(*currentDBBlock.Reader.Tree[0], nodeIndex);
+		const s2_t										indexRecordNode						= ::llc::jsonArrayValueGet(*currentDBBlock.Reader[0], nodeIndex);
 		const ::llc::vcst_t						fieldToExpand						= query.ExpansionKeys[idxExpand];
 		const s2_t										indexValueNode						= ::llc::jsonObjectValueGet(currentDBBlock.Reader, (u2_t )indexRecordNode, {fieldToExpand.begin(), fieldToExpand.size()});
-		const ::llc::vcst_t						currentRecordView					= currentDBBlock.Reader.View[indexRecordNode];
+		const ::llc::vcst_t						currentRecordView					= currentDBBlock.Reader.Reader.View[indexRecordNode];
 		if(0 > indexValueNode) {
 			info_printf("Cannot expand field. Field not found: %.*s.", LLC_VIEW_ARGS(fieldToExpand));
 			if_fail_fef(output.append(currentRecordView), "%s", "Out of memory?");
 		}
 		else {
-			const ::llc::JSON_TYPE							refNodeTYpe								= currentDBBlock.Reader.Token[indexValueNode].Type;
+			const ::llc::JSON_TYPE							refNodeTYpe								= currentDBBlock.Reader.Reader[indexValueNode].Type;
 			if(::llc::JSON_TYPE_INTEGER != refNodeTYpe && ::llc::JSON_TYPE_ARRAY != refNodeTYpe) {
 				info_printf("Invalid value type: %s.", ::llc::get_value_label(refNodeTYpe).begin());
 				if_fail_fef(output.append(currentRecordView), "%s", "Out of memory?");
 			}
 			else if(::llc::JSON_TYPE_INTEGER == refNodeTYpe) {
 				s3_t											nextTableRecordIndex				= -1LL;
-				const ::llc::vcst_t					digitsToDetailView					= currentDBBlock.Reader.View[indexValueNode];
+				const ::llc::vcst_t					digitsToDetailView					= currentDBBlock.Reader.Reader.View[indexValueNode];
 				if_fail_fef(::llc::parseIntegerDecimal(digitsToDetailView, nextTableRecordIndex), "%s", "Out of memory?");
 
 				const char										* appendStart						= currentRecordView.begin();
@@ -111,16 +111,16 @@ sttc	::llc::err_t	queryGetDetail
 			}
 			else {
 				const char					* appendStart						= currentRecordView.begin();
-				const ::llc::vcst_t			arrayToDetailView					= currentDBBlock.Reader.View[indexValueNode];
+				const ::llc::vcst_t			arrayToDetailView					= currentDBBlock.Reader.Reader.View[indexValueNode];
 				const char					* appendStop						= arrayToDetailView.begin();
 				if_fail_fef(output.append(appendStart, (u2_t )(appendStop - appendStart)), "%s", "Out of memory?");
 				if_fail_fef(output.push_back('['), "%s", "Out of memory?");
-				const ::llc::SJSONNode		& arrayNode							= *currentDBBlock.Reader.Tree[indexValueNode];
+				const ::llc::SJSONNode		& arrayNode							= *currentDBBlock.Reader[indexValueNode];
 				bool						bFound								= false;
-				for(u2_t  iRef = 0, refCount = ::llc::jsonArraySize(*currentDBBlock.Reader.Tree[indexValueNode]); iRef < refCount; ++iRef) {
+				for(u2_t  iRef = 0, refCount = ::llc::jsonArraySize(*currentDBBlock.Reader[indexValueNode]); iRef < refCount; ++iRef) {
 					u3_t 					nextTableRecordIndex					= (u3_t )-1LL;
 					const ::llc::err_t		indexArrayElement						= ::llc::jsonArrayValueGet(arrayNode, iRef);
-					const ::llc::vcst_t			digitsToDetailView						= currentDBBlock.Reader.View[indexArrayElement];
+					const ::llc::vcst_t			digitsToDetailView						= currentDBBlock.Reader.Reader.View[indexArrayElement];
 					if_fail_fef(::llc::parseIntegerDecimal(digitsToDetailView, nextTableRecordIndex), "%s", "Out of memory?");
 					for(u2_t  iDB = 0; iDB < databases.size(); ++iDB) {
 						::blt::TNamedBlitterDB							& nextTable							= databases[iDB];
@@ -322,8 +322,8 @@ sttc	s3_t			pushNewBlock
 		::llc::pobj<::llc::SJSONFile>	newBlock;
 		newBlock->Bytes.push_back('[');
 		loadCache.Deflated.clear();
-		if_true_fef(0 == recordToAdd.Tree.size(), "Invalid json record! %s.", "Forgot to build the reader from the record?")
-		if_fail_fef(::llc::jsonWrite(recordToAdd[0], recordToAdd.View, *(::llc::string*)&loadCache.Deflated), "Failed to write json record! %s", "Invalid format?");
+		if_true_fef(0 == recordToAdd.Reader.Tree.size(), "Invalid json record! %s.", "Forgot to build the reader from the record?")
+		if_fail_fef(::llc::jsonWrite(recordToAdd[0], recordToAdd.Reader.View, *(::llc::string*)&loadCache.Deflated), "Failed to write json record! %s", "Invalid format?");
 		if_fail_fe(newBlock->Bytes.append(loadCache.Deflated.as<sc_c>()));
 		newBlock->Bytes.push_back(']');
 		if_fail_fef(::llc::jsonParse(newBlock->Reader, newBlock->Bytes), "%s", "Failed to parse new block.");
@@ -351,8 +351,8 @@ sttc	s3_t			pushNewBlock
 		newBlock.Reader.Reset();
 		newBlock.Bytes.push_back('[');
 		loadCache.Deflated.clear();
-		if_true_fef(0 == recordToAdd.Tree.size(), "Invalid json record! %s.", "Forgot to build the reader from the record?")
-		if_fail_fef(::llc::jsonWrite(recordToAdd[0], recordToAdd.View, *(::llc::string*)&loadCache.Deflated), "Failed to write json record! %s", "Invalid format?");
+		if_true_fef(0 == recordToAdd.Reader.Tree.size(), "Invalid json record! %s.", "Forgot to build the reader from the record?")
+		if_fail_fef(::llc::jsonWrite(recordToAdd[0], recordToAdd.Reader.View, *(::llc::string*)&loadCache.Deflated), "Failed to write json record! %s", "Invalid format?");
 		if_fail_fe(newBlock.Bytes.append(loadCache.Deflated.as<sc_c>()));
 		if_fail_fe(newBlock.Bytes.push_back(']'));
 		if_fail_fef(::llc::jsonParse(newBlock.Reader, newBlock.Bytes), "%s", "Failed to parse new block.");
@@ -366,6 +366,7 @@ sttc	s3_t			pushNewBlock
 	return idNewBlock * (u3_t )database.Val.BlockSize;
 }
 
+
 sttc	s3_t								appendRecord
 	( ::llc::SLoadCache								& loadCache
 	, ::blt::SDatabase								& database
@@ -374,45 +375,45 @@ sttc	s3_t								appendRecord
 	) {
 	loadCache.Deflated.clear();
 	loadCache.Deflated.push_back(',');
-	if_fail_fef(::llc::jsonWrite(recordToAdd.Tree[0], recordToAdd.View, *(::llc::asc_t*)&loadCache.Deflated), "Failed to write json record! %s", "Invalid format?");
+	if_fail_fef(::llc::jsonWrite(recordToAdd[0], recordToAdd.Reader.View, *(::llc::asc_t*)&loadCache.Deflated), "indexBlock:%i", indexBlock);
 	::llc::SJSONFile									& block				= *database.Blocks[indexBlock];
 	const u2_t 										insertPos			= block.Bytes.size() - 1;
-	const u2_t 										indexOfToken		= block.Reader.Token.size();
+	const u2_t 										indexOfToken		= block.Reader.Reader.Token.size();
 	if_fail_fe(block.Bytes.insert(insertPos, loadCache.Deflated.as<sc_c>()));
-	::llc::SJSONReaderState								& stateReader										= block.Reader.StateRead;
-	block.Reader.Token[0].Span.End					= block.Reader.Token[0].Span.Begin;
-	stateReader.Escaping							= false;
-	stateReader.ExpectingSeparator					= true;
-	stateReader.InsideString						= false;
+	::llc::SJSONReaderState								& stateReader										= block.Reader.Reader.State;
+	block.Reader.Reader[0].Span.End					= block.Reader.Reader[0].Span.Begin;
+	stateReader.Flags.Escaping							= false;
+	stateReader.Flags.ExpectingSeparator					= true;
+	stateReader.Flags.InsideString						= false;
 	stateReader.NestLevel							= 1;
 	stateReader.IndexCurrentElement					= 0;
-	stateReader.CurrentElement						= &block.Reader.Token[stateReader.IndexCurrentElement];
-	stateReader.DoneReading							= false;
+	stateReader.CurrentElement						= &block.Reader.Reader[stateReader.IndexCurrentElement];
+	stateReader.Flags.DoneReading							= false;
 	for(stateReader.IndexCurrentChar = insertPos; stateReader.IndexCurrentChar < (s2_t)block.Bytes.size(); ++stateReader.IndexCurrentChar) {
 		if_fail_fef(::llc::jsonParseStep(block.Reader, block.Bytes), "%s", "Parse step failed.");
-		if_true_bif(stateReader.DoneReading, "%i json characters read.", stateReader.IndexCurrentChar + 1);
+		if_true_bif(stateReader.Flags.DoneReading, "%i json characters read.", stateReader.IndexCurrentChar + 1);
 	}
 	if_true_fef(stateReader.NestLevel, "Nest level: %i (Needs to be zero).", stateReader.NestLevel);
-	block.Reader.View.resize(block.Reader.Token.size());
-	for(u2_t  iView = 0; iView < block.Reader.Token.size(); ++iView) {
-		::llc::SJSONToken												& currentElement									= block.Reader.Token[iView];
-		block.Reader.View[iView]									= ::llc::vcst_t{(sc_c*)&block.Bytes[currentElement.Span.Begin], currentElement.Span.End - currentElement.Span.Begin};
-		if_fail_fe(block.Bytes.slice(block.Reader.View[iView], currentElement.Span.Begin, currentElement.Span.End - currentElement.Span.Begin));
+	block.Reader.Reader.View.resize(block.Reader.Reader.Token.size());
+	for(u2_t  iView = 0; iView < block.Reader.Reader.Token.size(); ++iView) {
+		::llc::SJSONToken												& currentElement									= block.Reader.Reader[iView];
+		block.Reader.Reader.View[iView]									= ::llc::vcst_t{(sc_c*)&block.Bytes[currentElement.Span.Begin], currentElement.Span.End - currentElement.Span.Begin};
+		if_fail_fe(block.Bytes.slice(block.Reader.Reader.View[iView], currentElement.Span.Begin, currentElement.Span.End - currentElement.Span.Begin));
 	}
-	block.Reader.Tree.resize(block.Reader.Token.size());
-	for(u2_t  iToken = indexOfToken; iToken < block.Reader.Token.size(); ++iToken) {
-		::llc::pobj<::llc::SJSONNode>	& pcurrentNode				= block.Reader.Tree[iToken];
-		pcurrentNode->Token			= &block.Reader.Token[iToken];
+	block.Reader.Reader.Tree.resize(block.Reader.Reader.Token.size());
+	for(u2_t  iToken = indexOfToken; iToken < block.Reader.Reader.Token.size(); ++iToken) {
+		::llc::pobj<::llc::SJSONNode>	& pcurrentNode				= block.Reader[iToken];
+		pcurrentNode->Token			= &block.Reader.Reader[iToken];
 		::llc::SJSONNode				& currentNode				= *pcurrentNode;
 		currentNode.ObjectIndex		= iToken;
 		//if(-1 != currentNode.Token->ParentIndex)
-		//	currentNode.Parent							= block.Reader.Tree[currentNode.Token->ParentIndex];
+		//	currentNode.Parent							= block.Reader[currentNode.Token->ParentIndex];
 	}
 	//const s2_t										idxRecordNode			= ::llc::jsonArrayValueGet(block.Reader, 0, ::llc::jsonArraySize(block.Reader, 0) - 1);
-	::llc::pobj<::llc::SJSONNode>	& recordNode			= block.Reader.Tree[indexOfToken];
+	::llc::pobj<::llc::SJSONNode>	& recordNode			= block.Reader[indexOfToken];
 	if(-1 != recordNode->Token->ParentIndex)
-		recordNode->Parent			= block.Reader.Tree[recordNode->Token->ParentIndex];
-	::llc::SJSONNode				& arrayNode				= *block.Reader.Tree[0];
+		recordNode->Parent			= block.Reader[recordNode->Token->ParentIndex];
+	::llc::SJSONNode				& arrayNode				= *block.Reader[0];
 	arrayNode.Children.push_back(recordNode);
 	//::llc::jsonTreeRebuild(block.Reader.Token, block.Reader.Tree);
 	//block.Reader.Reset();

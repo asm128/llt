@@ -40,7 +40,7 @@ sttc	::llc::err_t	llsWrite			(::llc::vcst_t message, FILE * stream = stdout) {
 
 sttc	::llc::err_t	llsRespond			(cnst ::llc::SJSONReader & reader, ::llc::err_t id, ::llc::vcst_t body, SRelayPeer * peer = nullptr) {
 	::llc::string response = "{\"jsonrpc\":\"2.0\",\"id\":";
-	if_fail_fe(::llc::jsonWrite(reader.Tree[(::llc::u2_t)id], reader.View, response));
+	if_fail_fe(::llc::jsonWrite(reader[(::llc::u2_t)id], reader.Reader.View, response));
 	if_fail_fe(::llc::append_strings(response, ',', body, "}\n"));
 	rtrn peer ? relayQueue(*peer, response) : llsWrite(response);
 }
@@ -50,7 +50,7 @@ sttc llc::err_t llsStatus(cnst llc::SJSONReader & reader, llc::err_t id, SApplic
 	if(field < 0)
 		rtrn llsRespond(reader, id, "\"error\":{\"code\":-32602,\"message\":\"Provide the original build request id.\"}", peer);
 	llc::string target, body;
-	if_fail_fe(llc::jsonWrite(reader.Tree[(llc::u2_t)field], reader.View, target));
+	if_fail_fe(llc::jsonWrite(reader[(llc::u2_t)field], reader.Reader.View, target));
 	{
 		llc::lock_guard guard(app.Lock);
 		for(cnst SBuildJob & job : app.Jobs) {
@@ -179,7 +179,7 @@ sttc	::llc::err_t	llsRequest			(::llc::SJSONReader & reader, ::llc::vcst_t reque
 			rtrn llsRespond(reader, id, "\"error\":{\"code\":-32602,\"message\":\"Unknown tool.\"}", peer);
 		SBuildJob job;
 		job.Peer = route;
-		if_fail_fe(llc::jsonWrite(reader.Tree[(llc::u2_t)id], reader.View, job.Id));
+		if_fail_fe(llc::jsonWrite(reader[(llc::u2_t)id], reader.Reader.View, job.Id));
 		if_fail_fe(job.Request.append(request));
 		{
 			llc::lock_guard guard(app->Lock);

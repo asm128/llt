@@ -34,7 +34,7 @@ sttc	::llc::err_t	lcpWrite			(::llc::vcst_t message, FILE * stream = stdout) {
 
 sttc	::llc::err_t	lcpRespond			(cnst ::llc::SJSONReader & reader, ::llc::err_t id, ::llc::vcst_t body) {
 	::llc::string response = "{\"jsonrpc\":\"2.0\",\"id\":";
-	if_fail_fe(::llc::jsonWrite(reader.Tree[(::llc::u2_t)id], reader.View, response));
+	if_fail_fe(::llc::jsonWrite(reader[(::llc::u2_t)id], reader.Reader.View, response));
 	if_fail_fe(::llc::append_strings(response, ',', body, "}\n"));
 	rtrn ::lcpWrite(response);
 }

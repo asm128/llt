@@ -34,7 +34,7 @@ GDEFINE_ENUM_VALUED(TEST_REASON_RESULT, JSON_CONTENT	, 6, "The JSON loaded by Bl
 	::llc::SJSONReader sourceReader;
 	if_fail_fe(::llc::jsonParse(sourceReader, inputJSON));
 	::llc::string expectedJSON;
-	if_fail_fe(::llc::jsonWrite(sourceReader.Tree[0], sourceReader.View, expectedJSON));
+	if_fail_fe(::llc::jsonWrite(sourceReader[0], sourceReader.Reader.View, expectedJSON));
 
 	for(cnst SModeCase & mode : modes) {
 		cnst ::llc::err_t writeResult = ::llc::fileFromMemory(outputFolder, mode.InputFile, inputJSON.as<u0_c>());
@@ -67,7 +67,7 @@ GDEFINE_ENUM_VALUED(TEST_REASON_RESULT, JSON_CONTENT	, 6, "The JSON loaded by Bl
 
 		::llc::string recoveredJSON;
 		cnst ::llc::SJSONReader & recoveredReader = database.Val.Blocks[0]->Reader;
-		cnst ::llc::err_t jsonResult = ::llc::jsonWrite(recoveredReader.Tree[0], recoveredReader.View, recoveredJSON);
+		cnst ::llc::err_t jsonResult = ::llc::jsonWrite(recoveredReader[0], recoveredReader.Reader.View, recoveredJSON);
 		LLC_TEST_CHECKF(errors, TEST_REASON_RESULT_JSON_WRITE, ::llc::failed(jsonResult), "Mode:%.*s, result:%i.", LLC_VIEW_ARGS(mode.Name), jsonResult);
 		if(::llc::failed(jsonResult))
 			continue;

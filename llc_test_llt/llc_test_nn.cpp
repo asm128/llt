@@ -1,7 +1,5 @@
 #include "llc_nn.h"
-#include "llc_nn_view.h"
 #include "llc_test_core.h"
-#include "llc_log.h"
 #include "llc_png.h"
 #include "llc_file.h"
 #include <cstdio>

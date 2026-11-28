@@ -34,7 +34,7 @@ GDEFINE_ENUM_VALUED(TEST_SEASON_RESULT, JSON_CONTENT	, 6, "A season block loaded
 	::llc::SJSONReader sourceReader;
 	if_fail_fe(::llc::jsonParse(sourceReader, inputJSON));
 	::llc::aobj<::llc::string> expectedBlocks;
-	if_fail_fe(::llc::jsonArraySplit(*sourceReader.Tree[0], sourceReader.View, 2, expectedBlocks));
+	if_fail_fe(::llc::jsonArraySplit(*sourceReader[0], sourceReader.Reader.View, 2, expectedBlocks));
 
 	for(cnst SModeCase & mode : modes) {
 		cnst ::llc::err_t writeResult = ::llc::fileFromMemory(outputFolder, mode.InputFile, inputJSON.as<u0_c>());
@@ -74,7 +74,7 @@ GDEFINE_ENUM_VALUED(TEST_SEASON_RESULT, JSON_CONTENT	, 6, "A season block loaded
 
 			::llc::string recoveredJSON;
 			cnst ::llc::SJSONReader & recoveredReader = database.Val.Blocks[loadedIndex]->Reader;
-			cnst ::llc::err_t jsonResult = ::llc::jsonWrite(recoveredReader.Tree[0], recoveredReader.View, recoveredJSON);
+			cnst ::llc::err_t jsonResult = ::llc::jsonWrite(recoveredReader[0], recoveredReader.Reader.View, recoveredJSON);
 			LLC_TEST_CHECKF(errors, TEST_SEASON_RESULT_JSON_WRITE, ::llc::failed(jsonResult), "Mode:%.*s, block:%u, result:%i.", LLC_VIEW_ARGS(mode.Name), iBlock, jsonResult);
 			if(::llc::failed(jsonResult))
 				continue;

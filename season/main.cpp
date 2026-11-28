@@ -86,8 +86,8 @@ int										main							(int argc, char ** argv)		{
 
 	::llc::SJSONFile							jsonFileToSplit					= {};
 	if_fail_fef(::llc::jsonFileRead(jsonFileToSplit, params.FileNameSrc), "Failed to load file: %.*s.", LLC_VIEW_ARGS(params.FileNameSrc));
-	if_true_fef(0 == jsonFileToSplit.Reader.Tree.size(), "Invalid input format. %s", "File content is not a JSON array.");
-	if_true_fef(jsonFileToSplit.Reader.Token[0].Type != ::llc::JSON_TYPE_ARRAY, "Invalid input format. %s", ::llc::get_value_label(jsonFileToSplit.Reader.Token[0].Type).begin());
+	if_true_fef(0 == jsonFileToSplit.Reader.size(), "Invalid input format. %s", "File content is not a JSON array.");
+	if_true_fef(jsonFileToSplit.Reader.Reader[0].Type != ::llc::JSON_TYPE_ARRAY, "Invalid input format. %s", ::llc::get_value_namep(jsonFileToSplit.Reader.Reader[0].Type));
 	info_printf("Loaded file: %.*s. Size: %u bytes.", LLC_VIEW_ARGS(params.FileNameSrc), jsonFileToSplit.Bytes.size());
 
 	::llc::string					dbFolderName					= {};
@@ -102,7 +102,7 @@ int										main							(int argc, char ** argv)		{
 	}
 
 	::llc::array_obj<::llc::string>	outputJsons;
-	if_fail_fef(::llc::jsonArraySplit(*jsonFileToSplit.Reader.Tree[0], jsonFileToSplit.Reader.View , params.BlockSize, outputJsons), "%s", "Unknown error!");
+	if_fail_fef(::llc::jsonArraySplit(*jsonFileToSplit.Reader[0], jsonFileToSplit.Reader.Reader.View , params.BlockSize, outputJsons), "%s", "Unknown error!");
 
 	::SWriteCache								blockCache						= {};
 	const ::llc::vcst_t				folder							= {dbFolderName.begin(), dbFolderName.size()};

@@ -33,12 +33,12 @@ LLC_USING_TYPEINT();
 	) {
 	if_fail_fef(::blt::recordLoad(loadCache, database, absoluteIndex, relativeIndex, blockIndex, folder), "%s", "Failed to load record indices.");
 
-	const ::llc::SJSONReader							& readerBlock							= database.Val.Blocks[blockIndex]->Reader;
-	if_true_fef(0 == readerBlock.Tree.size(), "%s", "Invalid block data.");
-	const ::llc::SJSONNode								& jsonRoot								= *readerBlock.Tree[0];
+	const ::llc::SJSONReader							& jsonBlock							= database.Val.Blocks[blockIndex]->Reader;
+	if_zero_fef(jsonBlock.Reader.Tree.size(), "blockIndex:%u.", blockIndex);
+	const ::llc::SJSONNode								& jsonRoot								= *jsonBlock[0];
 	if_true_fef(::llc::JSON_TYPE_ARRAY != jsonRoot.Token->Type, "Invalid json type: %s", ::llc::get_value_label(jsonRoot.Token->Type).begin());
-	if_true_fef(relativeIndex >= (u2_t )::llc::jsonArraySize(*readerBlock[0]), "Index out of range: %i. Array size: %u.", relativeIndex, ::llc::jsonArraySize(*readerBlock[0]));
-	output_record									= readerBlock.View[::llc::jsonArrayValueGet(*readerBlock[0], relativeIndex)];
+	if_true_fef(relativeIndex >= (u2_t )::llc::jsonArraySize(*jsonBlock[0]), "Index out of range: %i. Array size: %u.", relativeIndex, ::llc::jsonArraySize(*jsonBlock[0]));
+	output_record									= jsonBlock.Reader.View[::llc::jsonArrayValueGet(*jsonBlock[0], relativeIndex)];
 	return 0;
 }
 
@@ -49,9 +49,9 @@ LLC_USING_TYPEINT();
 	, const u2_t 							iNewBlock
 	, ::llc::aobj<::blt::SRangeBlockInfo>	& output_records
 	) {
-	const ::llc::SJSONReader	& readerBlock		= database.Val.Blocks[iNewBlock]->Reader;
-	if_true_fef(0 == readerBlock.Tree.size(), "%s", "Invalid block data.");
-	const ::llc::SJSONNode		& jsonRoot			= *readerBlock.Tree[0];
+	const ::llc::SJSONReader	& jsonBlock		= database.Val.Blocks[iNewBlock]->Reader;
+	if_true_fef(jsonBlock.Reader.Tree.size(), "iNewBlock:%i.", iNewBlock);
+	const ::llc::SJSONNode		& jsonRoot			= *jsonBlock[0];
 	if_true_fef(::llc::JSON_TYPE_ARRAY != jsonRoot.Token->Type, "Invalid json type: %s", ::llc::get_value_label(jsonRoot.Token->Type).begin());
 
 	const u3_t 				offsetRecord		= database.Val.Offsets[iNewBlock];
@@ -71,8 +71,8 @@ LLC_USING_TYPEINT();
 		{ ::llc::jsonArrayValueGet(jsonRoot, rangeInfo.RelativeIndices.Min)
 		, ::llc::jsonArrayValueGet(jsonRoot, rangeInfo.RelativeIndices.Max)
 		};
-	const ::llc::vcst_t						viewRecordFirst				= readerBlock.View[(((u2_t )blockNodeIndices.Min) < readerBlock.View.size()) ? blockNodeIndices.Min : 0];
-	const ::llc::vcst_t						viewRecordLast				= readerBlock.View[blockNodeIndices.Max];
+	const ::llc::vcst_t						viewRecordFirst				= jsonBlock.Reader.View[(((u2_t )blockNodeIndices.Min) < jsonBlock.Reader.View.size()) ? blockNodeIndices.Min : 0];
+	const ::llc::vcst_t						viewRecordLast				= jsonBlock.Reader.View[blockNodeIndices.Max];
 	const u2_t 							charCount	= (u2_t )
 		( viewRecordLast.end()
 		- viewRecordFirst.begin()

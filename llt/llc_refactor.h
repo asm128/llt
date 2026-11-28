@@ -1,4 +1,3 @@
-#pragma once
 #include "llc_array_obj.h"
 #include "llc_string.h"
 

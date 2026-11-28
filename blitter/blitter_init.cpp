@@ -171,16 +171,16 @@ sttc	::llc::err_t		table_description_load			(::blt::STableDescription & tableDes
 		fieldDesc.Field									= namesOfFields[iKey];
 		::llc::vcst_t							fieldName						= {fieldDesc.Field.begin(), fieldDesc.Field.size()};
 		const ::llc::err_t							indexOfValue					= ::llc::jsonObjectValueGet(configReader, indexOfFields, {fieldDesc.Field.begin(), fieldDesc.Field.size()});
-		fieldDesc.Type									= configReader.Token[indexOfValue].Type;
-		::llc::vcst_t								viewOfValue						= configReader.View[indexOfValue];
+		fieldDesc.Type									= configReader.Reader[indexOfValue].Type;
+		::llc::vcst_t								viewOfValue						= configReader.Reader.View[indexOfValue];
 		if(::llc::JSON_TYPE_OBJECT == fieldDesc.Type) {
 			[[maybe_unused]] const ::llc::err_t							indexOfMode					= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"resolve"});
 			const ::llc::err_t							indexOfDisplay				= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"display"});
 			::blt::TKeyValBindDescription						& bindDescription			= tableDesc.FieldMapDescription[tableDesc.FieldMapDescription.push_back({fieldName, {}})];
 			//bindDescription.Val.Resolve						= (0 > indexOfMode		) ? ::blt::FIELD_RESOLVE_api	: ::llc::get_value<::blt::FIELD_RESOLVE>(configReader.View[indexOfMode]		);
-			bindDescription.Val.Display						= (0 > indexOfDisplay	) ? ::blt::FIELD_DISPLAY_select	: ::llc::get_value<::blt::FIELD_DISPLAY>(configReader.View[indexOfDisplay]	);
+			bindDescription.Val.Display						= (0 > indexOfDisplay	) ? ::blt::FIELD_DISPLAY_select	: ::llc::get_value<::blt::FIELD_DISPLAY>(configReader.Reader.View[indexOfDisplay]	);
 			const ::llc::err_t							indexOfBind					= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"table"});
-			::llc::vcst_t								otherTableName				= configReader.View[indexOfBind];
+			::llc::vcst_t								otherTableName				= configReader.Reader.View[indexOfBind];
 			::llc::string							moduleName						= ::llc::vcst_t("blt_");
 			moduleName.append(otherTableName);
 			bindDescription.Val.HandleModule				= LLC_LOAD_MODULE(moduleName.begin());
@@ -356,7 +356,7 @@ sttc	::llc::err_t		queryLoad						(::blt::SBlitterQuery& query, const ::llc::vie
 			query.Database									= {query.Database.begin()			, (u2_t )indexPath};
 
 		if(query.Path.size())
-			if_fail_fef(::llc::expressionReaderParse(expressionReader, {query.Path.begin(), query.Path.size()}), "Error: %s", "Invalid path syntax?");
+			if_fail_fef(::llc::expressionReaderParse(expressionReader, query.Path, ::llc::EXPRESSION_PARSE_LLC), "Invalid path syntax? %.*s", LLC_VIEW_ARGS(query.Path));
 	}
 	query.Record									= request.ContentBody;
 	if_fail_fef(::llc::jsonParse(query.RecordReader, query.Record), "Failed to parse JSON record '%.*s'", LLC_VIEW_ARGS(query.Record));

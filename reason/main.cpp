@@ -81,10 +81,10 @@ int										main							(int argc, char ** argv)		{
 	{
 		::llc::SJSONFile							jsonFileToSplit					= {};
 		if_fail_fef(::llc::jsonFileRead(jsonFileToSplit, params.FileNameSrc), "Failed to load file: %.*s.", LLC_VIEW_ARGS(params.FileNameSrc));
-		if_true_fef(0 == jsonFileToSplit.Reader.Tree.size(), "Invalid input format. %s", "File content is not a JSON array.");
-		if_true_fef(jsonFileToSplit.Reader.Token[0].Type != ::llc::JSON_TYPE_ARRAY, "Invalid input format. %s", ::llc::get_value_label(jsonFileToSplit.Reader.Token[0].Type).begin());
+		if_true_fef(0 == jsonFileToSplit.Reader.size(), "Invalid input format. %s", "File content is not a JSON array.");
+		if_true_fef(jsonFileToSplit.Reader.Reader[0].Type != ::llc::JSON_TYPE_ARRAY, "Invalid input format. %s", ::llc::get_value_namep(jsonFileToSplit.Reader.Reader[0].Type));
 		info_printf("Loaded file: %.*s. Size: %u bytes.", LLC_VIEW_ARGS(params.FileNameSrc), jsonFileToSplit.Bytes.size());
-		if_fail_fef(::llc::jsonWrite(jsonFileToSplit.Reader.Tree[0], jsonFileToSplit.Reader.View, bytesToSave), "Out of memory or corrupt json file: %.*s.", LLC_VIEW_ARGS(params.FileNameSrc));
+		if_fail_fef(::llc::jsonWrite(jsonFileToSplit.Reader[0], jsonFileToSplit.Reader.Reader.View, bytesToSave), "Out of memory or corrupt json file: %.*s.", LLC_VIEW_ARGS(params.FileNameSrc));
 	}
 
 	::SWriteCache								blockCache						= {};
