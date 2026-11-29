@@ -21,7 +21,6 @@
 
 
 #include "llc_nn_internal.h"
-#include <cmath>
 
 namespace {
 stct SState {

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
-        <ProjectConfiguration Include="Debug|Win32">
+    <ProjectConfiguration Include="Debug|Win32">
       <Configuration>Debug</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
-        <ProjectConfiguration Include="Debug-MT|Win32">
+    <ProjectConfiguration Include="Debug-MT|Win32">
       <Configuration>Debug-MT</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
-        <ProjectConfiguration Include="Release|Win32">
+    <ProjectConfiguration Include="Release|Win32">
       <Configuration>Release</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
-        <ProjectConfiguration Include="Release-MT|Win32">
+    <ProjectConfiguration Include="Release-MT|Win32">
       <Configuration>Release-MT</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
@@ -340,9 +340,7 @@
     <ClCompile Include="llc_test_llt.cpp" />
     <ClCompile Include="llc_test_nn.cpp" />
     <ClCompile Include="llc_test_refactor.cpp" />
-    <ClCompile Include="../llc_nn/llc_nn_view.cpp" />
   </ItemGroup>
-
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Target Name="PrepareTestWorkingDirectory" AfterTargets="Build">
     <MakeDir Directories="$(OutDir)llc_test_llt" />

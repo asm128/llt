@@ -35,7 +35,7 @@ llc::err_t helpLoad(llc::vcst_t fileName) {
 		for(llc::u2_t j = 0; j < (llc::u2_t)lineCount; ++j) {
 			cnst llc::err_t line = llc::jsonArrayValueGet(reader, lines, j);
 			if_fail_fe(line);
-			if(reader.Token[line].Type == llc::JSON_TYPE_STRING) {
+			if(reader.Reader[line].Type == llc::JSON_TYPE_STRING) {
 				llc::vcst_t text;
 				if_fail_fe(llc::jsonObjectGetString(reader, line, text));
 				if_fail_fe(decoded.clear());
@@ -43,7 +43,7 @@ llc::err_t helpLoad(llc::vcst_t fileName) {
 				if_fail_fe(topic.Text.append(text));
 			}
 			else {
-				if_fail_fe(llc::jsonWrite(reader[line], reader.View, topic.Text));
+				if_fail_fe(llc::jsonWrite(reader[line], reader.Reader.View, topic.Text));
 			}
 			if_fail_fe(topic.Text.push_back('\n'));
 		}

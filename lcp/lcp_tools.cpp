@@ -63,11 +63,11 @@ llc::err_t lcpToolsLoad(llc::vcst_t fileName) {
 		if_fail_fe(llc::jsonStringFormat("{name}", file.Reader, item, ToolNames[i]));
 		if_fail_fe(llc::jsonStringFormat("{title}", file.Reader, item, ToolTitles[i]));
 		llc::string searchable;
-		if_fail_fe(llc::jsonWrite(file.Reader[(llc::u2_t)item], file.Reader.View, searchable));
+		if_fail_fe(llc::jsonWrite(file.Reader[(llc::u2_t)item], file.Reader.Reader.View, searchable));
 		if_fail_fe(lcpWordIndex(i, searchable));
 	}
 
-	rtrn llc::jsonWrite(file.Reader[0], file.Reader.View, Tools);
+	rtrn llc::jsonWrite(file.Reader[0], file.Reader.Reader.View, Tools);
 }
 
 llc::vcst_t lcpTools() { rtrn Tools; }

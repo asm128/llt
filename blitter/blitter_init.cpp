@@ -31,7 +31,7 @@ LLC_USING_TYPEINT();
 	return 0;
 }
 
-static ::llc::err_t						dbFileExtension				(const ::blt::DATABASE_HOST & hostType, bool bEncrypted, ::llc::vcst_t & extension) {
+sttc ::llc::err_t						dbFileExtension				(const ::blt::DATABASE_HOST & hostType, bool bEncrypted, ::llc::vcst_t & extension) {
 	extension										= bEncrypted
 		? ((::blt::DATABASE_HOST_DEFLATE & hostType) ? ::llc::vcst_t{"czon"} : ::llc::vcst_t{"cson"})
 		: ((::blt::DATABASE_HOST_DEFLATE & hostType) ? ::llc::vcst_t{"zson"} : ::llc::vcst_t{"sson"})
@@ -83,7 +83,7 @@ static ::llc::err_t						dbFileExtension				(const ::blt::DATABASE_HOST & hostTy
 	return 0;
 }
 
-static	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, const ::llc::vcst_t & folder, const ::llc::vcst_t & fileName, u2_t  idBlock)	{
+sttc	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, const ::llc::vcst_t & folder, const ::llc::vcst_t & fileName, u2_t  idBlock)	{
 	if(jsonDB.Val.Blocks.size() < ::blt::MAX_TABLE_BLOCKS_IN_MEMORY) {
 		const s2_t										idxBlock					= jsonDB.Val.Blocks.push_back({});
 		if_fail_fef(idxBlock																					, "%s", "Out of memory?");
@@ -93,20 +93,21 @@ static	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TName
 		if_fail_fef(jsonDB.Val.BlockTimes.push_back(::llc::timeCurrentInUs())								, "%s", "Out of memory?");
 		jsonDB.Val.Blocks[idxBlock].create();
 		::llc::SJSONFile									& dbBlock					= *jsonDB.Val.Blocks[idxBlock];
-		if_fail_fef(::llc::fileToMemorySecure(loadCache, fileName, jsonDB.Val.EncryptionKey.cu8(), llc::bit_true(jsonDB.Val.HostType, ::blt::DATABASE_HOST_DEFLATE), dbBlock.Bytes), "Failed to open block file: %.*s.", LLC_VIEW_ARGS(fileName));
+		if_fail_fef(::llc::fileToMemorySecure(loadCache, fileName, jsonDB.Val.EncryptionKey.as<u0_c>(), llc::bit_true(jsonDB.Val.HostType, ::blt::DATABASE_HOST_DEFLATE), dbBlock.Bytes), "Failed to open block file: %.*s.", LLC_VIEW_ARGS(fileName));
 		if_fail_fef(::llc::jsonParse(dbBlock.Reader, ::llc::vcst_t{(sc_c*)dbBlock.Bytes.begin(), dbBlock.Bytes.size()}), "Failed to parse database block file: %.*s.", LLC_VIEW_ARGS(fileName));
 		return idxBlock;
 	}
 	else {
 		const u3_t 										* time						= 0;
-		const u2_t 										idxBlock					= ::llc::min(::llc::view_array<const u3_t >{jsonDB.Val.BlockTimes}, &time);
+		const u2_t 										idxBlock					= ::llc::min(::llc::vcu3_t{jsonDB.Val.BlockTimes}, &time);
+
 		if_fail_fef(idxBlock, "%s", "Out of memory?");
 		::llc::view_bit<u2_t >							dirty						= {jsonDB.Val.BlockDirty.begin(), jsonDB.Val.Blocks.size()};
 		if(dirty[idxBlock]) {
 			::llc::string						folderName						= {};
 			::blt::SWriteCache								writeCache						= {loadCache};
 			if_fail_fef(::blt::tableFolderInit(folderName, folder, jsonDB.Key, jsonDB.Val.BlockSize), "Failed to initialize folder for table '%.*s'. Not enough permissions?", LLC_VIEW_ARGS(jsonDB.Key));
-			if_fail_fef(::blt::blockWrite(writeCache, folderName, jsonDB.Key, jsonDB.Val.EncryptionKey.cc(), jsonDB.Val.HostType, jsonDB.Val.Blocks[idxBlock]->Bytes.cu8(), jsonDB.Val.BlockIndices[idxBlock]), "%s", "Unknown error!");
+			if_fail_fef(::blt::blockWrite(writeCache, folderName, jsonDB.Key, jsonDB.Val.EncryptionKey, jsonDB.Val.HostType, jsonDB.Val.Blocks[idxBlock]->Bytes.as<u0_c>(), jsonDB.Val.BlockIndices[idxBlock]), "%s", "Unknown error!");
 			dirty[idxBlock]									= false;
 		}
 
@@ -116,7 +117,7 @@ static	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TName
 		::llc::SJSONFile									& dbBlock					= *jsonDB.Val.Blocks[idxBlock];
 		dbBlock.Bytes	.clear();
 		dbBlock.Reader	.Reset();
-		if_fail_fef(::llc::fileToMemorySecure(loadCache, fileName, jsonDB.Val.EncryptionKey.cu8(), llc::bit_true(jsonDB.Val.HostType, ::blt::DATABASE_HOST_DEFLATE), dbBlock.Bytes), "Failed to open block file: %.*s.", LLC_VIEW_ARGS(fileName));
+		if_fail_fef(::llc::fileToMemorySecure(loadCache, fileName, jsonDB.Val.EncryptionKey.as<u0_c>(), llc::bit_true(jsonDB.Val.HostType, ::blt::DATABASE_HOST_DEFLATE), dbBlock.Bytes), "Failed to open block file: %.*s.", LLC_VIEW_ARGS(fileName));
 		if_fail_fef(::llc::jsonParse(dbBlock.Reader, ::llc::vcst_t{(sc_c*)dbBlock.Bytes.begin(), dbBlock.Bytes.size()}), "Failed to parse database block file: %.*s.", LLC_VIEW_ARGS(fileName));
 		dirty[idxBlock]									= true;
 		return idxBlock;
@@ -153,7 +154,7 @@ static	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TName
 	info_printf("Loading block file: %.*s.", LLC_VIEW_ARGS(fileName));
 	return ::dbFileLoad(loadCache, jsonDB, folder, fileName, block);
 }
-static	::llc::err_t		table_description_load			(::blt::STableDescription & tableDesc, const ::llc::SJSONReader & configReader, const u2_t  iNode, const ::llc::vcst_t & tableName)	{
+sttc	::llc::err_t		table_description_load			(::blt::STableDescription & tableDesc, const ::llc::SJSONReader & configReader, const u2_t  iNode, const ::llc::vcst_t & tableName)	{
 	s2_t												indexOfTable					= iNode;//::llc::jsonExpressionResolve(tableName, configReader, iNode);
 	if_fail_fef(indexOfTable, "API configuration (%.*s) not found in JSON file.", LLC_VIEW_ARGS(tableName));
 	::llc::vcst_t							strValue						= {};
@@ -170,16 +171,16 @@ static	::llc::err_t		table_description_load			(::blt::STableDescription & tableD
 		fieldDesc.Field									= namesOfFields[iKey];
 		::llc::vcst_t							fieldName						= {fieldDesc.Field.begin(), fieldDesc.Field.size()};
 		const ::llc::err_t							indexOfValue					= ::llc::jsonObjectValueGet(configReader, indexOfFields, {fieldDesc.Field.begin(), fieldDesc.Field.size()});
-		fieldDesc.Type									= configReader.Token[indexOfValue].Type;
-		::llc::vcst_t								viewOfValue						= configReader.View[indexOfValue];
+		fieldDesc.Type									= configReader.Reader[indexOfValue].Type;
+		::llc::vcst_t								viewOfValue						= configReader.Reader.View[indexOfValue];
 		if(::llc::JSON_TYPE_OBJECT == fieldDesc.Type) {
 			[[maybe_unused]] const ::llc::err_t							indexOfMode					= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"resolve"});
 			const ::llc::err_t							indexOfDisplay				= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"display"});
 			::blt::TKeyValBindDescription						& bindDescription			= tableDesc.FieldMapDescription[tableDesc.FieldMapDescription.push_back({fieldName, {}})];
 			//bindDescription.Val.Resolve						= (0 > indexOfMode		) ? ::blt::FIELD_RESOLVE_api	: ::llc::get_value<::blt::FIELD_RESOLVE>(configReader.View[indexOfMode]		);
-			bindDescription.Val.Display						= (0 > indexOfDisplay	) ? ::blt::FIELD_DISPLAY_select	: ::llc::get_value<::blt::FIELD_DISPLAY>(configReader.View[indexOfDisplay]	);
+			bindDescription.Val.Display						= (0 > indexOfDisplay	) ? ::blt::FIELD_DISPLAY_select	: ::llc::get_value<::blt::FIELD_DISPLAY>(configReader.Reader.View[indexOfDisplay]	);
 			const ::llc::err_t							indexOfBind					= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"table"});
-			::llc::vcst_t								otherTableName				= configReader.View[indexOfBind];
+			::llc::vcst_t								otherTableName				= configReader.Reader.View[indexOfBind];
 			::llc::string							moduleName						= ::llc::vcst_t("blt_");
 			moduleName.append(otherTableName);
 			bindDescription.Val.HandleModule				= LLC_LOAD_MODULE(moduleName.begin());
@@ -311,7 +312,7 @@ static	::llc::err_t		table_description_load			(::blt::STableDescription & tableD
 	return 0;
 }
 
-static	::llc::err_t		queryLoad						(::blt::SBlitterQuery& query, const ::llc::view<const ::llc::keyval<::llc::vcst_t>> keyvals, ::llc::array_obj<::llc::vcst_t> & expansionKeyStorage) {
+sttc	::llc::err_t		queryLoad						(::blt::SBlitterQuery& query, const ::llc::view<const ::llc::keyval<::llc::vcst_t>> keyvals, ::llc::array_obj<::llc::vcst_t> & expansionKeyStorage) {
 	const ::llc::err_t indexSearch = ::llc::find(::llc::vcst_t{"q"}, keyvals);
 	if(0 <= indexSearch)
 		query.SearchText = keyvals[indexSearch].Val;
@@ -355,7 +356,7 @@ static	::llc::err_t		queryLoad						(::blt::SBlitterQuery& query, const ::llc::v
 			query.Database									= {query.Database.begin()			, (u2_t )indexPath};
 
 		if(query.Path.size())
-			if_fail_fef(::llc::expressionReaderParse(expressionReader, {query.Path.begin(), query.Path.size()}), "Error: %s", "Invalid path syntax?");
+			if_fail_fef(::llc::expressionReaderParse(expressionReader, query.Path, ::llc::EXPRESSION_PARSE_LLC), "Invalid path syntax? %.*s", LLC_VIEW_ARGS(query.Path));
 	}
 	query.Record									= request.ContentBody;
 	if_fail_fef(::llc::jsonParse(query.RecordReader, query.Record), "Failed to parse JSON record '%.*s'", LLC_VIEW_ARGS(query.Record));

@@ -1,11 +1,18 @@
-#pragma once
 #include "llc_array_static.h"
 #include "llc_n2.h"
 #include "llc_img_color.h"
 #include "llc_grid_color.h"
 #include "llc_ptr_obj.h"
 
-namespace llc {
+#ifndef LLC_NN_H_92834
+#define LLC_NN_H_92834
+
+nmsp llc
+{
+
+	err_t nnHeatmap(g8bgra target, view<const f3_t> values, n2u2_t cells, bool autoScale, u2_t cellPixels);
+
+
  enum NN_TYPE : u2_t {
   NN_ADALINE, NN_ART1, NN_BAM, NN_BOLTZMANN, NN_BACKPROPAGATION,
   NN_COUNTERPROPAGATION, NN_HOPFIELD, NN_SOM, NN_IMAGE, NN_COUNT
@@ -79,4 +86,7 @@ namespace llc {
  err_t nnImageInspect(SNN & run, u2_t neuron);
  // Render at most 64 pixels at fixed weights; no training or Steps increment.
  err_t nnImagePreview(SNN & run);
-}
+
+} // nmsp
+
+#endif // LLC_NN_H_92834

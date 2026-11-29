@@ -97,7 +97,7 @@ sttc llc::err_t dashboardTemplateSanitize(llc::string & text) {
 sttc llc::err_t dashboardCommandRequest(cnst llc::SJSONReader & layout, llc::vcst_t command, llc::string & request) {
 	llc::SJSONReader input;
 	if_fail_fe(llc::jsonParse(input, command, llc::JSON_PARSE_STRICT));
-	if_true_fe(!input.Token.size() || input.Token[0].Type != llc::JSON_TYPE_OBJECT);
+	if_true_fe(!input.size() || input.Reader[0].Type != llc::JSON_TYPE_OBJECT);
 	if(llc::jsonObjectValueGet(input, 0, "method") >= 0) {
 		llc::vcst_t method, name;
 		llc::string decodedMethod;
@@ -107,7 +107,7 @@ sttc llc::err_t dashboardCommandRequest(cnst llc::SJSONReader & layout, llc::vcs
 		if_fail_fe(llc::jsonExpressionResolve("params.name", input, 0, name));
 		cnst llc::err_t argumentNode = llc::jsonExpressionResolve("params.arguments", input, 0);
 		if_fail_fe(argumentNode);
-		if_true_fe(input.Token[(llc::u2_t)argumentNode].Type != llc::JSON_TYPE_OBJECT);
+		if_true_fe(input.Reader[(llc::u2_t)argumentNode].Type != llc::JSON_TYPE_OBJECT);
 		if_true_fe(!lcpToolTitle(name).size());
 		rtrn request.append(command);
 	}
@@ -115,7 +115,7 @@ sttc llc::err_t dashboardCommandRequest(cnst llc::SJSONReader & layout, llc::vcs
 	if_fail_fe(llc::jsonExpressionResolve("name", input, 0, name));
 	cnst llc::err_t argumentNode = llc::jsonExpressionResolve("arguments", input, 0);
 	if_fail_fe(argumentNode);
-	if_true_fe(input.Token[(llc::u2_t)argumentNode].Type != llc::JSON_TYPE_OBJECT);
+	if_true_fe(input.Reader[(llc::u2_t)argumentNode].Type != llc::JSON_TYPE_OBJECT);
 	if_true_fe(!lcpToolTitle(name).size());
 	if_fail_fe(llc::jsonExpressionResolve("mcp.request", layout, 0, format));
 	llc::string decodedFormat;

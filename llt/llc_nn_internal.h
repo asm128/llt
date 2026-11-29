@@ -1,10 +1,9 @@
-#pragma once
 #include "llc_nn.h"
-#include "llc_log.h"
 #include "llc_image.h"
-#include "llc_array_obj.h"
-#include "llc_ptr_obj.h"
-#include <cstdio>
+#include "llc_array_ptr.h"
+
+#ifndef LLC_NN_INTERNAL_H_08340293
+#define LLC_NN_INTERNAL_H_08340293
 
 namespace llc {
  template<typename TCell> void nnWeights(SNN & run, const img<TCell> & weights) {
@@ -45,3 +44,5 @@ namespace llc {
  err_t nnCreateSom(SNN &);
  err_t nnCreateImage(SNN &);
 }
+
+#endif //LLC_NN_INTERNAL_H_08340293
