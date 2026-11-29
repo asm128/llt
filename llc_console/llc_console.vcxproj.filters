@@ -9,5 +9,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="llc_console.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="llc_console_event.h"><Filter>Header Files</Filter></ClInclude>
   </ItemGroup>
 </Project>

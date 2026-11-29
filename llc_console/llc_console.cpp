@@ -6,11 +6,22 @@
 #include "llc_framework.h"
 #include "llc_runtime.h"
 #include "llc_system_key.h"
+#include "llc_path.h"
+#include "llc_process_broker.h"
+#include "llc_gui_control_list.h"
+#include "llc_gui_composite.h"
+#include "llc_client_app.h"
+#include "llc_server_app.h"
 
 #include <limits.h>
+#include <atomic>
+#include <memory>
+#include <thread>
 
 stxp ::llc::u0_t SAMPLE_GUI_THEME_COUNT = 3;
 stxp ::llc::u0_t PALETTE_SHADE_COUNT = 16;
+
+sttc ::llc::err_t consoleWrite(::SSampleGUIComponents & app, ::llc::vcst_t message);
 
 sttc ::llc::err_t processScreenEvent(::SSampleGUIComponents &, cnst ::llc::SEventView<::llc::EVENT_SCREEN> & screenEvent) {
 	switch(screenEvent.Type) {
@@ -495,12 +506,25 @@ sttc ::llc::err_t sampleGUIComponentsControlsSetup(SSampleGUIComponents & app) {
 	if_true_fe(app.ControlExit < 0);
 
 	if_fail_fe(::llc::inputBoxCreate(app.InputBox, app.GUI, app.Desktop));
+	app.InputBox.MaxLength = 1024;
 	app.GUI.Controls.Placement[app.InputBox.IdRoot].Align = ::llc::ALIGN_CENTER_BOTTOM;
 	app.GUI.Controls.Placement[app.InputBox.IdRoot].Area.Offset.y = 70;
 	app.GUI.Controls.Text[app.InputBox.IdText].FontSelected = 2;
 	if_fail_fe(::sampleGUIComponentsKeyboardAppend(app));
 	::sampleGUIComponentsThemeApply(app);
 	rtrn 0;
+}
+
+sttc ::llc::err_t sampleGUIConsoleSubmit(SSampleGUIComponents & app, ::llc::apobj<::llc_console::EventConsole> & eventsToSend) {
+	if(0 == app.InputBox.Text.size())
+		rtrn 0;
+	cnst ::llc::vcst_t command = {app.InputBox.Text.begin(), app.InputBox.Text.size()};
+	if_fail_fe(::llc::eventEnqueueChild(eventsToSend, ::llc_console::CONSOLE_EVENT_COMMAND, ::llc_console::CONSOLE_COMMAND_RUN, command));
+	::llc::string prompt = {};
+	if_fail_fe(::llc::append_strings(prompt, ::llc::vcst_t{"> "}, command));
+	if_fail_fe(::consoleWrite(app, prompt));
+	app.InputBox.Text.clear();
+	rtrn ::llc::controlTextSet(app.GUI, app.InputBox.IdText, {});
 }
 
 ::llc::err_t sampleGUIComponentsSetup(SSampleGUIComponents & app) {
@@ -525,6 +549,20 @@ sttc ::llc::err_t sampleGUIComponentsControlsSetup(SSampleGUIComponents & app) {
 	if_fail_fe(::sampleGUIComponentsCreate(app, 0, "AZURE CPU SURFACE", {{80, 92}, {420, 250}}));
 	if_fail_fe(::sampleGUIComponentsCreate(app, 1, "AMBER CPU SURFACE", {{408, 184}, {430, 280}}));
 	if_fail_fe(::sampleGUIComponentsCreate(app, 2, "MONO CPU SURFACE", {{754, 104}, {360, 230}}));
+	if_fail_fe(::sampleGUIComponentsCreate(app, 3, "REMOTE CONSOLE", {{730, 390}, {520, 300}}));
+	app.ConsoleTextControl = app.Viewports[3].IdControls[::llc::VIEWPORT_CONTROL_TARGET];
+	app.GUI.Controls.Text[app.ConsoleTextControl].FontSelected = 2;
+	app.GUI.Controls.Text[app.ConsoleTextControl].Align = ::llc::ALIGN_TOP_LEFT;
+	{
+		::llc::vcst_t labels[SAMPLE_GUI_CONSOLE_LINE_COUNT] = {};
+		::llc::SControlPlacement row = {};
+		row.Area.Size = {0, 21};
+		row.Border = {1, 1, 1, 1};
+		row.Margin = {3, 1, 3, 1};
+		if_fail_fe(::llc::guiCreateControlList(app.GUI, ::llc::DIRECTION_DOWN, {labels, ::llc::size(labels)}, app.ConsoleTextControl, row, ::llc::ALIGN_CENTER_LEFT, app.ConsoleControls));
+		if_fail_fe(app.ConsoleControls.for_each([&app](cnst ::llc::cid_t & id) -> ::llc::err_t { ::sampleGUIControlThemeApply(app.GUI, id, 3); app.GUI.Controls.Text[id].FontSelected = 7; rtrn 0; }));
+	}
+	if_fail_fe(::consoleWrite(app, "Remote Linux console: enter a command below."));
 	if_fail_fe(::sampleGUIComponentsActivate(app, 2));
 	if_fail_fe(::sampleGUIComponentsControlsSetup(app));
 	app.Performance = ::llc::controlCreate(app.GUI);
@@ -539,7 +577,7 @@ sttc ::llc::err_t sampleGUIComponentsControlsSetup(SSampleGUIComponents & app) {
 	rtrn ::llc::guiUpdateMetrics(app.GUI, app.Window.Size, false);
 }
 
-::llc::err_t sampleGUIComponentsUpdate(SSampleGUIComponents & app, bool systemRequestedExit, double secondsLastFrame) {
+::llc::err_t sampleGUIComponentsUpdate(SSampleGUIComponents & app, ::llc::apobj<::llc_console::EventConsole> & eventsToSend, bool systemRequestedExit, double secondsLastFrame) {
 	if(systemRequestedExit || app.Window.Closed)
 		rtrn ::llc::APPLICATION_STATE_EXIT;
 	if_fail_fe(app.Window.EventQueue.for_each([&app](cnst ::llc::pobj<::llc::SEventSystem> & systemEvent) { rtrn ::processSystemEvent(app, *systemEvent); }));
@@ -555,8 +593,10 @@ sttc ::llc::err_t sampleGUIComponentsControlsSetup(SSampleGUIComponents & app) {
 		if(false == dragCanceled) {
 			cnst ::llc::err_t inputResult = app.InputBox.Update(app.GUI, app.InputBox.VirtualKeyboard, app.Window.EventQueue, app.ControlsKeyboard);
 			if_fail_fe(inputResult);
-			if(INT_MAX == inputResult)
+			if(INT_MAX == inputResult) {
+			if_fail_fe(::sampleGUIConsoleSubmit(app, eventsToSend));
 				app.InputBox.Edit(app.GUI, false);
+			}
 		}
 	}
 	else if(app.Window.Input->KeyDown(::llc::SYSTEM_KEY_Escape))
@@ -596,9 +636,9 @@ sttc ::llc::err_t sampleGUIComponentsControlsSetup(SSampleGUIComponents & app) {
 	rtrn ::llc::guiUpdateMetrics(app.GUI, app.Window.Size, false);
 }
 
-::llc::err_t sampleGUIComponentsDraw(SSampleGUIComponents & app, ::llc::img8bgra (&clientImages)[SAMPLE_GUI_COMPONENTS_COUNT], ::llc::u2_t frameIndex, ::llc::g8bgra target) {
+::llc::err_t sampleGUIComponentsDraw(SSampleGUIComponents & app, ::llc::img8bgra (&clientImages)[SAMPLE_GUI_COMPONENTS_IMAGE_COUNT], ::llc::u2_t frameIndex, ::llc::g8bgra target) {
 	if_fail_fe(target.fill(::llc::SColorBGRA{16, 14, 12}));
-	for(::llc::u0_t iViewport = 0; iViewport < SAMPLE_GUI_COMPONENTS_COUNT; ++iViewport) {
+	for(::llc::u0_t iViewport = 0; iViewport < SAMPLE_GUI_COMPONENTS_IMAGE_COUNT; ++iViewport) {
 		cnst ::llc::cid_t idClient = app.Viewports[iViewport].IdControls[::llc::VIEWPORT_CONTROL_TARGET];
 		cnst ::llc::n2u2_t imageSize = app.GUI.Controls.Placement[idClient].Area.Size.u2();
 		if(clientImages[iViewport].metrics() != imageSize)
@@ -612,11 +652,27 @@ sttc ::llc::err_t sampleGUIComponentsControlsSetup(SSampleGUIComponents & app) {
 
 #define LLC_SAMPLE_GUI_COMPONENTS_TITLE "LLC GUI components"
 
+stct SConsoleRemoteWork {
+	::llc::u2_t ClientIndex = 0;
+	::llc::SProcessBrokerJob Job = {};
+	::llc::err_t Result = 0;
+	::std::atomic<::llc::s2_t> Status = 0;
+};
+
 stct SApplication {
 	::llc::SFramework	Framework;
 	SSampleGUIComponents	Sample;
-	::llc::img8bgra	ClientImages[SAMPLE_GUI_COMPONENTS_COUNT] = {};
+	::llc::SClient		Client = {};
+	::llc::SServer		Server = {};
+	::llc::apobj<::llc_console::EventConsole> ClientEventsToSend = {};
+	::llc::apobj<::llc_console::EventConsole> ClientEventsReceived = {};
+	::llc::apobj<::SConsoleServerMessage> ServerEventsToSend = {};
+	::llc::apobj<::SConsoleServerMessage> ServerEventsReceived = {};
+	::llc::aobj<::std::shared_ptr<SConsoleRemoteWork>> RemoteJobs = {};
+	::llc::img8bgra	ClientImages[SAMPLE_GUI_COMPONENTS_IMAGE_COUNT] = {};
 	::llc::u2_t		FrameIndex = 0;
+	bool				ServerMode = false;
+	bool				CommandPending = false;
 
 	SApplication(::llc::SRuntimeValues & runtimeValues)
 		: Framework(runtimeValues, {}), Sample(Framework.RootWindow, *Framework.GUI) {
@@ -624,16 +680,296 @@ stct SApplication {
 	}
 };
 
+sttc ::llc::err_t consoleQueueServerEvent(SApplication & app, ::llc::u2_t clientIndex, cnst ::llc_console::EventConsole & event) {
+	::llc::pobj<::SConsoleServerMessage> message;
+	if_null_fe(message.create());
+	message->Id = clientIndex;
+	message->Event = event;
+	rtrn app.ServerEventsToSend.push_back(message);
+}
+
+sttc ::llc::err_t consoleQueueServerResponse(SApplication & app, ::llc::u2_t clientIndex, ::llc_console::CONSOLE_RESPONSE responseType, ::llc::vcu0_t data) {
+	::llc_console::EventConsole event{::llc_console::CONSOLE_EVENT_RESPONSE};
+	if_fail_fe(::llc::eventWrapChild(event, responseType, data));
+	rtrn ::consoleQueueServerEvent(app, clientIndex, event);
+}
+
+sttc ::llc::err_t consoleQueueServerExit(SApplication & app, ::llc::u2_t clientIndex, ::llc::u2_t exitCode) {
+	::llc_console::EventConsole event{::llc_console::CONSOLE_EVENT_RESPONSE};
+	if_fail_fe(::llc::eventWrapChild(event, ::llc_console::CONSOLE_RESPONSE_EXIT_CODE, ::llc::view<cnst ::llc::u2_t>{&exitCode, 1}));
+	rtrn ::consoleQueueServerEvent(app, clientIndex, event);
+}
+
+sttc ::llc::err_t consoleStartRemoteCommand(SApplication & app, ::llc::u2_t clientIndex, ::llc::vcu0_t command) {
+	::std::shared_ptr<SConsoleRemoteWork> work = ::std::make_shared<SConsoleRemoteWork>();
+	work->ClientIndex = clientIndex;
+#if defined(LLC_WINDOWS)
+	char systemDirectory[MAX_PATH] = {};
+	cnst UINT directoryLength = ::GetSystemDirectoryA(systemDirectory, ::llc::size(systemDirectory));
+	if_zero_fef(directoryLength && directoryLength < ::llc::size(systemDirectory), "GetSystemDirectoryA size:%u.", directoryLength);
+	if_fail_fe(::llc::pathNameCompose(::llc::vcst_t{systemDirectory, directoryLength}, "cmd.exe", work->Job.CommandLineApp));
+	work->Job.CommandLine = "cmd.exe /Q /D";
+#elif defined(LLC_LINUX)
+	work->Job.CommandLineApp = "/bin/sh";
+	work->Job.CommandLine = "sh -s";
+#else
+	if_true_fef(true, "%s", "Remote command execution is unsupported on this platform.");
+#endif
+	::llc::aobj<::llc::vcst_t> environmentViews = {};
+	if_fail_fe(::llc::viewsFromEnvp(environmentViews, environ));
+	::llc::as0_t environment = {};
+	if_fail_fe(::llc::environmentBlock(environment, environmentViews));
+	if_fail_fe(work->Job.Request.append((cnst ::llc::u0_t*)environment.begin(), environment.size()));
+	if_fail_fe(work->Job.Request.append(command.begin(), command.size()));
+#if defined(LLC_WINDOWS)
+	stxp char shellTail[] = "\r\nexit\r\n";
+#else
+	stxp char shellTail[] = "\nexit\n";
+#endif
+	if_fail_fe(work->Job.Request.append((cnst ::llc::u0_t*)shellTail, ::llc::size(shellTail) - 1));
+	cnst ::llc::err_t recycled = app.RemoteJobs.find([](cnst ::std::shared_ptr<SConsoleRemoteWork> & candidate) { rtrn candidate->Status.load(::std::memory_order_acquire) == 2; });
+	if(recycled >= 0)
+		app.RemoteJobs[(::llc::u2_t)recycled] = work;
+	else if_fail_fe(app.RemoteJobs.push_back(work));
+	::std::thread([work] {
+		work->Result = ::llc::processBrokerRun(work->Job);
+		work->Status.store(1, ::std::memory_order_release);
+	}).detach();
+	return 0;
+}
+
+sttc ::llc::err_t consoleHandleCommandEvent(SApplication & app, ::llc::u2_t clientIndex, cnst ::llc_console::EventConsole & event) {
+	if(event.Type != ::llc_console::CONSOLE_EVENT_COMMAND)
+		rtrn 0;
+	cnst ::llc::err_t result = ::llc::eventExtractAndHandle<::llc_console::CONSOLE_COMMAND, ::llc_console::CONSOLE_EVENT>(event, [&app, clientIndex](cnst ::llc::SEventView<::llc_console::CONSOLE_COMMAND> & child) {
+		if(child.Type != ::llc_console::CONSOLE_COMMAND_RUN)
+			rtrn 0;
+		rtrn ::consoleStartRemoteCommand(app, clientIndex, child.Data);
+	});
+	rtrn result;
+}
+
+
+sttc ::llc::err_t consoleReceiveServerEvents(SApplication & app) {
+	rtrn app.Server.QueueReceived.for_each([&app](::llc::TPacketQueue & messages) {
+		cnst ::llc::err_t result = messages.enumerate([&app](::llc::u2_t & clientIndex, ::llc::pobj<::llc::SMessage> & message) {
+			if(!message || 0 == message->Payload.size())
+				rtrn 0;
+			::llc::pobj<::SConsoleServerMessage> event;
+			if_null_fe(event.create());
+			event->Id = clientIndex;
+			::llc::vcu0_t input = message->Payload;
+			if_fail_fe(event->Event.Load(input));
+			rtrn app.ServerEventsReceived.push_back(event);
+		});
+		if(::llc::failed(result))
+			return result;
+		return messages.clear();
+	});
+}
+
+sttc ::llc::err_t consoleHandleServerEvents(SApplication & app) {
+	if_fail_fe(app.ServerEventsReceived.for_each([&app](::llc::pobj<::SConsoleServerMessage> & message) {
+		if(!message)
+			rtrn 0;
+		rtrn ::consoleHandleCommandEvent(app, message->Id, message->Event);
+	}));
+	rtrn app.ServerEventsReceived.clear();
+}
+
+sttc ::llc::err_t consoleQueueServerPackets(SApplication & app) {
+	if_fail_fe(app.ServerEventsToSend.for_each([&app](::llc::pobj<::SConsoleServerMessage> & message) {
+		if(!message)
+			rtrn 0;
+		if(app.Server.QueueToSend.size() <= message->Id)
+			if_fail_fe(app.Server.QueueToSend.resize(message->Id + 1));
+		if(!app.Server.QueueToSend[message->Id])
+			if_null_fe(app.Server.QueueToSend[message->Id].create());
+		::llc::pobj<::llc::au0_t> payload;
+		if_null_fe(payload.create());
+		if_fail_fe(message->Event.Save(*payload));
+		return app.Server.QueueToSend[message->Id]->push_back(payload);
+	}));
+	rtrn app.ServerEventsToSend.clear();
+}
+
+sttc ::llc::err_t consolePublishCompleted(SApplication & app, SConsoleRemoteWork & work) {
+	cnst ::llc::u2_t outputSize = ::llc::min<::llc::u2_t>(work.Job.Response.size(), 60000);
+	cnst ::llc::u2_t errorSize = ::llc::min<::llc::u2_t>(work.Job.ErrorOutput.size(), 60000);
+	if(outputSize)
+		if_fail_fe(::consoleQueueServerResponse(app, work.ClientIndex, ::llc_console::CONSOLE_RESPONSE_STDOUT, {work.Job.Response.begin(), outputSize}));
+	if(errorSize)
+		if_fail_fe(::consoleQueueServerResponse(app, work.ClientIndex, ::llc_console::CONSOLE_RESPONSE_STDERR, {work.Job.ErrorOutput.begin(), errorSize}));
+#if defined(LLC_LINUX)
+	::llc::u2_t exitCode = work.Job.Process.ExitCode;
+#else
+	::llc::u2_t exitCode = ::llc::failed(work.Result) ? 1 : 0;
+#endif
+	if(::llc::failed(work.Result) && 0 == errorSize) {
+		stxp char failure[] = "Remote command broker failed.\n";
+		if_fail_fe(::consoleQueueServerResponse(app, work.ClientIndex, ::llc_console::CONSOLE_RESPONSE_STDERR, {(cnst ::llc::u0_t*)failure, (::llc::u2_t)(::llc::size(failure) - 1)}));
+	}
+	if(::llc::failed(work.Result))
+		exitCode = 1;
+	if_fail_fe(::consoleQueueServerExit(app, work.ClientIndex, exitCode));
+	work.Status.store(2, ::std::memory_order_release);
+	work.Job.Response.clear();
+	work.Job.ErrorOutput.clear();
+	rtrn 0;
+}
+
+sttc ::llc::err_t consoleServerUpdate(SApplication & app) {
+	if_fail_fe(::llc::serverUpdate(app.Server, *app.Framework.GUI));
+	if_fail_fe(::consoleReceiveServerEvents(app));
+	if_fail_fe(::consoleHandleServerEvents(app));
+	if_fail_fe(app.RemoteJobs.for_each([&app](::std::shared_ptr<SConsoleRemoteWork> & work) {
+		if(work && work->Status.load(::std::memory_order_acquire) == 1)
+			if_fail_fe(::consolePublishCompleted(app, *work));
+		return 0;
+	}));
+	rtrn ::consoleQueueServerPackets(app);
+}
+
+sttc ::llc::err_t consoleClientSendEvents(SApplication & app) {
+	if_fail_fe(app.ClientEventsToSend.for_each([&app](::llc::pobj<::llc_console::EventConsole> & event) {
+		::llc::pobj<::llc::au0_t> payload;
+		if_null_fe(payload.create());
+		if_fail_fe(event->Save(*payload));
+		return app.Client.QueueToSend.push_back(payload);
+	}));
+	if(app.ClientEventsToSend.size())
+		app.CommandPending = true;
+	return app.ClientEventsToSend.clear();
+}
+
+sttc ::llc::err_t consoleRowsRefresh(SSampleGUIComponents & app) {
+	cnst ::llc::u2_t first = app.ConsoleLines.size() > app.ConsoleControls.size() ? app.ConsoleLines.size() - app.ConsoleControls.size() : 0;
+	::llc::view<::llc::cid_t> controls = app.ConsoleControls;
+	rtrn controls.enumerate([&app, first](::llc::u2_t i, ::llc::cid_t & id) -> ::llc::err_t {
+		cnst bool visible = first + i < app.ConsoleLines.size();
+		app.GUI.Controls.SetHidden(id, !visible);
+		if(visible) {
+			::llc::vcst_t text = app.ConsoleLines[first + i];
+			cnst ::llc::u2_t columns = ::llc::guiViewportTextColumns(app.GUI, id);
+			if_fail_fe(text.slice(text, 0, ::llc::min(text.size(), columns)));
+			app.GUI.Controls.Text[id].Text = text;
+			if_fail_fe(app.GUI.Controls.TextState[id].resize(text.size(), ::llc::STextState{}));
+		}
+		rtrn 0;
+	});
+}
+
+sttc ::llc::err_t consoleWrite(SSampleGUIComponents & app, ::llc::vcst_t message) {
+	::llc::string & line = app.ConsoleLines[app.ConsoleLines.push_back({})];
+	if_fail_fe(::llc::append_strings(line, message));
+	if(app.ConsoleLines.size() > 512)
+		if_fail_fe(app.ConsoleLines.remove(0));
+	rtrn ::consoleRowsRefresh(app);
+}
+
+sttc ::llc::err_t consoleOutputAppend(SSampleGUIComponents & app, ::llc::vcu0_t output) {
+	::llc::vcst_t remaining = {(cnst char*)output.begin(), ::llc::min(output.size(), (::llc::u2_t)(64 * 1024))};
+	while(remaining.size()) {
+		::llc::vcst_t line = {}, next = {};
+		cnst ::llc::err_t found = ::llc::split('\n', remaining, line, next);
+		if(line.size() && line[line.size() - 1] == '\r')
+			if_fail_fe(line.slice(line, 0, line.size() - 1));
+		if_fail_fe(::consoleWrite(app, line));
+		remaining = found < 0 ? ::llc::vcst_t{} : next;
+	}
+	rtrn 0;
+}
+
+sttc ::llc::err_t consoleReceiveClientEvents(SApplication & app) {
+	if_fail_fe(app.Client.QueueReceived.for_each([&app](::llc::pobj<::llc::SMessage> & message) {
+		if(!message || 0 == message->Payload.size())
+			rtrn 0;
+		::llc::pobj<::llc_console::EventConsole> event;
+		if_null_fe(event.create());
+		::llc::vcu0_t input = message->Payload;
+		if_fail_fe(event->Load(input));
+		rtrn app.ClientEventsReceived.push_back(event);
+	}));
+	rtrn app.Client.QueueReceived.clear();
+}
+
+sttc ::llc::err_t consoleHandleClientEvents(SApplication & app) {
+	if_fail_fe(app.ClientEventsReceived.for_each([&app](::llc::pobj<::llc_console::EventConsole> & event) {
+		if(!event || event->Type != ::llc_console::CONSOLE_EVENT_RESPONSE)
+			rtrn 0;
+		cnst ::llc::err_t result = ::llc::eventExtractAndHandle<::llc_console::CONSOLE_RESPONSE, ::llc_console::CONSOLE_EVENT>(*event, [&app](cnst ::llc::SEventView<::llc_console::CONSOLE_RESPONSE> & child) {
+			if(child.Type == ::llc_console::CONSOLE_RESPONSE_STDOUT)
+				return ::consoleOutputAppend(app.Sample, child.Data);
+			if(child.Type == ::llc_console::CONSOLE_RESPONSE_STDERR) {
+				if_fail_fe(::consoleWrite(app.Sample, "[stderr]"));
+				return ::consoleOutputAppend(app.Sample, child.Data);
+			}
+			if(child.Type == ::llc_console::CONSOLE_RESPONSE_EXIT_CODE) {
+				::llc::u2_t exitCode = 0;
+				::llc::vcu0_t outputBytes = child.Data;
+				if_fail_fe(::llc::loadPOD(outputBytes, exitCode));
+				::llc::astsc_t<32> exitText = {};
+				if_fail_fe(::llc::sprintf_s(exitText.Storage, "[exit %u]\n", exitCode));
+				app.CommandPending = false;
+				return ::consoleWrite(app.Sample, {exitText.Storage, (::llc::u2_t)-1});
+			}
+			return 0;
+		});
+		return result;
+	}));
+	rtrn app.ClientEventsReceived.clear();
+}
+
+sttc ::llc::err_t consoleClientUpdate(SApplication & app) {
+	if_fail_fe(::consoleClientSendEvents(app));
+	if_fail_fe(::llc::clientUpdate(app.Client, *app.Framework.GUI));
+	if_fail_fe(::consoleReceiveClientEvents(app));
+	return ::consoleHandleClientEvents(app);
+}
+
 ::llc::err_t setup(SApplication & app) {
 	::llc::SWindow & window = app.Framework.RootWindow;
 	window.Size = {1280, 720};
 	if_null_ve(-1, window.BackBuffer.create());
 	if_fail_fe(window.BackBuffer->resize(window.Size.u2()));
 	if_fail_fe(::llc::mainWindowCreate(window, app.Framework.RuntimeValues.PlatformDetail, window.Input));
-	rtrn ::sampleGUIComponentsSetup(app.Sample);
+	if_fail_fe(::sampleGUIComponentsSetup(app.Sample));
+	if(::llc::argsOptionIndex(app.Framework.RuntimeValues.EntryPointArgs, "server") >= 0)
+		app.ServerMode = true;
+	::llc::vcst_t address = {}, port = {};
+	if(::llc::argsOptionValue(app.Framework.RuntimeValues.EntryPointArgs, "remote-ip", address) >= 0)
+		app.Client.RemoteIp = address;
+	if(::llc::argsOptionValue(app.Framework.RuntimeValues.EntryPointArgs, "port", port) >= 0) {
+		app.Client.RemotePort = port;
+		app.Server.Port = port;
+	}
+	if_fail_fe(::llc::tcpipInitialize());
+	if(app.ServerMode) {
+		if_fail_fe(::llc::setupGUI(app.Server.UI, *app.Framework.GUI));
+		app.Framework.GUI->Controls.SetHidden(app.Server.UI.Root, true);
+		if_fail_fe(::llc::serverStart(app.Server, *app.Framework.GUI));
+		if_fail_fe(::consoleWrite(app.Sample, "Remote command server listening on port"));
+		if_fail_fe(::consoleWrite(app.Sample, app.Server.Port));
+	}
+	else {
+		if_fail_fe(::llc::setupGUI(app.Client.UI, *app.Framework.GUI));
+		app.Framework.GUI->Controls.SetHidden(app.Client.UI.Root, true);
+		if_fail_fe(::llc::clientConnect(app.Client, *app.Framework.GUI));
+		::llc::string connection = {};
+		if_fail_fe(::llc::append_strings(connection, ::llc::vcst_t{"Connecting to "}, app.Client.RemoteIp, ::llc::vcst_t{":"}, app.Client.RemotePort));
+		if_fail_fe(::consoleWrite(app.Sample, connection));
+	}
+	rtrn 0;
 }
 
 ::llc::err_t cleanup(SApplication & app) {
+	if(app.ServerMode) {
+		if_fail_fe(::llc::serverStop(app.Server.SocketServer));
+	}
+	else if(app.Client.SocketClient.Connection.State != ::llc::CONNECTION_STATE_DISCONNECTED) {
+		if_fail_fe(::llc::clientDisconnect(app.Client.SocketClient));
+	}
+	if_fail_fe(::llc::tcpipShutdown());
 	rtrn ::llc::mainWindowDestroy(app.Framework.RootWindow);
 }
 
@@ -643,9 +979,17 @@ stct SApplication {
 	cnst ::llc::err_t result = ::llc::updateFramework(app.Framework);
 	if(result)
 		rtrn result;
-	cnst ::llc::err_t resultSample = ::sampleGUIComponentsUpdate(app.Sample, false, app.Framework.FrameInfo.Seconds.LastFrame);
+	cnst ::llc::err_t resultSample = ::sampleGUIComponentsUpdate(app.Sample, app.ClientEventsToSend, false, app.Framework.FrameInfo.Seconds.LastFrame);
+	if(::llc::failed(resultSample))
+		rtrn resultSample;
+	if(app.ServerMode) {
+		if_fail_fe(::consoleServerUpdate(app));
+	}
+	else {
+		if_fail_fe(::consoleClientUpdate(app));
+	}
 	::llc::sleep(1);
-	rtrn resultSample;
+	rtrn 0;
 }
 
 ::llc::err_t draw(SApplication & app) {

@@ -1,7 +1,7 @@
 FRAMEBUFFER		?= 0
 ExtraIncDir		?=
 ExtraLibDir		?=
-LLCExcludeSrc	?= llc_process_broker.cpp llc_test_core.cpp
+LLCExcludeSrc	?= llc_test_core.cpp
 IncDir			:= ../../llc/llc ../../llc/llc_engine $(ExtraIncDir)
 Libs			:= llc.a
 GccLibs			:= xcb xcb-image xkbcommon xkbcommon-x11 pthread
@@ -18,7 +18,7 @@ ifeq ($(FRAMEBUFFER), 1)
 	Platform		= LinuxFB.x64
 	GccLibs			= :libxkbcommon.so.0 pthread
 	C_DEFS			= -DNOMINMAX -DLLC_FRAMEBUFFER -DDEBUG
-	LLCExcludeSrc	= llc_process_broker.cpp llc_test_core.cpp
+	LLCExcludeSrc	= llc_test_core.cpp
 endif
 
 ifeq ($(DEBUG), 0)

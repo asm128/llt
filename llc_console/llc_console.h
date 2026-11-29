@@ -3,11 +3,18 @@
 #include "llc_gui_inputbox.h"
 #include "llc_gui_viewport.h"
 #include "llc_minmax.h"
+#include "llc_console_event.h"
+#include "llc_client_app.h"
+#include "llc_server_app.h"
 
 #ifndef LLC_SAMPLE_GUI_COMPONENTS_H_23627
 #define LLC_SAMPLE_GUI_COMPONENTS_H_23627
 
-stxp ::llc::u0_t SAMPLE_GUI_COMPONENTS_COUNT = 3;
+stxp ::llc::u0_t SAMPLE_GUI_COMPONENTS_COUNT = 4;
+stxp ::llc::u0_t SAMPLE_GUI_COMPONENTS_IMAGE_COUNT = 3;
+stxp ::llc::u0_t SAMPLE_GUI_CONSOLE_LINE_COUNT = 12;
+
+stct SConsoleServerMessage { ::llc::u2_t Id = 0; ::llc_console::EventConsole Event = {}; };
 
 stct SSampleCheckBox {
 	::llc::cid_t		IdControl	= ::llc::CID_INVALID;
@@ -32,6 +39,9 @@ stct SSampleGUIComponents {
 	::llc::cid_t			Desktop			= ::llc::CID_INVALID;
 	::llc::cid_t			Help			= ::llc::CID_INVALID;
 	::llc::cid_t			Performance		= ::llc::CID_INVALID;
+	::llc::cid_t			ConsoleTextControl = ::llc::CID_INVALID;
+	::llc::aobj<::llc::string> ConsoleLines = {};
+	::llc::acid			ConsoleControls = {};
 	::llc::astsc_t<96>		PerformanceText	= {};
 	::llc::cid_t			ComponentsPanel	= ::llc::CID_INVALID;
 	::llc::cid_t			ControlEdit		= ::llc::CID_INVALID;
@@ -55,7 +65,7 @@ stct SSampleGUIComponents {
 };
 
 ::llc::err_t	sampleGUIComponentsSetup				(SSampleGUIComponents & app);
-::llc::err_t	sampleGUIComponentsUpdate				(SSampleGUIComponents & app, bool systemRequestedExit, double secondsLastFrame);
-::llc::err_t	sampleGUIComponentsDraw					(SSampleGUIComponents & app, ::llc::img8bgra (&clientImages)[SAMPLE_GUI_COMPONENTS_COUNT], ::llc::u2_t frameIndex, ::llc::g8bgra target);
+::llc::err_t	sampleGUIComponentsUpdate				(SSampleGUIComponents & app, ::llc::apobj<::llc_console::EventConsole> & eventsToSend, bool systemRequestedExit, double secondsLastFrame);
+::llc::err_t	sampleGUIComponentsDraw					(SSampleGUIComponents & app, ::llc::img8bgra (&clientImages)[SAMPLE_GUI_COMPONENTS_IMAGE_COUNT], ::llc::u2_t frameIndex, ::llc::g8bgra target);
 
 #endif // LLC_SAMPLE_GUI_COMPONENTS_H_23627
