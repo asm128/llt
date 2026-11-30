@@ -10,7 +10,7 @@
 #ifndef LLC_SAMPLE_GUI_COMPONENTS_H_23627
 #define LLC_SAMPLE_GUI_COMPONENTS_H_23627
 
-stxp ::llc::u0_t SAMPLE_GUI_COMPONENTS_COUNT = 4;
+stxp ::llc::u0_t SAMPLE_GUI_COMPONENTS_COUNT = 5;
 stxp ::llc::u0_t SAMPLE_GUI_COMPONENTS_IMAGE_COUNT = 3;
 stxp ::llc::u0_t SAMPLE_GUI_CONSOLE_LINE_COUNT = 12;
 
@@ -40,8 +40,16 @@ stct SSampleGUIComponents {
 	::llc::cid_t			Help			= ::llc::CID_INVALID;
 	::llc::cid_t			Performance		= ::llc::CID_INVALID;
 	::llc::cid_t			ConsoleTextControl = ::llc::CID_INVALID;
+	::llc::cid_t		LocalConsoleTextControl = ::llc::CID_INVALID;
 	::llc::aobj<::llc::string> ConsoleLines = {};
+	::llc::aobj<::llc::string> LocalConsoleLines = {};
 	::llc::acid			ConsoleControls = {};
+	::llc::acid			LocalConsoleControls = {};
+	::llc::acid			TerminalActions = {};
+	::llc::cid_t		TerminalToolbar = ::llc::CID_INVALID;
+	::llc::string			LocalCommandSubmitted = {};
+	bool					LocalTerminalSelected = false;
+	bool					LocalCommandPending = false;
 	::llc::astsc_t<96>		PerformanceText	= {};
 	::llc::cid_t			ComponentsPanel	= ::llc::CID_INVALID;
 	::llc::cid_t			ControlEdit		= ::llc::CID_INVALID;
