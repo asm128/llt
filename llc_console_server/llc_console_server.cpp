@@ -108,10 +108,11 @@ llc::err_t			update					(::SApplication & app, bool systemRequestedExit) {
 	if_fail_fe(eventsToProcess.append(gui.Controls.EventQueue));
 	if_fail_fe(eventsToProcess.for_each([&app, &systemExit](const ::llc::pobj<::llc::SEventSystem> & sysEvent) { 
 		llc::err_t				result; 
-		if_fail_fe(result = ::processSystemEvent(app, *sysEvent)); 
-		if(result == 1) 
+		result = ::processSystemEvent(app, *sysEvent);
+		if_fail_log(error_printf, result);
+		if(result == 1 && sysEvent->Type == ::llc::SYSTEM_EVENT_GUI) 
 			systemExit				= true; 
-		return result;
+		return 0;
 	}));
 
 	if_true_vif(::llc::APPLICATION_STATE_EXIT, systemExit || systemRequestedExit, "%u || %u", systemExit, systemRequestedExit);
@@ -119,14 +120,12 @@ llc::err_t			update					(::SApplication & app, bool systemRequestedExit) {
 	::llc::SFrameInfo			& frameInfo				= framework.FrameInfo;
 	{
 		::llc::STimer				timer					= {};
-		if_true_vi(::llc::APPLICATION_STATE_EXIT, ::ssg::APP_STATE_Quit == ::ssg::ssiegeServerUpdate(app.SSiegeApp, frameInfo.Seconds.LastFrame, mainWindow.Input, mainWindow.EventQueue));
+		if_fail_fe(::ssg::ssiegeServerUpdate(app.SSiegeApp, frameInfo.Seconds.LastFrame, mainWindow.Input, mainWindow.EventQueue));
 		timer.Frame();
 		//info_printf("Update engine in %f seconds", timer.LastTimeSeconds);
 	}
 
-	s2_t						serverResult;
-	if_fail_e(serverResult = ::llc::serverUpdate(*app.Server, gui));
-	if_true_vi(::llc::APPLICATION_STATE_EXIT, serverResult == 1);
+	if_fail_e(::llc::serverUpdate(*app.Server, gui));
 
 	if_fail_e(app.Server->QueueReceived.for_each([&app](::llc::TPacketQueue & messages) {
 		messages.enumerate([&app](u2_t & iClient, ::llc::pobj<::llc::SMessage> & message) {
