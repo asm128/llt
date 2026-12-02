@@ -34,34 +34,30 @@ llc::err_t llsProcess(SApplication & app, llc::u2_t jobIndex, llc::vcst_t applic
 		if_fail_fe(app.Jobs[jobIndex].Command.append(command));
 		++app.Revision;
 	}
-	llc::SProcessBrokerJob process;
-	process.CommandLineApp = application;
-	process.CommandLine = command;
+	llc::SProcessBroker broker;
 	llc::as0_t environment;
 	if_fail_fe(llc::environmentBlock(environment, app.Runtime.EntryPointArgs.Environment));
-	if_fail_fe(process.Request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
-	if_fail_fe(process.Request.append(input));
+	llc::au0_t request;
+	if_fail_fe(request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
+	if_fail_fe(request.append(input));
 	if_fail_fe(lcpMetricsRecord(COMMUNICATION_CHANNEL::Process, false, input));
-	cnst llc::err_t result = llc::processBrokerRun(process);
-	if_fail_fe(output.append(process.Response));
-	if_fail_fe(output.append(process.ErrorOutput));
+	llc::err_t process = llc::processBrokerCreate(broker, request, application, command);
+	if_fail_fe(process);
+	cnst llc::err_t result = llc::processBrokerRun(broker, process);
+	llc::vcu0_t response, errorOutput;
+	if_fail_fe(llc::processBrokerRead(broker, process, response, errorOutput));
+	if_fail_fe(output.append(response));
+	if_fail_fe(output.append(errorOutput));
 	if_fail_fe(lcpMetricsRecord(COMMUNICATION_CHANNEL::Process, true, output));
-#ifdef LLC_WINDOWS
-	exitCode = 0;
-#elif defined(LLC_LINUX)
-	exitCode = process.Process.ExitCode;
-#endif
+	llc::u2_t processId;
+	if_fail_fe(llc::processBrokerInfo(broker, process, processId, exitCode));
 	{
 		llc::lock_guard guard(app.Lock);
 		SBuildJob & job = app.Jobs[jobIndex];
 		job.ProcessStarted = llc::succeeded(result);
 		job.ProcessFinished = true;
 		job.Detached = false;
-#ifdef LLC_WINDOWS
-		job.PID = process.Process.ProcessInfo.dwProcessId;
-#elif defined(LLC_LINUX)
-		job.PID = 0;
-#endif
+		job.PID = processId;
 		if_fail_fe(app.Jobs[jobIndex].Output.append({(cnst char*)output.begin(), output.size()}));
 		++app.Revision;
 	}

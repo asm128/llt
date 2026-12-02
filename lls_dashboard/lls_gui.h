@@ -130,12 +130,13 @@ enum LLS_GUI_VIEWPORT : llc::u0_t {
 };
 
 stct SConsoleWork {
-	llc::SProcessBrokerJob Job = {};
+	llc::err_t Job = -1;
 	std::atomic<int> Status = 0;
 };
 
 stct SLLSGUI {
 	llc::SFramework		Framework;
+	llc::SProcessBroker ProcessBroker;
 	SLLSGUISurface Surface;
 	llc::cid_t Host = -1, Toolbar = -1, SessionToolbar = -1, Processes = -1, Services = -1, Console = -1, Help = -1;
 	llc::acid Explorers;
