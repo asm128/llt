@@ -200,19 +200,22 @@ llc::err_t lcpShellCall(cnst llc::SJSONReader & reader, llc::string & body, llc:
 	if(execute)
 		status = execute(resolvedApplication, command, stdinBytes, output, exitCode);
 	else {
-		llc::SProcessBrokerJob process;
-		process.CommandLineApp = resolvedApplication;
-		process.CommandLine = command;
+		llc::SProcessBroker broker;
 		llc::as0_t environment;
 		llc::aobj<llc::vcst_t> environmentViews;
 		if_fail_fe(llc::viewsFromEnvp(environmentViews, environ));
 		if_fail_fe(llc::environmentBlock(environment, environmentViews));
-		if_fail_fe(process.Request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
-		if_fail_fe(process.Request.append(stdinBytes));
+		llc::au0_t request;
+		if_fail_fe(request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
+		if_fail_fe(request.append(stdinBytes));
 		if_fail_fe(lcpMetricsRecord(COMMUNICATION_CHANNEL::Process, false, stdinBytes));
-		status = llc::processBrokerRun(process);
-		if_fail_fe(output.append(process.Response));
-		if_fail_fe(output.append(process.ErrorOutput));
+		llc::err_t process = llc::processBrokerCreate(broker, request, resolvedApplication, command);
+		if_fail_fe(process);
+		status = llc::processBrokerRun(broker, process);
+		llc::vcu0_t response, errorOutput;
+		if_fail_fe(llc::processBrokerRead(broker, process, response, errorOutput));
+		if_fail_fe(output.append(response));
+		if_fail_fe(output.append(errorOutput));
 		if_fail_fe(lcpMetricsRecord(COMMUNICATION_CHANNEL::Process, true, output));
 	}
 	if_fail_fe(llc::append_strings(result, "status ", llc::str(status), ", exit code ", llc::str(exitCode), '\n', llc::vcst_t{(cnst llc::sc_t*)output.begin(), output.size()}));
