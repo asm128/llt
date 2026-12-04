@@ -1,6 +1,8 @@
 # llt
 Command line tools collection based on llc
 
+The standalone [ESP32 bare build](esp32_bare/README.md) uses `build.json` and `jen.exe` without a Visual Studio project or solution.
+
 ## LLS command service
 
 LCP is the MCP connector; headless LLS owns persistent jobs. `lls_dashboard` is a separate snapshot consumer: closing or restarting it does not shut down LLS. Start LCP with `--service=Release` for normal use or `--service=Debug` for development. Without the argument it operates locally. Debug and Release have separate service identities and loopback ports.
