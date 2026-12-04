@@ -1,0 +1,6 @@
+{
+  "target": "esp32",
+  "tools": { "cc": "xtensa-esp32-elf-gcc", "image": "espflash" },
+  "files": { "source": "main.c", "link": "link.ld", "elf": "build/probe.elf", "map": "build/probe.map", "bin": "build/probe.bin" },
+  "args": { "common": "-ffreestanding -fno-builtin -nostdlib", "release": "-Os", "image": "save-image --skip-update-check --chip esp32" }
+}
