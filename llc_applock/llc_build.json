@@ -17,9 +17,5 @@
     "include_dirs":  [
                          "llc/llc"
                      ],
-    "libraries":  [
-                      "Advapi32",
-                      "user32"
-                  ],
     "interface":  "console"
 }

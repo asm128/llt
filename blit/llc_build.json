@@ -19,8 +19,5 @@
                          "llc/llc",
                          "llt/blitter"
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "console"
 }

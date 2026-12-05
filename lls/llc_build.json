@@ -43,8 +43,5 @@
     "include_dirs":  [
                          "llc/llc"
                      ],
-    "libraries":  [
-                      "ws2_32"
-                  ],
     "interface":  "window"
 }

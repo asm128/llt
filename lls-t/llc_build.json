@@ -20,8 +20,5 @@
                          "llc/llc",
                          "llt/lls-l"
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "console"
 }

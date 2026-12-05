@@ -19,8 +19,5 @@
     "include_dirs":  [
 
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "bare"
 }

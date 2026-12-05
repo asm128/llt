@@ -25,15 +25,5 @@
                          "llt/llc_nn",
                          "llt/llt"
                      ],
-    "libraries":  [
-                      "d2d1",
-                      "d3d11",
-                      "dwrite",
-                      "dxgi",
-                      "gdi32",
-                      "ole32",
-                      "user32",
-                      "windowscodecs"
-                  ],
     "interface":  "window"
 }
