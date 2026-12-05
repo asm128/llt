@@ -1,0 +1,26 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llc"
+                ],
+    "sources":  [
+                    "llt/llc_applock/llc_applock.cpp"
+                ],
+    "headers":  [
+
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+                    "_CONSOLE"
+                ],
+    "include_dirs":  [
+                         "llc/llc"
+                     ],
+    "libraries":  [
+                      "Advapi32",
+                      "user32"
+                  ],
+    "interface":  "console"
+}
