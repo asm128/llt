@@ -401,6 +401,8 @@ sttc llc::err_t llsViewportCreate(SLLSGUI & ui, LLS_GUI_VIEWPORT index, llc::vcs
 	auto & gui = *ui.Framework.GUI;
 	auto & viewport = ui.Viewports[index];
 	if_fail_fe(llc::guiCreateViewport(gui, viewport, ui.Host, ui.ViewportActions[index]));
+	cnst llc::n2s1_t minimums[LLS_GUI_VIEWPORT_COUNT] = {{620, 90}, {300, 300}, {360, 300}};
+	gui.Controls.Constraints[viewport.IdControl].SizeMinMax.Min = minimums[index];
 	auto & root = gui.Controls.Placement[viewport.IdControl];
 	root.Area = area;
 	root.Border = {3, 3, 3, 3};
@@ -538,10 +540,8 @@ sttc llc::err_t llsLayout(SLLSGUI & ui) {
 
 sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui, bool doubleClick) {
 	auto & gui = *ui.Framework.GUI;
-	auto & input = *ui.Framework.RootWindow.Input;
 	llc::u2_t hovered = ui.Viewports.size();
 	bool resized = false;
-	cnst llc::n2s1_t minimums[LLS_GUI_VIEWPORT_COUNT] = {{620, 90}, {300, 300}, {360, 300}};
 	for(llc::u0_t i = 0; i < ui.Viewports.size(); ++i) {
 		auto & viewport = ui.Viewports[i];
 		cnst llc::cid_t title = viewport.IdControls[llc::VIEWPORT_CONTROL_TITLE];
@@ -549,22 +549,12 @@ sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui, bool doubleClick) {
 		cnst llc::cid_t resize = viewport.IdControls[llc::VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT];
 		if(llc::viewportIsPressed(gui, viewport)) if_fail_fe(llc::viewportActivate(gui, ui.Host, ui.Viewports, i));
 		if(gui.Controls.IsAction(close)) gui.Controls.SetHidden(viewport.IdControl, true);
-		if(gui.Controls.IsPressed(title) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
-			gui.Controls.Placement[viewport.IdControl].Area.Offset += {(llc::s1_t)input.MouseCurrent.Deltas.x, (llc::s1_t)input.MouseCurrent.Deltas.y};
-			if_fail_fe(llc::controlMetricsInvalidate(gui, viewport.IdControl));
-		}
-		if(!viewport.Folded && gui.Controls.IsPressed(resize) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
-			auto & root = gui.Controls.Placement[viewport.IdControl];
-			auto & client = gui.Controls.Placement[viewport.IdControls[llc::VIEWPORT_CONTROL_TARGET]];
-			cnst llc::n2s1_t previous = root.Area.Size;
-			root.Area.Size.x = llc::max(minimums[i].x, (llc::s1_t)(root.Area.Size.x + input.MouseCurrent.Deltas.x));
-			root.Area.Size.y = llc::max(minimums[i].y, (llc::s1_t)(root.Area.Size.y + input.MouseCurrent.Deltas.y));
-			client.Area.Size.x += root.Area.Size.x - previous.x;
-			client.Area.Size.y += root.Area.Size.y - previous.y;
-			viewport.UnfoldedSize = root.Area.Size;
+		if(!gui.Controls.IsHidden(viewport.IdControls[llc::VIEWPORT_CONTROL_TARGET]) && gui.Controls.IsDragging(resize)) {
 			resized = true;
-			if_fail_fe(llc::controlMetricsInvalidate(gui, viewport.IdControl));
 		}
+		cnst llc::n2s1_t minimum = gui.Controls.Constraints[viewport.IdControl].SizeMinMax.Min;
+		if_fail_fe(llc::viewportUpdate(gui, *ui.Framework.RootWindow.Input, viewport));
+		gui.Controls.Constraints[viewport.IdControl].SizeMinMax.Min = minimum;
 		if(gui.Controls.IsHovered(title)) hovered = i;
 	}
 	if(doubleClick && hovered < ui.Viewports.size()) if_fail_fe(llc::viewportFold(gui, ui.Viewports[hovered]));
