@@ -1,0 +1,25 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llc"
+                ],
+    "sources":  [
+                    "llt/llc_build/llc_build_main.cpp"
+                ],
+    "headers":  [
+
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+                    "_CONSOLE"
+                ],
+    "include_dirs":  [
+                         "llc/llc"
+                     ],
+    "libraries":  [
+
+                  ],
+    "interface":  "console"
+}

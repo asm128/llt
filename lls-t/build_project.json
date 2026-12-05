@@ -1,0 +1,28 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llc",
+                    "lls-l"
+                ],
+    "sources":  [
+                    "llt/lls-t/lls-t_main.cpp"
+                ],
+    "headers":  [
+
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+                    "_CONSOLE",
+                    "LLC_DISABLE_DEBUG_BREAK_ON_ERROR_LOG"
+                ],
+    "include_dirs":  [
+                         "llc/llc",
+                         "llt/lls-l"
+                     ],
+    "libraries":  [
+
+                  ],
+    "interface":  "console"
+}

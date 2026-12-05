@@ -1,0 +1,37 @@
+{
+    "project_type":  "StaticLibrary",
+    "depends":  [
+                    "llc"
+                ],
+    "sources":  [
+                    "llt/llt/llc_nn.cpp",
+                    "llt/llt/llc_nn_adaline.cpp",
+                    "llt/llt/llc_nn_art1.cpp",
+                    "llt/llt/llc_nn_bam.cpp",
+                    "llt/llt/llc_nn_boltzman.cpp",
+                    "llt/llt/llc_nn_bpn.cpp",
+                    "llt/llt/llc_nn_cpn.cpp",
+                    "llt/llt/llc_nn_hopefield.cpp",
+                    "llt/llt/llc_nn_som.cpp",
+                    "llt/llt/llc_nn_view.cpp",
+                    "llt/llt/llc_refactor.cpp"
+                ],
+    "headers":  [
+                    "llt/llt/llc_nn.h",
+                    "llt/llt/llc_nn_internal.h",
+                    "llt/llt/llc_refactor.h"
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+                    "_LIB"
+                ],
+    "include_dirs":  [
+                         "llc/llc"
+                     ],
+    "libraries":  [
+
+                  ],
+    "interface":  "window"
+}

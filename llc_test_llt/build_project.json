@@ -1,0 +1,39 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llt",
+                    "llc",
+                    "llc_engine"
+                ],
+    "sources":  [
+                    "llt/llc_test_llt/llc_test_llt.cpp",
+                    "llt/llc_test_llt/llc_test_nn.cpp",
+                    "llt/llc_test_llt/llc_test_refactor.cpp"
+                ],
+    "headers":  [
+
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+                    "LLC_DISABLE_DEBUG_BREAK_ON_ERROR_LOG"
+                ],
+    "include_dirs":  [
+                         "llc/llc",
+                         "llc/llc_engine",
+                         "llt/llc_nn",
+                         "llt/llt"
+                     ],
+    "libraries":  [
+                      "d2d1",
+                      "d3d11",
+                      "dwrite",
+                      "dxgi",
+                      "gdi32",
+                      "ole32",
+                      "user32",
+                      "windowscodecs"
+                  ],
+    "interface":  "window"
+}

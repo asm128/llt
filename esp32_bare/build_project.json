@@ -1,0 +1,26 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+
+                ],
+    "sources":  [
+                    "llt/esp32_bare/main.c"
+                ],
+    "headers":  [
+
+                ],
+    "inputs":  [
+                   "llt/esp32_bare/link.ld",
+                   "llt/esp32_bare/build.json"
+               ],
+    "defines":  [
+
+                ],
+    "include_dirs":  [
+
+                     ],
+    "libraries":  [
+
+                  ],
+    "interface":  "bare"
+}
