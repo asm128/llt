@@ -5,25 +5,8 @@
                     "llc",
                     "llc_engine"
                 ],
-    "sources":  [
-                    "llt/llc_test_llt/llc_test_llt.cpp",
-                    "llt/llc_test_llt/llc_test_nn.cpp",
-                    "llt/llc_test_llt/llc_test_refactor.cpp"
-                ],
-    "headers":  [
-
-                ],
-    "inputs":  [
-
-               ],
     "defines":  [
                     "LLC_DISABLE_DEBUG_BREAK_ON_ERROR_LOG"
                 ],
-    "include_dirs":  [
-                         "llc/llc",
-                         "llc/llc_engine",
-                         "llt/llc_nn",
-                         "llt/llt"
-                     ],
     "interface":  "window"
 }

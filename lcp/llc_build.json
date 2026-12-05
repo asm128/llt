@@ -3,34 +3,5 @@
     "depends":  [
                     "llc"
                 ],
-    "sources":  [
-                    "llt/lcp/lcp_commands.cpp",
-                    "llt/lcp/lcp_help.cpp",
-                    "llt/lcp/lcp_main.cpp",
-                    "llt/lcp/lcp_metrics.cpp",
-                    "llt/lcp/lcp_relay.cpp",
-                    "llt/lcp/lcp_service.cpp",
-                    "llt/lcp/lcp_tools.cpp",
-                    "llt/lcp/lcp_vs.cpp"
-                ],
-    "headers":  [
-                    "llt/lcp/lcp_commands.h",
-                    "llt/lcp/lcp_help.h",
-                    "llt/lcp/lcp_metrics.h",
-                    "llt/lcp/lcp_relay.h",
-                    "llt/lcp/lcp_service.h",
-                    "llt/lcp/lcp_text.h",
-                    "llt/lcp/lcp_tools.h",
-                    "llt/lcp/lcp_vs.h",
-                    "llt/lls/lls_control.h"
-                ],
-    "inputs":  [
-
-               ],
-    "defines":  [
-                ],
-    "include_dirs":  [
-                         "llc/llc"
-                     ],
     "interface":  "console"
 }

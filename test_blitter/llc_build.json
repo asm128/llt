@@ -4,23 +4,5 @@
                     "llc",
                     "blitter"
                 ],
-    "sources":  [
-                    "llt/test_blitter/test_blitter.cpp",
-                    "llt/test_blitter/test_blitter_blitter.cpp",
-                    "llt/test_blitter/test_blitter_reason.cpp",
-                    "llt/test_blitter/test_blitter_season.cpp"
-                ],
-    "headers":  [
-                    "llt/test_blitter/test_blitter_suites.h"
-                ],
-    "inputs":  [
-
-               ],
-    "defines":  [
-                ],
-    "include_dirs":  [
-                         "llc/llc",
-                         "llt/blitter"
-                     ],
     "interface":  "console"
 }

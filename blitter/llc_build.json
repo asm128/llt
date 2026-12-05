@@ -2,27 +2,5 @@
     "project_type":  "StaticLibrary",
     "depends":  [
                     "llc"
-                ],
-    "sources":  [
-                    "llt/blitter/bitter_query_read.cpp",
-                    "llt/blitter/blitter_init.cpp",
-                    "llt/blitter/blitter_output_html.cpp",
-                    "llt/blitter/blitter_output_json.cpp",
-                    "llt/blitter/blitter_process.cpp"
-                ],
-    "headers":  [
-                    "llt/blitter/blitter.h",
-                    "llt/blitter/blitter_output.h",
-                    "llt/blitter/blitter_process.h"
-                ],
-    "inputs":  [
-
-               ],
-    "defines":  [
-                    "_LIB"
-                ],
-    "include_dirs":  [
-                         "llc/llc"
-                     ],
-    "interface":  "console"
+                ]
 }

@@ -4,19 +4,5 @@
                     "llc",
                     "lrt"
                 ],
-    "sources":  [
-                    "llt/ilc/ilc_main.cpp"
-                ],
-    "headers":  [
-
-                ],
-    "inputs":  [
-
-               ],
-    "defines":  [
-                ],
-    "include_dirs":  [
-                         "llc/llc"
-                     ],
     "interface":  "console"
 }

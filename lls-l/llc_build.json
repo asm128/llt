@@ -3,21 +3,5 @@
     "depends":  [
                     "llc",
                     "llt"
-                ],
-    "sources":  [
-                    "llt/lls-l/lls-l.cpp"
-                ],
-    "headers":  [
-
-                ],
-    "inputs":  [
-
-               ],
-    "defines":  [
-                    "_LIB"
-                ],
-    "include_dirs":  [
-                         "llc/llc"
-                     ],
-    "interface":  "window"
+                ]
 }

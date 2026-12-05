@@ -3,19 +3,5 @@
     "depends":  [
                     "llc"
                 ],
-    "sources":  [
-                    "llt/dedup/dedup_main.cpp"
-                ],
-    "headers":  [
-
-                ],
-    "inputs":  [
-
-               ],
-    "defines":  [
-                ],
-    "include_dirs":  [
-                         "llc/llc"
-                     ],
     "interface":  "console"
 }

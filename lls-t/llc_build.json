@@ -4,21 +4,8 @@
                     "llc",
                     "lls-l"
                 ],
-    "sources":  [
-                    "llt/lls-t/lls-t_main.cpp"
-                ],
-    "headers":  [
-
-                ],
-    "inputs":  [
-
-               ],
     "defines":  [
                     "LLC_DISABLE_DEBUG_BREAK_ON_ERROR_LOG"
                 ],
-    "include_dirs":  [
-                         "llc/llc",
-                         "llt/lls-l"
-                     ],
     "interface":  "console"
 }

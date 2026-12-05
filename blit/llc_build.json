@@ -4,20 +4,5 @@
                     "llc",
                     "blitter"
                 ],
-    "sources":  [
-                    "llt/blit/main.cpp"
-                ],
-    "headers":  [
-
-                ],
-    "inputs":  [
-
-               ],
-    "defines":  [
-                ],
-    "include_dirs":  [
-                         "llc/llc",
-                         "llt/blitter"
-                     ],
     "interface":  "console"
 }

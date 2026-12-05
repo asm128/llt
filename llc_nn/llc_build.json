@@ -5,22 +5,5 @@
                     "llc",
                     "llc_engine"
                 ],
-    "sources":  [
-                    "llt/llc_nn/llc_nn_main.cpp"
-                ],
-    "headers":  [
-
-                ],
-    "inputs":  [
-
-               ],
-    "defines":  [
-
-                ],
-    "include_dirs":  [
-                         "llc/llc",
-                         "llc/llc_engine",
-                         "llt/llt"
-                     ],
     "interface":  "window"
 }

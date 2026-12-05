@@ -3,19 +3,5 @@
     "depends":  [
                     "llc"
                 ],
-    "sources":  [
-                    "llt/llc_applock/llc_applock.cpp"
-                ],
-    "headers":  [
-
-                ],
-    "inputs":  [
-
-               ],
-    "defines":  [
-                ],
-    "include_dirs":  [
-                         "llc/llc"
-                     ],
     "interface":  "console"
 }
