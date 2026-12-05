@@ -1,1 +1,1 @@
-{"project_type":"Raw","depends":[],"sources":["llt/esp32_bare/main.c"],"headers":[],"inputs":["llt/esp32_bare/link.ld","llt/esp32_bare/build.json"],"defines":[],"include_dirs":[],"interface":"bare"}
+{"project_type":"Raw","interface":"bare"}
