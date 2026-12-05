@@ -14,7 +14,6 @@
 
                ],
     "defines":  [
-                    "_CONSOLE"
                 ],
     "include_dirs":  [
                          "llc/llc",
