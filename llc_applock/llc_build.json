@@ -1,26 +1,21 @@
 {
     "project_type":  "Application",
     "depends":  [
-
+                    "llc"
                 ],
     "sources":  [
-                    "llt/esp32_bare/main.c"
+                    "llt/llc_applock/llc_applock.cpp"
                 ],
     "headers":  [
 
                 ],
     "inputs":  [
-                   "llt/esp32_bare/link.ld",
-                   "llt/esp32_bare/build.json"
+
                ],
     "defines":  [
-
                 ],
     "include_dirs":  [
-
+                         "llc/llc"
                      ],
-    "libraries":  [
-
-                  ],
-    "interface":  "bare"
+    "interface":  "console"
 }

@@ -4,7 +4,7 @@
                     "llc"
                 ],
     "sources":  [
-                    "llt/llc_build/llc_build_main.cpp"
+                    "llt/dedup/dedup_main.cpp"
                 ],
     "headers":  [
 
@@ -13,13 +13,9 @@
 
                ],
     "defines":  [
-                    "_CONSOLE"
                 ],
     "include_dirs":  [
                          "llc/llc"
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "console"
 }

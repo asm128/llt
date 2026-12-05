@@ -2,10 +2,10 @@
     "project_type":  "Application",
     "depends":  [
                     "llc",
-                    "blitter"
+                    "lrt"
                 ],
     "sources":  [
-                    "llt/blit/main.cpp"
+                    "llt/ilc/ilc_main.cpp"
                 ],
     "headers":  [
 
@@ -14,14 +14,9 @@
 
                ],
     "defines":  [
-                    "_CONSOLE"
                 ],
     "include_dirs":  [
-                         "llc/llc",
-                         "llt/blitter"
+                         "llc/llc"
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "console"
 }

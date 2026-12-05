@@ -1,11 +1,12 @@
 {
     "project_type":  "Application",
     "depends":  [
+                    "llt",
                     "llc",
-                    "blitter"
+                    "llc_engine"
                 ],
     "sources":  [
-                    "llt/reason/main.cpp"
+                    "llt/llc_nn/llc_nn_main.cpp"
                 ],
     "headers":  [
 
@@ -14,14 +15,12 @@
 
                ],
     "defines":  [
-                    "_CONSOLE"
+
                 ],
     "include_dirs":  [
                          "llc/llc",
-                         "llt/blitter"
+                         "llc/llc_engine",
+                         "llt/llt"
                      ],
-    "libraries":  [
-
-                  ],
-    "interface":  "console"
+    "interface":  "window"
 }

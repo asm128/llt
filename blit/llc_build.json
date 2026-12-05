@@ -1,10 +1,11 @@
 {
     "project_type":  "Application",
     "depends":  [
-                    "llc"
+                    "llc",
+                    "blitter"
                 ],
     "sources":  [
-                    "llt/llc_applock/llc_applock.cpp"
+                    "llt/blit/main.cpp"
                 ],
     "headers":  [
 
@@ -13,14 +14,10 @@
 
                ],
     "defines":  [
-                    "_CONSOLE"
                 ],
     "include_dirs":  [
-                         "llc/llc"
+                         "llc/llc",
+                         "llt/blitter"
                      ],
-    "libraries":  [
-                      "Advapi32",
-                      "user32"
-                  ],
     "interface":  "console"
 }

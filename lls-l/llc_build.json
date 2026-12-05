@@ -1,11 +1,11 @@
 {
-    "project_type":  "Application",
+    "project_type":  "StaticLibrary",
     "depends":  [
                     "llc",
-                    "lrt"
+                    "llt"
                 ],
     "sources":  [
-                    "llt/ilc/ilc_main.cpp"
+                    "llt/lls-l/lls-l.cpp"
                 ],
     "headers":  [
 
@@ -14,13 +14,10 @@
 
                ],
     "defines":  [
-                    "_CONSOLE"
+                    "_LIB"
                 ],
     "include_dirs":  [
                          "llc/llc"
                      ],
-    "libraries":  [
-
-                  ],
-    "interface":  "console"
+    "interface":  "window"
 }

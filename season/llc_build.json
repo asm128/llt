@@ -2,10 +2,10 @@
     "project_type":  "Application",
     "depends":  [
                     "llc",
-                    "lls-l"
+                    "blitter"
                 ],
     "sources":  [
-                    "llt/lls-t/lls-t_main.cpp"
+                    "llt/season/main.cpp"
                 ],
     "headers":  [
 
@@ -14,15 +14,10 @@
 
                ],
     "defines":  [
-                    "_CONSOLE",
-                    "LLC_DISABLE_DEBUG_BREAK_ON_ERROR_LOG"
                 ],
     "include_dirs":  [
                          "llc/llc",
-                         "llt/lls-l"
+                         "llt/blitter"
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "console"
 }

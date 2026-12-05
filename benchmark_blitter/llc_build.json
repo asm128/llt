@@ -1,10 +1,11 @@
 {
     "project_type":  "Application",
     "depends":  [
-                    "llc"
+                    "llc",
+                    "blitter"
                 ],
     "sources":  [
-                    "llt/dedup/dedup_main.cpp"
+                    "llt/benchmark_blitter/main.cpp"
                 ],
     "headers":  [
 
@@ -13,13 +14,10 @@
 
                ],
     "defines":  [
-                    "_CONSOLE"
                 ],
     "include_dirs":  [
-                         "llc/llc"
+                         "llc/llc",
+                         "llt/blitter"
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "console"
 }

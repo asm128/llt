@@ -28,13 +28,9 @@
 
                ],
     "defines":  [
-                    "_CONSOLE"
                 ],
     "include_dirs":  [
                          "llc/llc"
                      ],
-    "libraries":  [
-                      "ws2_32"
-                  ],
     "interface":  "console"
 }
