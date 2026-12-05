@@ -1,0 +1,51 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llc",
+                    "lrt"
+                ],
+    "sources":  [
+                    "llt/lcp/lcp_commands.cpp",
+                    "llt/lcp/lcp_help.cpp",
+                    "llt/lcp/lcp_metrics.cpp",
+                    "llt/lcp/lcp_relay.cpp",
+                    "llt/lcp/lcp_tools.cpp",
+                    "llt/lcp/lcp_vs.cpp",
+                    "llt/lls/lls_failures.cpp",
+                    "llt/lls/lls_history.cpp",
+                    "llt/lls/lls_host.cpp",
+                    "llt/lls/lls_log.cpp",
+                    "llt/lls/lls_mail.cpp",
+                    "llt/lls/lls_main.cpp",
+                    "llt/lls/lls_process.cpp",
+                    "llt/lls/lls_session.cpp"
+                ],
+    "headers":  [
+                    "llt/lcp/lcp_commands.h",
+                    "llt/lcp/lcp_help.h",
+                    "llt/lcp/lcp_identity.h",
+                    "llt/lcp/lcp_metrics.h",
+                    "llt/lcp/lcp_relay.h",
+                    "llt/lcp/lcp_text.h",
+                    "llt/lcp/lcp_tools.h",
+                    "llt/lcp/lcp_vs.h",
+                    "llt/lls/lls_app.h",
+                    "llt/lls/lls_control.h",
+                    "llt/lls/lls_log.h",
+                    "llt/lls/lls_mail.h",
+                    "llt/lls/lls_store.h"
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+                    "_CONSOLE"
+                ],
+    "include_dirs":  [
+                         "llc/llc"
+                     ],
+    "libraries":  [
+                      "ws2_32"
+                  ],
+    "interface":  "window"
+}

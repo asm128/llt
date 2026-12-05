@@ -1,0 +1,27 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llc",
+                    "blitter"
+                ],
+    "sources":  [
+                    "llt/benchmark_blitter/main.cpp"
+                ],
+    "headers":  [
+
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+                    "_CONSOLE"
+                ],
+    "include_dirs":  [
+                         "llc/llc",
+                         "llt/blitter"
+                     ],
+    "libraries":  [
+
+                  ],
+    "interface":  "console"
+}

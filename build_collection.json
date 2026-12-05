@@ -1,0 +1,19 @@
+[
+    "blit",
+    "benchmark_blitter",
+    "reason",
+    "season",
+    "test_blitter",
+    "llc_test_core",
+    "llc_test_module",
+    "dedup",
+    "ilc",
+    "llc_applock",
+    "llc_build",
+    "lls-t",
+    "lcp",
+    "lls",
+    "lls_dashboard",
+    "llc_nn",
+    "llc_test_llt"
+]
