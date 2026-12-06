@@ -19,9 +19,9 @@ stxp llc::minmax<u3_t>          DEFAULT_FILE_SIZE_RANGE     = {0x400 * 0x400 * 5
 stct SFileInfo {
 	llc::string    Path;
 	llc::string    Name;
-	uint64_t       Size;
-	uint64_t       TimestampCreation;
-	uint64_t       TimestampLastWrite;
+	::llc::u3_t       Size;
+	::llc::u3_t       TimestampCreation;
+	::llc::u3_t       TimestampLastWrite;
 };
 stct SFileInfoPair {
 	SFileInfo       A;
@@ -177,13 +177,13 @@ sttc llc::err_t collectLargeFiles(llc::vcst_t pathToProcess, llc::minmax<u3_t> f
 	info_printf("Scanning path: \"%.*s\"", pathToProcess.size(), pathToProcess.begin());
 	if_fail_fe(::listFolder(pathToProcess, true, [&largeFiles, fileSizeRangeInBytes](cnst WIN32_FIND_DATAA & entryData, llc::vcst_t folderPath) { 
 		SFileInfo			newInfo         = {};
-		newInfo.Size	= ((uint64_t)entryData.nFileSizeHigh << 32) | entryData.nFileSizeLow;
+		newInfo.Size	= ((::llc::u3_t)entryData.nFileSizeHigh << 32) | entryData.nFileSizeLow;
 		if( newInfo.Size < fileSizeRangeInBytes.Min 
 		 || newInfo.Size > fileSizeRangeInBytes.Max
 		 ) // if the file is smaller than the minimum Size or larger than the maximum Size, skip it
 			return 0; 
-		memcpy(&newInfo.TimestampCreation   , &entryData.ftCreationTime     , sizeof(uint64_t));
-		memcpy(&newInfo.TimestampLastWrite , &entryData.ftLastWriteTime   , sizeof(uint64_t));
+		memcpy(&newInfo.TimestampCreation   , &entryData.ftCreationTime     , sizeof(::llc::u3_t));
+		memcpy(&newInfo.TimestampLastWrite , &entryData.ftLastWriteTime   , sizeof(::llc::u3_t));
 		verbose_printf("Large file found: %s. Size: %llu. Creation Time: %llu", entryData.cFileName, newInfo.Size, newInfo.TimestampCreation);
 		if_fail_fe(llc::append_strings(newInfo.Path, folderPath));
 		if_fail_fe(llc::append_strings(newInfo.Name, entryData.cFileName));
