@@ -59,7 +59,7 @@ sttc llc::err_t listFolder   (llc::vcst_t path, bool recursiveWalk, llc::functio
 	HANDLE              hFind   = FindFirstFileExA(pathStr, FindExInfoBasic, &data, FindExSearchNameMatch, 0, 0);
 	if_true_vif(0, hFind == INVALID_HANDLE_VALUE, "No files found in \"%s\"", path.begin());
 
-	uint32_t            filesFound = 0;
+	::llc::u2_t            filesFound = 0;
 	do {
 		verbose_printf(
 			"\ndwFileAttributes   (DWORD)    : %u"
@@ -195,8 +195,8 @@ sttc llc::err_t collectLargeFiles(llc::vcst_t pathToProcess, llc::minmax<u3_t> f
 
 sttc llc::err_t collectPotentialDuplicates(llc::view<cnst SFileInfo> largeFiles, llc::aobj<SFileInfoPair> & potentiallyDuplicatedFiles) {
 	info_printf("Comparing large files...");
-	for(uint32_t iFile0 = 0; iFile0 < largeFiles.size() - 1; ++iFile0) 
-	for(uint32_t iFile1 = iFile0 + 1; iFile1 < largeFiles.size(); ++iFile1) {
+	for(::llc::u2_t iFile0 = 0; iFile0 < largeFiles.size() - 1; ++iFile0) 
+	for(::llc::u2_t iFile1 = iFile0 + 1; iFile1 < largeFiles.size(); ++iFile1) {
 		if(largeFiles[iFile0].Size != largeFiles[iFile1].Size) 
 			continue; 
 
