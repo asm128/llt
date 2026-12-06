@@ -8,7 +8,7 @@
 
 LLC_USING_TYPEINT();
 
-::llc::err_t			jsonFail						(::llc::string & output, ::llc::vcst_t textToLog, ::llc::vcst_t status)	{
+llc::err_t			jsonFail						(::llc::string & output, ::llc::vcst_t textToLog, ::llc::vcst_t status)	{
 	error_printf("%.*s", LLC_VIEW_ARGS(textToLog));
 	output											= ::llc::vcst_t{"Status: "};
 	if_fail_fef(output.append(status)						, "%s", "Failed to generate output message.");
@@ -21,7 +21,7 @@ LLC_USING_TYPEINT();
 	return 0;
 }
 
-sttc ::llc::err_t	requestEnvironment
+sttc llc::err_t	requestEnvironment
 	( cnst ::llc::SRuntimeValues						& runtimeValues
 	, ::llc::aobj<::llc::keyval<::llc::vcst_t>>	& environment
 	) {
@@ -36,7 +36,7 @@ sttc ::llc::err_t	requestEnvironment
 	return 0;
 }
 
-sttc ::llc::err_t	requestQuerySplit(::llc::SHTTPAPIRequest & request) {
+sttc llc::err_t	requestQuerySplit(::llc::SHTTPAPIRequest & request) {
 	if_zero_vi(0, request.QueryString.size());
 	if_fail_fe(::llc::split(request.QueryString, '&', request.QueryStringElements));
 	if_fail_fe(request.QueryStringKeyVals.resize(request.QueryStringElements.size()));
@@ -45,7 +45,7 @@ sttc ::llc::err_t	requestQuerySplit(::llc::SHTTPAPIRequest & request) {
 	return 0;
 }
 
-sttc ::llc::err_t	requestFromRuntime
+sttc llc::err_t	requestFromRuntime
 	( cnst ::llc::SRuntimeValues	& runtimeValues
 	, ::llc::SHTTPAPIRequest		& request
 	, ::llc::string					& contentBody
@@ -73,7 +73,7 @@ sttc ::llc::err_t	requestFromRuntime
 		request.Path = runtimeValues.EntryPointArgs.Positionals[0];
 		if(2 < request.Path.size() && '"' == request.Path[0] && '"' == request.Path[request.Path.size() - 1])
 			if_fail_fe(request.Path.slice(request.Path, 1, request.Path.size() - 2));
-		cnst ::llc::err_t queryStringStart = ::llc::find('?', request.Path);
+		cnst llc::err_t queryStringStart = ::llc::find('?', request.Path);
 		if(0 <= queryStringStart) {
 			request.QueryString = {&request.Path[(u2_t)queryStringStart + 1], request.Path.size() - (u2_t)queryStringStart - 1};
 			request.Path = {request.Path.begin(), (u2_t)queryStringStart};
@@ -95,7 +95,7 @@ sttc ::llc::err_t	requestFromRuntime
 	return 0;
 }
 
-sttc ::llc::err_t	blitEntryPoint(::llc::SRuntimeValues & runtimeValues) {
+sttc llc::err_t	blitEntryPoint(::llc::SRuntimeValues & runtimeValues) {
 	::llc::SHTTPAPIRequest requestReceived = {};
 	::llc::string contentBody;
 	if_fail_fe(::requestFromRuntime(runtimeValues, requestReceived, contentBody));

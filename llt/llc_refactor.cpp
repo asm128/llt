@@ -12,13 +12,13 @@ namespace {
 	::llc::vcst_t pathFromHeader(::llc::vcst_t line) {
 		if(line.size() < 4) rtrn {};
 		::llc::vcst_t path = {line.begin() + 4, line.size() - 4};
-		cnst ::llc::err_t tab = path.find('\t');
+		cnst llc::err_t tab = path.find('\t');
 		if(tab >= 0) path = {path.begin(), (::llc::u2_t)tab};
 		if(path.size() > 2 && path[1] == '/') path = {path.begin() + 2, path.size() - 2};
 		rtrn path;
 	}
 
-	::llc::err_t parseUnsigned(::llc::vcst_t text, ::llc::u2_t & cursor, ::llc::u2_t & value) {
+	llc::err_t parseUnsigned(::llc::vcst_t text, ::llc::u2_t & cursor, ::llc::u2_t & value) {
 		if_true_fe(cursor >= text.size() || text[cursor] < '0' || text[cursor] > '9');
 		::llc::u3_t parsed = 0;
 		while(cursor < text.size() && text[cursor] >= '0' && text[cursor] <= '9') {
@@ -29,7 +29,7 @@ namespace {
 		rtrn 0;
 	}
 
-	::llc::err_t parseRange(::llc::vcst_t text, ::llc::u2_t & cursor, char marker, ::llc::u2_t & line, ::llc::u2_t & count) {
+	llc::err_t parseRange(::llc::vcst_t text, ::llc::u2_t & cursor, char marker, ::llc::u2_t & line, ::llc::u2_t & count) {
 		while(cursor < text.size() && text[cursor] != marker) ++cursor;
 		if_true_fe(cursor >= text.size());
 		++cursor;
@@ -39,7 +39,7 @@ namespace {
 		rtrn 0;
 	}
 
-	::llc::err_t appendLine(::llc::string & output, ::llc::vcst_t line) {
+	llc::err_t appendLine(::llc::string & output, ::llc::vcst_t line) {
 		if_fail_fe(::llc::append_string(output, line));
 		rtrn output.push_back('\n');
 	}
@@ -48,13 +48,13 @@ namespace {
 	bool identifierPart(char value) { rtrn identifierStart(value) || (value >= '0' && value <= '9'); }
 	bool digit(char value) { rtrn value >= '0' && value <= '9'; }
 
-	::llc::err_t appendToken(::llc::string & output, ::llc::vcst_t token) {
+	llc::err_t appendToken(::llc::string & output, ::llc::vcst_t token) {
 		if(output.size()) if_fail_fe(output.push_back(' '));
 		rtrn ::llc::append_string(output, token);
 	}
 }
 
-::llc::err_t llc::refactorDiffParse(vcst_t unifiedDiff, SRefactorPatch & output) {
+llc::err_t llc::refactorDiffParse(vcst_t unifiedDiff, SRefactorPatch & output) {
 	if_fail_fe(output.Hunks.clear());
 	string fileBefore = {}, fileAfter = {};
 	u2_t hunk = u2_t(-1);
@@ -86,7 +86,7 @@ namespace {
 	rtrn output.Hunks.size();
 }
 
-::llc::err_t llc::refactorCodeNormalize(vcst_t code, string & output) {
+llc::err_t llc::refactorCodeNormalize(vcst_t code, string & output) {
 	if_fail_fe(output.clear());
 	for(u2_t i = 0; i < code.size();) {
 		cnst char current = code[i];
@@ -124,7 +124,7 @@ namespace {
 	rtrn output.size();
 }
 
-::llc::err_t llc::refactorCodeSimilarity(vcst_t left, vcst_t right, f3_t & similarity) {
+llc::err_t llc::refactorCodeSimilarity(vcst_t left, vcst_t right, f3_t & similarity) {
 	string normalizedLeft = {}, normalizedRight = {};
 	if_fail_fe(refactorCodeNormalize(left, normalizedLeft));
 	if_fail_fe(refactorCodeNormalize(right, normalizedRight));
@@ -142,7 +142,7 @@ namespace {
 	rtrn 0;
 }
 
-::llc::err_t llc::refactorFindBest(vcst_t code, view<cnst SRefactorPatch> corpus, SRefactorMatch & match) {
+llc::err_t llc::refactorFindBest(vcst_t code, view<cnst SRefactorPatch> corpus, SRefactorMatch & match) {
 	match = {};
 	for(u2_t patch = 0; patch < corpus.size(); ++patch)
 	for(u2_t hunk = 0; hunk < corpus[patch].Hunks.size(); ++hunk) {

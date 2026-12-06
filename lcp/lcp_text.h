@@ -6,7 +6,7 @@
 #include "llc_json.h"
 #include "llc_encoding.h"
 
-stin	::llc::err_t	lcpJSONString		(::llc::string & body, ::llc::vcst_t text) {
+stin	llc::err_t	lcpJSONString		(::llc::string & body, ::llc::vcst_t text) {
 	if_fail_fe(body.push_back('"'));
 	for(cnst ::llc::sc_t character : text) {
 		if('"' == character || '\\' == character) {

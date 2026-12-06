@@ -7,7 +7,7 @@
 #include "llc_view.h"
 #include <cstdio>
 
-sttc ::llc::err_t benchmark_blitter_entry_point(::llc::SRuntimeValues & runtimeValues);
+sttc llc::err_t benchmark_blitter_entry_point(::llc::SRuntimeValues & runtimeValues);
 LLC_OS_ENTRY_POINT(::benchmark_blitter_entry_point);
 
 LLC_USING_TYPEINT();
@@ -15,7 +15,7 @@ LLC_USING_VIEW();
 LLC_USING_APOD();
 LLC_USING_STRING();
 
-sttc ::llc::err_t benchmark_blitter_entry_point(::llc::SRuntimeValues & runtimeValues) {
+sttc llc::err_t benchmark_blitter_entry_point(::llc::SRuntimeValues & runtimeValues) {
 	cnst ::llc::SCommandLineArgs & args = runtimeValues.EntryPointArgs;
 	::llc::vcst_t configPath, expectedPath, dbName, offsetText, limitText, requestsText, searchText;
 	if_fail_fe(::llc::argsOptionValue(args, "config", configPath));
@@ -34,11 +34,11 @@ sttc ::llc::err_t benchmark_blitter_entry_point(::llc::SRuntimeValues & runtimeV
 	app.Query.Command = search ? ::llc::vcst_t{"search"} : ::llc::vcst_t{"get"};
 	app.Query.SearchText = searchText;
 	if(false == search) {
-		if_true_fe(::llc::parseIntegerDecimal(offsetText, app.Query.Range.Offset) != (::llc::err_t)offsetText.size());
-		if_true_fe(::llc::parseIntegerDecimal(limitText, app.Query.Range.Count) != (::llc::err_t)limitText.size());
+		if_true_fe(::llc::parseIntegerDecimal(offsetText, app.Query.Range.Offset) != (llc::err_t)offsetText.size());
+		if_true_fe(::llc::parseIntegerDecimal(limitText, app.Query.Range.Count) != (llc::err_t)limitText.size());
 	}
 	::llc::u3_t requests = 0;
-	if_true_fe(::llc::parseIntegerDecimal(requestsText, requests) != (::llc::err_t)requestsText.size() || !requests || requests > 1000000);
+	if_true_fe(::llc::parseIntegerDecimal(requestsText, requests) != (llc::err_t)requestsText.size() || !requests || requests > 1000000);
 	::llc::string expected, response;
 	if_fail_fe(::llc::fileToMemory(expectedPath, expected));
 	::llc::vcst_t expectedView;
@@ -46,7 +46,7 @@ sttc ::llc::err_t benchmark_blitter_entry_point(::llc::SRuntimeValues & runtimeV
 	::llc::STimer setupTimer;
 	if_fail_fe(::blt::loadConfig(app, configPath));
 	cnst double setupSeconds = setupTimer.Frame();
-	cnst auto request = [&]() -> ::llc::err_t {
+	cnst auto request = [&]() -> llc::err_t {
 		response.clear();
 		rtrn ::blt::queryProcess(app.LoadCache, app.Databases, app.ExpressionReader, app.Query, app.Folder, response) < 0 ? -1 : 0;
 	};

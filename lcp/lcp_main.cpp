@@ -21,10 +21,10 @@
 #pragma comment(lib, "shell32.lib")
 #endif
 
-sttc ::llc::err_t lcp_entry_point(::llc::SRuntimeValues & runtimeValues);
+sttc llc::err_t lcp_entry_point(::llc::SRuntimeValues & runtimeValues);
 LLC_OS_ENTRY_POINT(::lcp_entry_point);
 
-sttc	::llc::err_t	lcpWrite			(::llc::vcst_t message, FILE * stream = stdout) {
+sttc	llc::err_t	lcpWrite			(::llc::vcst_t message, FILE * stream = stdout) {
 	if_zero_vw(0, message.size());
 	if_true_ve(-1, message.size() != fwrite(message.begin(), 1, message.size(), stream));
 	if_true_ve(-1, fflush(stream));
@@ -32,20 +32,20 @@ sttc	::llc::err_t	lcpWrite			(::llc::vcst_t message, FILE * stream = stdout) {
 	rtrn message.size();
 }
 
-sttc	::llc::err_t	lcpRespond			(cnst ::llc::SJSONReader & reader, ::llc::err_t id, ::llc::vcst_t body) {
+sttc	llc::err_t	lcpRespond			(cnst ::llc::SJSONReader & reader, llc::err_t id, ::llc::vcst_t body) {
 	::llc::string response = "{\"jsonrpc\":\"2.0\",\"id\":";
 	if_fail_fe(::llc::jsonWrite(reader[(::llc::u2_t)id], reader.Reader.View, response));
 	if_fail_fe(::llc::append_strings(response, ',', body, "}\n"));
 	rtrn ::lcpWrite(response);
 }
 
-sttc	::llc::err_t	lcpText				(cnst ::llc::SJSONReader & reader, ::llc::err_t id, ::llc::vcst_t text, bool isError) {
+sttc	llc::err_t	lcpText				(cnst ::llc::SJSONReader & reader, llc::err_t id, ::llc::vcst_t text, bool isError) {
 	llc::string body;
 	if_fail_fe(lcpTextBody(body, text, isError));
 	rtrn ::lcpRespond(reader, id, body);
 }
 
-sttc	::llc::err_t	lcpToolCall			(cnst ::llc::SJSONReader & reader, ::llc::err_t id, ::llc::SPathTree & tree) {
+sttc	llc::err_t	lcpToolCall			(cnst ::llc::SJSONReader & reader, llc::err_t id, ::llc::SPathTree & tree) {
 	::llc::vcst_t name = {};
 	if_fail_fe(::llc::jsonExpressionResolve("params.name", reader, 0, name));
 	if(name == "help") {
@@ -80,11 +80,11 @@ sttc	::llc::err_t	lcpToolCall			(cnst ::llc::SJSONReader & reader, ::llc::err_t 
 	rtrn lcpRespond(reader, id, body);
 }
 
-sttc	::llc::err_t	lcpRequest			(::llc::SJSONReader & reader, ::llc::vcst_t request, ::llc::SPathTree & tree, SRelayPeer * relay, bool debug) {
+sttc	llc::err_t	lcpRequest			(::llc::SJSONReader & reader, ::llc::vcst_t request, ::llc::SPathTree & tree, SRelayPeer * relay, bool debug) {
 	if_fail_fe(reader.Reset());
 	if(::llc::failed(::llc::jsonParse(reader, request, ::llc::JSON_PARSE_STRICT)))
 		rtrn ::lcpWrite("{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}\n");
-	cnst ::llc::err_t id = ::llc::jsonObjectValueGet(reader, 0, "id");
+	cnst llc::err_t id = ::llc::jsonObjectValueGet(reader, 0, "id");
 	if(0 > id) rtrn 0;
 	::llc::vcst_t method = {};
 	if_fail_fe(::llc::jsonExpressionResolve("method", reader, 0, method));
@@ -116,7 +116,7 @@ sttc	::llc::err_t	lcpRequest			(::llc::SJSONReader & reader, ::llc::vcst_t reque
 	rtrn ::lcpRespond(reader, id, "\"error\":{\"code\":-32601,\"message\":\"Method not found\"}");
 }
 
-sttc ::llc::err_t lcp_entry_point(::llc::SRuntimeValues & runtimeValues) {
+sttc llc::err_t lcp_entry_point(::llc::SRuntimeValues & runtimeValues) {
 	llc::vcst_t service;
 	llc::argsOptionValue(runtimeValues.EntryPointArgs, "service", service);
 	if_true_fe(service.size() && service != "Debug" && service != "Release");

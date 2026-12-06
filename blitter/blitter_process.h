@@ -13,7 +13,7 @@ namespace blt
 		u2_t 			BlockId					= 0;
 	};
 
-	::llc::err_t		recordRange
+	llc::err_t		recordRange
 		( ::llc::SLoadCache						& loadCache
 		, ::blt::TNamedBlitterDB				& database
 		, cnst ::llc::rangeu3_t				& range
@@ -23,7 +23,7 @@ namespace blt
 		);
 
 
-	::llc::err_t		recordLoad
+	llc::err_t		recordLoad
 		( ::llc::SLoadCache			& loadCache
 		, ::blt::TNamedBlitterDB	& database
 		, cnst u3_t 			absoluteIndex
@@ -32,7 +32,7 @@ namespace blt
 		, cnst ::llc::vcst_t		& folder
 		);
 
-	::llc::err_t		recordGet
+	llc::err_t		recordGet
 		( ::llc::SLoadCache			& loadCache
 		, ::blt::TNamedBlitterDB	& database
 		, cnst u3_t 			absoluteIndex
@@ -42,7 +42,7 @@ namespace blt
 		, cnst ::llc::vcst_t		& folder
 		);
 
-	stin ::llc::err_t	recordGet
+	stin llc::err_t	recordGet
 		( ::llc::SLoadCache			& loadCache
 		, ::blt::TNamedBlitterDB	& database
 		, cnst u3_t 			absoluteIndex

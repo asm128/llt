@@ -28,7 +28,7 @@ LLC_DEFINE_APPLICATION_ENTRY_POINT_MT(SApplication, "LT4 Limb System");
 LLC_DEFINE_APPLICATION_ENTRY_POINT(SApplication, "LT4 Limb System");
 #endif
 
-sttc	::llc::err_t	llsWrite			(::llc::vcst_t message, FILE * stream = stdout) {
+sttc	llc::err_t	llsWrite			(::llc::vcst_t message, FILE * stream = stdout) {
 	if_zero_vw(0, message.size());
 	sttc ::llc::mutex lock;
 	::llc::lock_guard guard(lock);
@@ -38,7 +38,7 @@ sttc	::llc::err_t	llsWrite			(::llc::vcst_t message, FILE * stream = stdout) {
 	rtrn message.size();
 }
 
-sttc	::llc::err_t	llsRespond			(cnst ::llc::SJSONReader & reader, ::llc::err_t id, ::llc::vcst_t body, SRelayPeer * peer = nullptr) {
+sttc	llc::err_t	llsRespond			(cnst ::llc::SJSONReader & reader, llc::err_t id, ::llc::vcst_t body, SRelayPeer * peer = nullptr) {
 	::llc::string response = "{\"jsonrpc\":\"2.0\",\"id\":";
 	if_fail_fe(::llc::jsonWrite(reader[(::llc::u2_t)id], reader.Reader.View, response));
 	if_fail_fe(::llc::append_strings(response, ',', body, "}\n"));
@@ -76,7 +76,7 @@ sttc llc::err_t llsStatus(cnst llc::SJSONReader & reader, llc::err_t id, SApplic
 	rtrn llsRespond(reader, id, body, peer);
 }
 
-sttc	::llc::err_t	llsToolCall			(cnst ::llc::SJSONReader & reader, SBuildResult & outcome, SApplication & app, llc::u2_t jobIndex, SRelayPeer *) {
+sttc	llc::err_t	llsToolCall			(cnst ::llc::SJSONReader & reader, SBuildResult & outcome, SApplication & app, llc::u2_t jobIndex, SRelayPeer *) {
 	llc::vcst_t name, action;
 	if_fail_fe(llc::jsonExpressionResolve("params.name", reader, 0, name));
 	if(name != "vs") {
@@ -117,12 +117,12 @@ sttc	::llc::err_t	llsToolCall			(cnst ::llc::SJSONReader & reader, SBuildResult 
 	rtrn 0;
 }
 
-sttc	::llc::err_t	llsRequest			(::llc::SJSONReader & reader, ::llc::vcst_t request, SApplication * app, llc::pobj<SRelayPeer> route = {}) {
+sttc	llc::err_t	llsRequest			(::llc::SJSONReader & reader, ::llc::vcst_t request, SApplication * app, llc::pobj<SRelayPeer> route = {}) {
 	SRelayPeer * peer = route;
 	if_fail_fe(reader.Reset());
 	if(::llc::failed(::llc::jsonParse(reader, request, ::llc::JSON_PARSE_STRICT)))
 		rtrn peer ? relayQueue(*peer, "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}\n") : ::llsWrite("{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}\n");
-	cnst ::llc::err_t id = ::llc::jsonObjectValueGet(reader, 0, "id");
+	cnst llc::err_t id = ::llc::jsonObjectValueGet(reader, 0, "id");
 	if(0 > id) rtrn 0;
 	::llc::vcst_t method = {};
 	if_fail_fe(::llc::jsonExpressionResolve("method", reader, 0, method));
@@ -204,7 +204,7 @@ sttc	::llc::err_t	llsRequest			(::llc::SJSONReader & reader, ::llc::vcst_t reque
 
 
 
-::llc::err_t setup(SApplication & app) {
+llc::err_t setup(SApplication & app) {
 #if defined(LLC_WINDOWS) && defined(_DEBUG)
 	// Match LRT: track allocations/leaks without walking the entire heap on every allocation.
 	_CrtSetDbgFlag(_CRTDBG_LEAK_CHECK_DF | _CRTDBG_ALLOC_MEM_DF);
@@ -236,7 +236,7 @@ sttc	::llc::err_t	llsRequest			(::llc::SJSONReader & reader, ::llc::vcst_t reque
 	if_fail_fe(llsDesktopAttach(app));
 	rtrn 0;
 }
-::llc::err_t cleanup(SApplication & app) {
+llc::err_t cleanup(SApplication & app) {
 	for(auto & peer : app.Relay.Peers) { if_fail_e(relayClose(*peer)); }
 	app.Relay.Listener.Socket.close();
 	if(app.NetworkStarted) { if_fail_e(llc::tcpipShutdown()); }
@@ -244,7 +244,7 @@ sttc	::llc::err_t	llsRequest			(::llc::SJSONReader & reader, ::llc::vcst_t reque
 	rtrn app.WorkerResult;
 }
 
-::llc::err_t update(SApplication & app, bool systemRequestedExit) {
+llc::err_t update(SApplication & app, bool systemRequestedExit) {
 	if(app.Secondary) rtrn llc::APPLICATION_STATE_EXIT;
 	if(!app.Started) { app.Started = true; rtrn 0; } // Let lrt start draw before reading stdin.
 	app.Closing |= systemRequestedExit;
@@ -307,7 +307,7 @@ sttc	::llc::err_t	llsRequest			(::llc::SJSONReader & reader, ::llc::vcst_t reque
 	rtrn app.Request.clear();
 }
 
-::llc::err_t draw(SApplication & app) {
+llc::err_t draw(SApplication & app) {
 	::llc::string request;
 	llc::err_t checkpoint = 0;
 	llc::u2_t jobIndex = 0;

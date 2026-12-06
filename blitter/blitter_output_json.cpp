@@ -3,7 +3,7 @@
 
 LLC_USING_TYPEINT();
 
-::llc::err_t			blt::outputModel			(::llc::string & output, cnst ::blt::STableDescription & tableDesc)				{
+llc::err_t			blt::outputModel			(::llc::string & output, cnst ::blt::STableDescription & tableDesc)				{
 	if_fail_fef(output.push_back('{'), "%s", "Out of memory?");
 	for(u2_t  iField = 0; iField < tableDesc.Fields.size(); ++iField) {
 		::llc::appendQuoted(output, tableDesc.Fields[iField].Field);

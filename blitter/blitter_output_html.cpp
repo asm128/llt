@@ -4,7 +4,7 @@
 //#include "blitter.h"
 //#include "blitter_process.h"
 //
-//::llc::err_t			outputComposeFormById		(::llc::array_pod<char_t> & output, ::blt::SBlitter & instance, u2_t  iTable, u3_t  idDetail, cnst ::llc::vcst_t uriAction)				{
+//llc::err_t			outputComposeFormById		(::llc::array_pod<char_t> & output, ::blt::SBlitter & instance, u2_t  iTable, u3_t  idDetail, cnst ::llc::vcst_t uriAction)				{
 //	::blt::TNamedBlitterDB								& table							= instance.Databases[iTable];
 //	cnst ::blt::STableDescription						& tableDesc						= table.Val.Description;
 //	::llc::array_obj<::llc::array_pod<char_t>>			valuesFromDB					= {};
@@ -139,7 +139,7 @@
 //	return 0;
 //}
 //
-//::llc::err_t			outputComposeForm			(::llc::array_pod<char_t> & output, ::blt::SBlitter & instance, u2_t  iTable, cnst ::llc::vcst_t uriAction)				{
+//llc::err_t			outputComposeForm			(::llc::array_pod<char_t> & output, ::blt::SBlitter & instance, u2_t  iTable, cnst ::llc::vcst_t uriAction)				{
 //	cnst ::blt::STableDescription						& tableDesc						= instance.Databases[iTable].Val.Description;
 //	output											= ::llc::vcst_t{"Content-type: text/html\r\n\r\n"};
 //	::llc::array_pod<byte_t>							jsScriptFile					= {};

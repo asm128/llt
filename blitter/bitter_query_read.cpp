@@ -2,7 +2,7 @@
 
 LLC_USING_TYPEINT();
 
-::llc::err_t			blt::recordLoad
+llc::err_t			blt::recordLoad
 	( ::llc::SLoadCache					& loadCache
 	, ::blt::TNamedBlitterDB			& database
 	, cnst u3_t 					absoluteIndex
@@ -22,7 +22,7 @@ LLC_USING_TYPEINT();
 	return 0;
 }
 
-::llc::err_t			blt::recordGet
+llc::err_t			blt::recordGet
 	( ::llc::SLoadCache					& loadCache
 	, ::blt::TNamedBlitterDB			& database
 	, cnst u3_t 					absoluteIndex
@@ -42,7 +42,7 @@ LLC_USING_TYPEINT();
 	return 0;
 }
 
-::llc::err_t			recordRangeBlock
+llc::err_t			recordRangeBlock
 	( cnst ::blt::TNamedBlitterDB				& database
 	, cnst ::llc::rangeu3_t						& range
 	, cnst u2_t 							idBlock
@@ -85,7 +85,7 @@ LLC_USING_TYPEINT();
 	return 0;
 }
 
-::llc::err_t			blt::recordRange
+llc::err_t			blt::recordRange
 	( ::llc::SLoadCache						& loadCache
 	, ::blt::TNamedBlitterDB				& database
 	, cnst ::llc::rangeu3_t					& range

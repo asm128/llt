@@ -6,7 +6,7 @@
 
 sttc ::llc::string g_ExecutableFolder;
 
-::llc::err_t testBlitterRunFrontend(::llc::vcst_t executableName, ::llc::vcst_t outputFolder, ::llc::vcst_t arguments, int & exitCode) {
+llc::err_t testBlitterRunFrontend(::llc::vcst_t executableName, ::llc::vcst_t outputFolder, ::llc::vcst_t arguments, int & exitCode) {
 	::llc::string executablePath = g_ExecutableFolder;
 	if_fail_fe(executablePath.append(executableName));
 #if defined(LLC_WINDOWS)
@@ -39,10 +39,10 @@ sttc ::llc::string g_ExecutableFolder;
 	rtrn 0;
 }
 
-sttc ::llc::err_t test_blitter_entry_point(::llc::SRuntimeValues & runtimeValues);
+sttc llc::err_t test_blitter_entry_point(::llc::SRuntimeValues & runtimeValues);
 LLC_OS_ENTRY_POINT(::test_blitter_entry_point);
 
-sttc ::llc::err_t test_blitter_entry_point(::llc::SRuntimeValues & runtimeValues) {
+sttc llc::err_t test_blitter_entry_point(::llc::SRuntimeValues & runtimeValues) {
 	::llc::string executablePath;
 	if_fail_fe(::llc::pathAbsolute(runtimeValues.EntryPointArgs.ProgramName, executablePath));
 	::llc::vcst_t executableFolder;

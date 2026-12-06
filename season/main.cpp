@@ -28,7 +28,7 @@ stct SSplitParams {
 	bool									DeflatedOutput					= false;
 };
 
-::llc::err_t			loadParams						(SSplitParams& params, int argc, char ** argv)		{
+llc::err_t			loadParams						(SSplitParams& params, int argc, char ** argv)		{
 	for(s2_t iArg = 5; iArg < argc; ++iArg)
 		info_printf("Unknown parameter: %s.", argv[iArg]);
 	if_true_fef(2 > argc, "Usage:\n\t%s [filename] [blockSize] [deflated output (1:0)] [deflated input (1:0)] ", argv[0]);
@@ -45,8 +45,8 @@ stct SSplitParams {
 	if(0 == params.BlockSize)
 		params.BlockSize						= ::DEFAULT_BLOCK_SIZE;
 
-	::llc::err_t								indexOfDot						= ::llc::rfind('.', params.FileNameSrc);
-	::llc::err_t								indexOfLastSlash				= ::llc::findLastSlash(params.FileNameSrc);
+	llc::err_t								indexOfDot						= ::llc::rfind('.', params.FileNameSrc);
+	llc::err_t								indexOfLastSlash				= ::llc::findLastSlash(params.FileNameSrc);
 	params.PathWithoutExtension				= (indexOfDot > indexOfLastSlash) ? ::llc::vcst_t{params.FileNameSrc.begin(), (u2_t )indexOfDot} : params.FileNameSrc;
 	params.DBName							= (-1 == indexOfLastSlash)
 		? params.PathWithoutExtension
@@ -69,7 +69,7 @@ stct SWriteCache {
 	::llc::SLoadCache						LoadCache						= {};
 };
 
-::llc::err_t			writePart						(::SWriteCache & blockCache, cnst ::SSplitParams & params, cnst ::llc::vcst_t dbFolderName, cnst ::llc::vcu0_t & partBytes, u2_t  iPart)		{
+llc::err_t			writePart						(::SWriteCache & blockCache, cnst ::SSplitParams & params, cnst ::llc::vcst_t dbFolderName, cnst ::llc::vcu0_t & partBytes, u2_t  iPart)		{
 	::llc::string					& partFileName					= blockCache.PartFileName					;
 	::llc::string					& pathToWriteTo					= blockCache.PathToWriteTo					;
 	::llc::clear(partFileName, pathToWriteTo, blockCache.LoadCache.Deflated, blockCache.LoadCache.Encrypted);

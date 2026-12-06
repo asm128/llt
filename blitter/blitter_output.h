@@ -5,7 +5,7 @@
 
 namespace blt
 {
-	::llc::err_t			outputModel			(::llc::string & output, cnst ::blt::STableDescription & tableDesc);
+	llc::err_t			outputModel			(::llc::string & output, cnst ::blt::STableDescription & tableDesc);
 } // namespace
 
 #endif // BLITTER_OUTPUT_H_203472908347

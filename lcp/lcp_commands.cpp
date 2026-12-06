@@ -20,7 +20,7 @@
 #pragma comment(lib, "shell32.lib")
 #endif
 
-sttc	::llc::err_t	lcpTreeASCII		(cnst ::llc::SPathTree & tree, cnst ::llc::SPathNode * parent, ::llc::u2_t depth, ::llc::string & prefix, ::llc::string & output) {
+sttc	llc::err_t	lcpTreeASCII		(cnst ::llc::SPathTree & tree, cnst ::llc::SPathNode * parent, ::llc::u2_t depth, ::llc::string & prefix, ::llc::string & output) {
 	if(0 == depth)
 		rtrn ::llc::append_strings(output, prefix, "[depth limit]\n");
 	cnst auto & nodes = parent ? parent->Children : tree.Tree;
@@ -48,7 +48,7 @@ sttc	::llc::err_t	lcpTreeASCII		(cnst ::llc::SPathTree & tree, cnst ::llc::SPath
 	rtrn 0;
 }
 
-sttc	::llc::err_t	lcpTreeJSON			(cnst ::llc::SPathTree & tree, ::llc::vcs3_t bytes, bool truncated, bool incomplete, ::llc::string & output) {
+sttc	llc::err_t	lcpTreeJSON			(cnst ::llc::SPathTree & tree, ::llc::vcs3_t bytes, bool truncated, bool incomplete, ::llc::string & output) {
 	if_fail_fe(::llc::append_strings(output, "{\"root\":"));
 	if_fail_fe(::lcpJSONString(output, tree.Root));
 	if_fail_fe(::llc::append_strings(output, ",\"columns\":[\"depth\",\"folder\",\"name\",\"bytes\"],\"entries\":["));
@@ -70,14 +70,14 @@ sttc	::llc::err_t	lcpTreeJSON			(cnst ::llc::SPathTree & tree, ::llc::vcs3_t byt
 	rtrn ::llc::append_strings(output, "],\"truncated\":", ::llc::b82st(truncated), ",\"incomplete\":", ::llc::b82st(incomplete), '}');
 }
 
-::llc::err_t	lcpTreeCall			(cnst ::llc::SJSONReader & reader, ::llc::string & body, ::llc::SPathTree & tree) {
+llc::err_t	lcpTreeCall			(cnst ::llc::SJSONReader & reader, ::llc::string & body, ::llc::SPathTree & tree) {
 	::llc::vcst_t path = {};
 	if_fail_fe(::llc::jsonExpressionResolve("params.arguments.path", reader, 0, path));
-	cnst ::llc::err_t args = ::llc::jsonExpressionResolve("params.arguments", reader, 0);
+	cnst llc::err_t args = ::llc::jsonExpressionResolve("params.arguments", reader, 0);
 	if_fail_fe(args);
 	::llc::b8_t files = false;
 	::llc::s3_t depth = 32;
-	::llc::err_t field = ::llc::jsonObjectValueGet(reader, (::llc::u2_t)args, "files");
+	llc::err_t field = ::llc::jsonObjectValueGet(reader, (::llc::u2_t)args, "files");
 	if(0 <= field) {
 		if_fail_fe(::llc::jsonObjectGetBoolean(reader, (::llc::u2_t)field, files));
 	}
@@ -96,13 +96,13 @@ sttc	::llc::err_t	lcpTreeJSON			(cnst ::llc::SPathTree & tree, ::llc::vcs3_t byt
 		rtrn ::lcpTextBody(body, "format must be ascii or json.", true);
 	cnst bool json = format == "json";
 	::llc::string root, prefix, output;
-	cnst ::llc::err_t normalized = ::llc::pathAbsolute(path, root);
+	cnst llc::err_t normalized = ::llc::pathAbsolute(path, root);
 	if(::llc::failed(normalized))
 		rtrn ::lcpTextBody(body, "Cannot resolve the tree path.", true);
 	::llc::as3_t bytes;
 	bool truncated = false, sizeFailed = false;
 	cnst ::llc::u2_t relativeStart = root.size() + (root.size() && root[root.size() - 1] != '/');
-	cnst ::llc::err_t status = ::llc::pathList(tree, root, [&](bool folder, ::llc::vcst_c & entry) -> ::llc::err_t {
+	cnst llc::err_t status = ::llc::pathList(tree, root, [&](bool folder, ::llc::vcst_c & entry) -> llc::err_t {
 		if(!folder && !files)
 			rtrn 1;
 		::llc::u2_t level = 0;

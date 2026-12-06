@@ -2,7 +2,7 @@
 #include "llc_runtime.h"
 #include "llc_xml_reader.h"
 
-sttc	::llc::err_t	ilc_entry_point		(::llc::SRuntimeValues & runtimeValues);
+sttc	llc::err_t	ilc_entry_point		(::llc::SRuntimeValues & runtimeValues);
 LLC_OS_ENTRY_POINT(::ilc_entry_point);
 
 LLC_USING_TYPEINT();
@@ -16,7 +16,7 @@ stct SLLCBuildApp {
 	::llc::SXMLFile			ProjectFile			= {};
 };
 
-sttc ::llc::err_t ilcDisplayHelp(cnst SLLCBuildApp & appState) {
+sttc llc::err_t ilcDisplayHelp(cnst SLLCBuildApp & appState) {
 	always_printf
 		( "Usage: %s [-platform=<platform>] [-configuration=<configuration>] <solution.sln|solution.slnx> <project.vcxproj>"
 		"\nResolves the selected project's OutDir and IntDir using the supplied solution and project paths."
@@ -25,9 +25,9 @@ sttc ::llc::err_t ilcDisplayHelp(cnst SLLCBuildApp & appState) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t ilcBuild(SLLCBuildApp &) { rtrn 0; }
+sttc llc::err_t ilcBuild(SLLCBuildApp &) { rtrn 0; }
 
-sttc	::llc::err_t	ilc_entry_point		(::llc::SRuntimeValues & runtimeValues) {
+sttc	llc::err_t	ilc_entry_point		(::llc::SRuntimeValues & runtimeValues) {
 	SLLCBuildApp appState = {};
 	appState.CommandLineArgs = runtimeValues.EntryPointArgs;
 	if(0 <= ::llc::argsOptionIndex(appState.CommandLineArgs, "help") || appState.CommandLineArgs.Positionals.size() < 2)

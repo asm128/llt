@@ -6,7 +6,7 @@
 #include "llc_minmax.h"
 #include "llc_runtime.h"
 
-sttc	::llc::err_t	dedup_entry_point		(::llc::SRuntimeValues & runtimeValues);
+sttc	llc::err_t	dedup_entry_point		(::llc::SRuntimeValues & runtimeValues);
 LLC_OS_ENTRY_POINT(::dedup_entry_point);
 
 LLC_USING_TYPEINT();
@@ -329,7 +329,7 @@ sttc llc::err_t displayHelp(SDedupApp & appState) {
 	return 0;
 }
 
-sttc	::llc::err_t	dedup_entry_point		(::llc::SRuntimeValues & runtimeValues) {
+sttc	llc::err_t	dedup_entry_point		(::llc::SRuntimeValues & runtimeValues) {
 	SDedupApp       appState    = {};
 	appState.CommandLineArgs = runtimeValues.EntryPointArgs;
 	if(0 <= llc::argsOptionIndex(appState.CommandLineArgs, "help"))

@@ -70,7 +70,7 @@ sttc ::llc::SColorBGRA sampleGUITextColor(::llc::SColorBGRA background) nxpt {
 	rtrn ::sampleGUIShade({255, 255, 255}, luminance > 150000 ? 15 : 1);
 }
 
-sttc ::llc::err_t sampleGUIResourcesCreate(::llc::SGUI & gui) {
+sttc llc::err_t sampleGUIResourcesCreate(::llc::SGUI & gui) {
 	if_true_fe(0 == gui.Colors.create());
 	if_fail_fe(gui.Colors->Palettes.resize(SAMPLE_GUI_THEME_COUNT * ::llc::GUI_CONTROL_PALETTE_COUNT));
 	for(::llc::u0_t iTheme = 0; iTheme < SAMPLE_GUI_THEME_COUNT; ++iTheme)
@@ -112,7 +112,7 @@ sttc void sampleGUIControlThemeApply(::llc::SGUI & gui, ::llc::cid_t idControl, 
 		draw.Palettes[iState] = (::llc::s1_t)((theme % SAMPLE_GUI_THEME_COUNT) * ::llc::GUI_CONTROL_PALETTE_COUNT + iState);
 }
 
-sttc ::llc::err_t sampleCheckBoxSetChecked(SSampleCheckBox & checkBox, ::llc::SGUI & gui, bool checked) {
+sttc llc::err_t sampleCheckBoxSetChecked(SSampleCheckBox & checkBox, ::llc::SGUI & gui, bool checked) {
 	if_true_fe(::llc::controlInvalid(gui.Controls,  checkBox.IdControl));
 	if(checkBox.Checked == checked)
 		rtrn 0;
@@ -122,7 +122,7 @@ sttc ::llc::err_t sampleCheckBoxSetChecked(SSampleCheckBox & checkBox, ::llc::SG
 	rtrn 1;
 }
 
-sttc ::llc::err_t sampleCheckBoxCreate(SSampleCheckBox & checkBox, ::llc::SGUI & gui, ::llc::cid_t idParent, cnst ::llc::rect2s1_t & area) {
+sttc llc::err_t sampleCheckBoxCreate(SSampleCheckBox & checkBox, ::llc::SGUI & gui, ::llc::cid_t idParent, cnst ::llc::rect2s1_t & area) {
 	if_true_fe(checkBox.IdControl != ::llc::CID_INVALID);
 	checkBox.IdControl = ::llc::controlCreateChild(gui, idParent);
 	if_true_fe(checkBox.IdControl < 0);
@@ -134,7 +134,7 @@ sttc ::llc::err_t sampleCheckBoxCreate(SSampleCheckBox & checkBox, ::llc::SGUI &
 	rtrn 0;
 }
 
-sttc ::llc::err_t sampleCheckBoxUpdate(SSampleCheckBox & checkBox, ::llc::SGUI & gui) {
+sttc llc::err_t sampleCheckBoxUpdate(SSampleCheckBox & checkBox, ::llc::SGUI & gui) {
 	if_true_fe(::llc::controlInvalid(gui.Controls,  checkBox.IdControl));
 	if(false == gui.Controls.IsAction(checkBox.IdControl))
 		rtrn 0;
@@ -150,14 +150,14 @@ sttc ::llc::s3_t sampleSliderValueOffset(cnst SSampleSlider & slider, bool incre
 	rtrn (::llc::u3_t)amount < available ? slider.ValueCurrent - amount : slider.ValueLimits.Min;
 }
 
-sttc ::llc::err_t sampleSliderTextUpdate(SSampleSlider & slider, ::llc::SGUI & gui) {
-	cnst ::llc::err_t length = ::llc::sprintf_s(slider.ValueText.Storage, "%" LLC_FMT_S3, slider.ValueCurrent);
+sttc llc::err_t sampleSliderTextUpdate(SSampleSlider & slider, ::llc::SGUI & gui) {
+	cnst llc::err_t length = ::llc::sprintf_s(slider.ValueText.Storage, "%" LLC_FMT_S3, slider.ValueCurrent);
 	if_fail_fe(length);
 	if_true_fe((::llc::u2_t)length >= slider.ValueText.size());
 	rtrn ::llc::controlTextSet(gui.Controls, slider.IdThumb, {slider.ValueText.Storage, (::llc::u2_t)length});
 }
 
-sttc ::llc::err_t sampleSliderSetValue(SSampleSlider & slider, ::llc::SGUI & gui, ::llc::s3_t value) {
+sttc llc::err_t sampleSliderSetValue(SSampleSlider & slider, ::llc::SGUI & gui, ::llc::s3_t value) {
 	if_true_fe(::llc::controlInvalid(gui.Controls,  slider.IdRoot));
 	if_true_fe(::llc::controlInvalid(gui.Controls,  slider.IdThumb));
 	cnst ::llc::s3_t valueNext = ::llc::max(slider.ValueLimits.Min, ::llc::min(slider.ValueLimits.Max, value));
@@ -181,7 +181,7 @@ sttc ::llc::err_t sampleSliderSetValue(SSampleSlider & slider, ::llc::SGUI & gui
 	rtrn ::llc::controlMetricsInvalidate(gui.Controls,  slider.IdRoot);
 }
 
-sttc ::llc::err_t sampleSliderCreate(SSampleSlider & slider, ::llc::SGUI & gui, ::llc::cid_t idParent, cnst ::llc::rect2s1_t & area, bool vertical, ::llc::s3_t value) {
+sttc llc::err_t sampleSliderCreate(SSampleSlider & slider, ::llc::SGUI & gui, ::llc::cid_t idParent, cnst ::llc::rect2s1_t & area, bool vertical, ::llc::s3_t value) {
 	if_true_fe(slider.IdRoot != ::llc::CID_INVALID || slider.IdThumb != ::llc::CID_INVALID);
 	slider.IdRoot = ::llc::controlCreateChild(gui, idParent);
 	if_true_fe(slider.IdRoot < 0);
@@ -205,7 +205,7 @@ sttc ::llc::err_t sampleSliderCreate(SSampleSlider & slider, ::llc::SGUI & gui, 
 	rtrn ::sampleSliderSetValue(slider, gui, value);
 }
 
-sttc ::llc::err_t sampleSliderUpdate(SSampleSlider & slider, ::llc::SGUI & gui, cnst ::llc::SInput & input) {
+sttc llc::err_t sampleSliderUpdate(SSampleSlider & slider, ::llc::SGUI & gui, cnst ::llc::SInput & input) {
 	::llc::s3_t valueNext = slider.ValueCurrent;
 	cnst bool focused = gui.Controls.IsFocused(slider.IdRoot) || gui.Controls.IsFocused(slider.IdThumb);
 	cnst bool hovered = gui.Controls.IsHovered(slider.IdRoot) || gui.Controls.IsHovered(slider.IdThumb);
@@ -256,7 +256,7 @@ sttc ::llc::err_t sampleSliderUpdate(SSampleSlider & slider, ::llc::SGUI & gui, 
 }
 
 
-sttc ::llc::err_t sampleGUIViewportDoubleClick(cnst ::llc::TQueueSystemEvent & events, bool & doubleClick) {
+sttc llc::err_t sampleGUIViewportDoubleClick(cnst ::llc::TQueueSystemEvent & events, bool & doubleClick) {
 	doubleClick = false;
 	for(::llc::u2_t iEvent = 0; iEvent < events.size(); ++iEvent) {
 		cnst ::llc::pobj<::llc::SEventSystem> & eventSystem = events[iEvent];
@@ -327,7 +327,7 @@ stct SApplication {
 
 stxp ::llc::u2_t NN_LOG_VIEW = ::llc::NN_COUNT * NN_PANES;
 
-sttc ::llc::err_t nnControl(SApplication & app, ::llc::cid_t parent, ::llc::cid_t & id, ::llc::vcst_t text) {
+sttc llc::err_t nnControl(SApplication & app, ::llc::cid_t parent, ::llc::cid_t & id, ::llc::vcst_t text) {
 	auto & gui = *app.Framework.GUI;
 	id = ::llc::controlCreateChild(gui, parent);
 	if_fail_fe(id);
@@ -339,7 +339,7 @@ sttc ::llc::err_t nnControl(SApplication & app, ::llc::cid_t parent, ::llc::cid_
 	rtrn ::llc::controlTextSet(gui.Controls, id, text);
 }
 
-sttc ::llc::err_t nnPlace(::llc::SGUI & gui, ::llc::cid_t id, int x, int y, int width, int height) {
+sttc llc::err_t nnPlace(::llc::SGUI & gui, ::llc::cid_t id, int x, int y, int width, int height) {
 	auto & area = gui.Controls.Placement[id].Area;
 	cnst ::llc::rect2s1_t next = {{(::llc::s1_t)x, (::llc::s1_t)y}, {(::llc::s1_t)::llc::max(1, width), (::llc::s1_t)::llc::max(1, height)}};
 	if(area.Offset == next.Offset && area.Size == next.Size) rtrn 0;
@@ -347,7 +347,7 @@ sttc ::llc::err_t nnPlace(::llc::SGUI & gui, ::llc::cid_t id, int x, int y, int 
 	rtrn ::llc::controlMetricsInvalidate(gui.Controls,  id);
 }
 
-sttc ::llc::err_t nnViewportSize(SApplication & app, ::llc::u2_t index, int x, int y, int width, int height) {
+sttc llc::err_t nnViewportSize(SApplication & app, ::llc::u2_t index, int x, int y, int width, int height) {
 	auto & gui = *app.Framework.GUI;
 	auto & viewport = app.Viewports[index];
 	if_fail_fe(nnPlace(gui, viewport.IdControl, x, y, width, viewport.Folded ? 30 : height));
@@ -358,7 +358,7 @@ sttc ::llc::err_t nnViewportSize(SApplication & app, ::llc::u2_t index, int x, i
 	rtrn 0;
 }
 
-sttc ::llc::err_t nnSessionLayout(SApplication & app, ::llc::u2_t n) {
+sttc llc::err_t nnSessionLayout(SApplication & app, ::llc::u2_t n) {
 	auto & gui = *app.Framework.GUI;
 	auto & session = app.Sessions[n];
 	cnst auto size = gui.Controls.Placement[app.Viewports[n * NN_PANES].IdControls[::llc::VIEWPORT_CONTROL_TARGET]].Area.Size;
@@ -402,7 +402,7 @@ sttc ::llc::err_t nnSessionLayout(SApplication & app, ::llc::u2_t n) {
 }
 
 
-sttc ::llc::err_t nnWorkspaceLayout(SApplication & app, bool arrange) {
+sttc llc::err_t nnWorkspaceLayout(SApplication & app, bool arrange) {
 	auto & gui = *app.Framework.GUI;
 	cnst auto scale = gui.Zoom.DPI * gui.Zoom.ZoomLevel;
 	cnst auto size = app.Framework.RootWindow.Size.f3().GetScaled(1.0 / scale.x, 1.0 / scale.y).s2();
@@ -433,7 +433,7 @@ sttc ::llc::err_t nnWorkspaceLayout(SApplication & app, bool arrange) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
+sttc llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 	auto & gui = *app.Framework.GUI;
 	auto & session = app.Sessions[n];
 	if(show && !session.Network.Model.State) {
@@ -447,7 +447,7 @@ sttc ::llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 	rtrn 0;
 }
 
-::llc::err_t setup(SApplication & app) {
+llc::err_t setup(SApplication & app) {
 #if defined(_DEBUG)
 	app.Capture = true;
 #endif
@@ -593,12 +593,12 @@ sttc ::llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 	rtrn ::llc::guiUpdateMetrics(gui, window.Size, false);
 }
 
-::llc::err_t cleanup(SApplication & app) {
+llc::err_t cleanup(SApplication & app) {
 	for(auto & session : app.Sessions) if_fail_fe(::llc::nnReset(session.Network));
 	rtrn ::llc::mainWindowDestroy(app.Framework.RootWindow);
 }
 
-sttc ::llc::err_t nnLoadImagePath(SApplication & app, SNNSession & session, cnst char * path) {
+sttc llc::err_t nnLoadImagePath(SApplication & app, SNNSession & session, cnst char * path) {
 	always_printf("Load PNG: %s", path);
 	cnst ::llc::vcst_t filename = {path, (::llc::u2_t)strlen(path)};
 	cnst auto bytes = ::llc::fileSize(filename);
@@ -632,10 +632,10 @@ sttc ::llc::err_t nnLoadImagePath(SApplication & app, SNNSession & session, cnst
 	rtrn 1;
 }
 
-sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c & path) {
+sttc llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c & path) {
 	rtrn nnLoadImagePath(app, session, path);
 }
-::llc::err_t update(SApplication & app, bool systemRequestedExit) {
+llc::err_t update(SApplication & app, bool systemRequestedExit) {
 	if(systemRequestedExit) rtrn ::llc::APPLICATION_STATE_EXIT;
 	cnst auto frameworkResult = ::llc::updateFramework(app.Framework);
 	if(frameworkResult) rtrn frameworkResult;
@@ -776,7 +776,7 @@ sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c &
 	rtrn 0;
 }
 
-sttc ::llc::err_t nnHistory(SNNSession & session, ::llc::g8bgra target) {
+sttc llc::err_t nnHistory(SNNSession & session, ::llc::g8bgra target) {
 	if_fail_fe(target.fill(::llc::bgra{22, 18, 16}));
 	cnst auto size = target.metrics();
 	if(size.x < 48 || size.y < 40) rtrn 0;
@@ -800,13 +800,13 @@ sttc ::llc::err_t nnHistory(SNNSession & session, ::llc::g8bgra target) {
 }
 
 
-sttc ::llc::err_t nnImageSet(::llc::SGUI & gui, ::llc::cid_t id, ::llc::img8bgra & image) {
+sttc llc::err_t nnImageSet(::llc::SGUI & gui, ::llc::cid_t id, ::llc::img8bgra & image) {
 	gui.Controls.Images[id].Image = image.View;
 	gui.Controls.Images[id].ImageAlign = ::llc::ALIGN_CENTER;
 	rtrn 0;
 }
 
-sttc ::llc::err_t nnPicture(::llc::g8bgra target, ::llc::gc8bgra source) {
+sttc llc::err_t nnPicture(::llc::g8bgra target, ::llc::gc8bgra source) {
 	if_fail_fe(target.fill(::llc::bgra{22, 18, 16, 255}));
 	cnst auto size = target.metrics(), pixels = source.metrics();
 	if(size.x < 24 || size.y < 80 || !pixels.x || !pixels.y) rtrn 0;
@@ -818,7 +818,7 @@ sttc ::llc::err_t nnPicture(::llc::g8bgra target, ::llc::gc8bgra source) {
 	rtrn 0;
 }
 
-::llc::err_t draw(SApplication & app) {
+llc::err_t draw(SApplication & app) {
 	auto & window = app.Framework.RootWindow;
 	if(window.NoDraw) rtrn 0;
 	if_fail_fe(window.BackBuffer->resize(window.Size.u2()));

@@ -2,12 +2,12 @@
 #include "llc_functional.h"
 #include "llc_runtime.h"
 
-sttc	::llc::err_t	ilc_entry_point		(::llc::SRuntimeValues & runtimeValues);
+sttc	llc::err_t	ilc_entry_point		(::llc::SRuntimeValues & runtimeValues);
 LLC_OS_ENTRY_POINT(::ilc_entry_point);
 
-using FStreamRead	= ::llc::function<::llc::err_t(::llc::vu0_t)>;
-using FStreamWrite	= ::llc::function<::llc::err_t(::llc::vcu0_t)>;
-using FStreamOpen	= ::llc::function<::llc::err_t(FStreamRead &, FStreamWrite &, bool, ::llc::vcst_t)>;
+using FStreamRead	= ::llc::function<llc::err_t(::llc::vu0_t)>;
+using FStreamWrite	= ::llc::function<llc::err_t(::llc::vcu0_t)>;
+using FStreamOpen	= ::llc::function<llc::err_t(FStreamRead &, FStreamWrite &, bool, ::llc::vcst_t)>;
 
 stct SILCApp {
 	FStreamOpen		Open		= {};
@@ -17,12 +17,12 @@ stct SILCApp {
 	bool			Host		= {};
 };
 
-sttc	::llc::err_t	ilcTCP		(FStreamRead &, FStreamWrite &, bool, ::llc::vcst_t)	{ rtrn -1; }
-sttc	::llc::err_t	ilcUDP		(FStreamRead &, FStreamWrite &, bool, ::llc::vcst_t)	{ rtrn -1; }
-sttc	::llc::err_t	ilcHost		(FStreamRead &, FStreamWrite &)							{ rtrn 0; }
-sttc	::llc::err_t	ilcJoin		(FStreamRead &, FStreamWrite &)							{ rtrn 0; }
+sttc	llc::err_t	ilcTCP		(FStreamRead &, FStreamWrite &, bool, ::llc::vcst_t)	{ rtrn -1; }
+sttc	llc::err_t	ilcUDP		(FStreamRead &, FStreamWrite &, bool, ::llc::vcst_t)	{ rtrn -1; }
+sttc	llc::err_t	ilcHost		(FStreamRead &, FStreamWrite &)							{ rtrn 0; }
+sttc	llc::err_t	ilcJoin		(FStreamRead &, FStreamWrite &)							{ rtrn 0; }
 
-sttc	::llc::err_t	ilcConfigure	(cnst ::llc::SCommandLineArgs & arguments, SILCApp & appInstance) {
+sttc	llc::err_t	ilcConfigure	(cnst ::llc::SCommandLineArgs & arguments, SILCApp & appInstance) {
 	cnst bool host = 0 <= ::llc::argsOptionIndex(arguments, "host");
 	cnst bool join = 0 <= ::llc::argsOptionIndex(arguments, "join");
 	cnst bool tcp  = 0 <= ::llc::argsOptionIndex(arguments, "tcp" );
@@ -35,12 +35,12 @@ sttc	::llc::err_t	ilcConfigure	(cnst ::llc::SCommandLineArgs & arguments, SILCAp
 	rtrn 0;
 }
 
-sttc	::llc::err_t	ilcRun		(SILCApp & appInstance) {
+sttc	llc::err_t	ilcRun		(SILCApp & appInstance) {
 	if_fail_fe(appInstance.Open(appInstance.Read, appInstance.Write, appInstance.Host, appInstance.Endpoint));
 	rtrn appInstance.Host ? ::ilcHost(appInstance.Read, appInstance.Write) : ::ilcJoin(appInstance.Read, appInstance.Write);
 }
 
-sttc	::llc::err_t	ilc_entry_point		(::llc::SRuntimeValues & runtimeValues) {
+sttc	llc::err_t	ilc_entry_point		(::llc::SRuntimeValues & runtimeValues) {
 	SILCApp appInstance = {};
 	if_fail_fe(::ilcConfigure(runtimeValues.EntryPointArgs, appInstance));
 	rtrn ::ilcRun(appInstance);

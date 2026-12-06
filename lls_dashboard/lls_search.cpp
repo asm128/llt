@@ -16,7 +16,7 @@ stct SSearchCache {
 };
 
 // Indices address records in [0, itemCount); query and output storage must be separate from the cache.
-sttc ::llc::err_t wordSearch
+sttc llc::err_t wordSearch
 	( ::llc::vcst_t textToFind, ::llc::view<cnst SWordIndices> dictionary, ::llc::u2_t itemCount
 	, ::llc::au2_t & output, SSearchCache & cache
 	) {
@@ -100,9 +100,9 @@ llc::err_t llsSearchTest() {
 	::llc::au2_t output;
 	for(cnst auto & test : cases) {
 		if_fail_fe(output.push_back(99)); // Every search replaces the previous result.
-		::llc::err_t count;
+		llc::err_t count;
 		if_fail_fe(count = ::wordSearch(test.Query, dictionary, itemCount, output, cache));
-		if_true_fef(count != (::llc::err_t)test.Count || output.size() != test.Count, "Search '%.*s', count:%i, expected:%u.", LLC_VIEW_ARGS(test.Query), count, test.Count);
+		if_true_fef(count != (llc::err_t)test.Count || output.size() != test.Count, "Search '%.*s', count:%i, expected:%u.", LLC_VIEW_ARGS(test.Query), count, test.Count);
 		for(::llc::u2_t i = 0; i < test.Count; ++i) {
 			if_true_fef(output[i] != test.Expected[i], "Search '%.*s', result:%u, id:%u, expected:%u.", LLC_VIEW_ARGS(test.Query), i, output[i], test.Expected[i]);
 		}

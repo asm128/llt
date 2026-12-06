@@ -162,7 +162,7 @@ llc::err_t test_nn(llc::ATestError & results, llc::vcst_t outputFolder) {
  rtrn 0;
 }
 
-::llc::err_t test_nn_heatmap(::llc::ATestError & results, ::llc::vcst_t) {
+llc::err_t test_nn_heatmap(::llc::ATestError & results, ::llc::vcst_t) {
  ::llc::img8bgra image;
  ::llc::astatic<::llc::f3_t, 625> values = {};
  for(::llc::u2_t i = 0; i < values.size(); ++i) values[i] = i < 312 ? -1 : 1;

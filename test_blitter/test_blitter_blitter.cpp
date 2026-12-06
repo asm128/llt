@@ -12,7 +12,7 @@ GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, FOLDER_NAME_VALUE	, 5, "tableFolderName
 GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, FOLDER_INIT_RESULT	, 6, "tableFolderInit() rejected a writable test folder.");
 GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, FOLDER_INIT_VALUE	, 7, "tableFolderInit() produced the wrong database path.");
 
-::llc::err_t test_blitter(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
+llc::err_t test_blitter(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	stct SNameCase {
 		::blt::DATABASE_HOST Host;
 		bool Encrypted;
@@ -29,20 +29,20 @@ GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, FOLDER_INIT_VALUE	, 7, "tableFolderInit
 		::llc::string expectedTable = ::llc::vcst_t{"catalog."};
 		if_fail_fe(expectedTable.append(testCase.Extension));
 		::llc::string tableName;
-		cnst ::llc::err_t tableResult = ::blt::tableFileName(tableName, testCase.Host, testCase.Encrypted, "catalog");
+		cnst llc::err_t tableResult = ::blt::tableFileName(tableName, testCase.Host, testCase.Encrypted, "catalog");
 		LLC_TEST_CHECKF(errors, TEST_BLITTER_RESULT_TABLE_NAME_RESULT, ::llc::failed(tableResult), "Host:%u, encrypted:%u, result:%i.", testCase.Host, testCase.Encrypted, tableResult);
 		LLC_TEST_CHECKF(errors, TEST_BLITTER_RESULT_TABLE_NAME_VALUE, tableName != expectedTable, "Actual:'%.*s', expected:'%.*s'.", LLC_VIEW_ARGS(tableName), LLC_VIEW_ARGS(expectedTable));
 
 		::llc::string expectedBlock = ::llc::vcst_t{"catalog.7."};
 		if_fail_fe(expectedBlock.append(testCase.Extension));
 		::llc::string blockName;
-		cnst ::llc::err_t blockResult = ::blt::blockFileName(blockName, "catalog", testCase.Encrypted, testCase.Host, 7);
+		cnst llc::err_t blockResult = ::blt::blockFileName(blockName, "catalog", testCase.Encrypted, testCase.Host, 7);
 		LLC_TEST_CHECKF(errors, TEST_BLITTER_RESULT_BLOCK_NAME_RESULT, ::llc::failed(blockResult), "Host:%u, encrypted:%u, result:%i.", testCase.Host, testCase.Encrypted, blockResult);
 		LLC_TEST_CHECKF(errors, TEST_BLITTER_RESULT_BLOCK_NAME_VALUE, blockName != expectedBlock, "Actual:'%.*s', expected:'%.*s'.", LLC_VIEW_ARGS(blockName), LLC_VIEW_ARGS(expectedBlock));
 	}
 
 	::llc::string folderName;
-	cnst ::llc::err_t folderResult = ::blt::tableFolderName(folderName, "catalog", 64);
+	cnst llc::err_t folderResult = ::blt::tableFolderName(folderName, "catalog", 64);
 	LLC_TEST_CHECKF(errors, TEST_BLITTER_RESULT_FOLDER_NAME_RESULT, ::llc::failed(folderResult), "Result:%i.", folderResult);
 	LLC_TEST_CHECKF(errors, TEST_BLITTER_RESULT_FOLDER_NAME_VALUE, folderName != ::llc::vcst_t{"catalog.64.db"}, "Actual:'%.*s'.", LLC_VIEW_ARGS(folderName));
 
@@ -51,7 +51,7 @@ GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, FOLDER_INIT_VALUE	, 7, "tableFolderInit
 		if_fail_fe(expectedFolder.push_back('/'));
 	if_fail_fe(expectedFolder.append(::llc::vcst_t{"catalog.64.db/"}));
 	::llc::string initializedFolder;
-	cnst ::llc::err_t initResult = ::blt::tableFolderInit(initializedFolder, outputFolder, "catalog", 64);
+	cnst llc::err_t initResult = ::blt::tableFolderInit(initializedFolder, outputFolder, "catalog", 64);
 	LLC_TEST_CHECKF(errors, TEST_BLITTER_RESULT_FOLDER_INIT_RESULT, ::llc::failed(initResult), "Result:%i.", initResult);
 	LLC_TEST_CHECKF(errors, TEST_BLITTER_RESULT_FOLDER_INIT_VALUE, initializedFolder != expectedFolder, "Actual:'%.*s', expected:'%.*s'.", LLC_VIEW_ARGS(initializedFolder), LLC_VIEW_ARGS(expectedFolder));
 	rtrn 0;

@@ -13,7 +13,7 @@ GDEFINE_ENUM_VALUED(TEST_REASON_RESULT, BLOCK_AVAILABLE	, 4, "Blitter did not re
 GDEFINE_ENUM_VALUED(TEST_REASON_RESULT, JSON_WRITE	, 5, "The JSON loaded by Blitter could not be serialized.");
 GDEFINE_ENUM_VALUED(TEST_REASON_RESULT, JSON_CONTENT	, 6, "The JSON loaded by Blitter differs from the reason input.");
 
-::llc::err_t test_reason(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
+llc::err_t test_reason(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	stxp ::llc::vcst_t inputJSON = "[{\"id\":1},{\"id\":2},{\"id\":3}]";
 	stxp ::llc::vcst_t encryptionKey = "0123456789ABCDEF0123456789ABCDEF";
 	stct SModeCase {
@@ -37,13 +37,13 @@ GDEFINE_ENUM_VALUED(TEST_REASON_RESULT, JSON_CONTENT	, 6, "The JSON loaded by Bl
 	if_fail_fe(::llc::jsonWrite(sourceReader[0], sourceReader.Reader.View, expectedJSON));
 
 	for(cnst SModeCase & mode : modes) {
-		cnst ::llc::err_t writeResult = ::llc::fileFromMemory(outputFolder, mode.InputFile, inputJSON.as<u0_c>());
+		cnst llc::err_t writeResult = ::llc::fileFromMemory(outputFolder, mode.InputFile, inputJSON.as<u0_c>());
 		LLC_TEST_CHECKF(errors, TEST_REASON_RESULT_INPUT_WRITE, ::llc::failed(writeResult), "Mode:%.*s, result:%i.", LLC_VIEW_ARGS(mode.Name), writeResult);
 		if(::llc::failed(writeResult))
 			continue;
 
 		int exitCode = -1;
-		cnst ::llc::err_t launchResult = ::testBlitterRunFrontend("reason", outputFolder, mode.Arguments, exitCode);
+		cnst llc::err_t launchResult = ::testBlitterRunFrontend("reason", outputFolder, mode.Arguments, exitCode);
 		LLC_TEST_CHECKF(errors, TEST_REASON_RESULT_PROCESS_LAUNCH, ::llc::failed(launchResult), "Mode:%.*s, result:%i.", LLC_VIEW_ARGS(mode.Name), launchResult);
 		if(::llc::failed(launchResult))
 			continue;
@@ -56,7 +56,7 @@ GDEFINE_ENUM_VALUED(TEST_REASON_RESULT, JSON_CONTENT	, 6, "The JSON loaded by Bl
 		database.Key = mode.Database;
 		database.Val.HostType = mode.Host;
 		database.Val.EncryptionKey = mode.Key;
-		cnst ::llc::err_t loadResult = ::blt::tableFileLoad(loadCache, database, outputFolder);
+		cnst llc::err_t loadResult = ::blt::tableFileLoad(loadCache, database, outputFolder);
 		LLC_TEST_CHECKF(errors, TEST_REASON_RESULT_BLITTER_LOAD, ::llc::failed(loadResult), "Mode:%.*s, result:%i.", LLC_VIEW_ARGS(mode.Name), loadResult);
 		if(::llc::failed(loadResult))
 			continue;
@@ -67,7 +67,7 @@ GDEFINE_ENUM_VALUED(TEST_REASON_RESULT, JSON_CONTENT	, 6, "The JSON loaded by Bl
 
 		::llc::string recoveredJSON;
 		cnst ::llc::SJSONReader & recoveredReader = database.Val.Blocks[0]->Reader;
-		cnst ::llc::err_t jsonResult = ::llc::jsonWrite(recoveredReader[0], recoveredReader.Reader.View, recoveredJSON);
+		cnst llc::err_t jsonResult = ::llc::jsonWrite(recoveredReader[0], recoveredReader.Reader.View, recoveredJSON);
 		LLC_TEST_CHECKF(errors, TEST_REASON_RESULT_JSON_WRITE, ::llc::failed(jsonResult), "Mode:%.*s, result:%i.", LLC_VIEW_ARGS(mode.Name), jsonResult);
 		if(::llc::failed(jsonResult))
 			continue;
