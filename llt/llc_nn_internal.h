@@ -4,6 +4,7 @@
 
 #ifndef LLC_NN_INTERNAL_H_08340293
 #define LLC_NN_INTERNAL_H_08340293
+usns llc;
 
 namespace llc {
  template<typename TCell> void nnWeights(SNN & run, cnst img<TCell> & weights) {
