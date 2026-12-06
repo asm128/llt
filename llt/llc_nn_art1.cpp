@@ -313,7 +313,7 @@ llc::err_t Step(llc::SNN & run) {
  }
  SetInput(&Network, Input[Cursor]); PropagateToF2(&Network); GetOutput(&Network, Output[Cursor]);
  bool resonance = false;
- const bool exhausted = Network.Winner == NO_WINNER;
+ cnst bool exhausted = Network.Winner == NO_WINNER;
  if(!exhausted) {
   PropagateToF1(&Network, Input[Cursor]);
   if(Magnitude(&Network, Network.F1->Output) / Magnitude(&Network, Input[Cursor]) < Network.Rho)

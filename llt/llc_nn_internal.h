@@ -6,14 +6,14 @@
 #define LLC_NN_INTERNAL_H_08340293
 
 namespace llc {
- template<typename TCell> void nnWeights(SNN & run, const img<TCell> & weights) {
+ template<typename TCell> void nnWeights(SNN & run, cnst img<TCell> & weights) {
   ++run.Inspection.Revision;
   run.Inspection.WeightSize = {min(weights.metrics().x, 32U), min(weights.metrics().y, 32U)};
   for(u2_t y = 0; y < run.Inspection.WeightSize.y; ++y)
    for(u2_t x = 0; x < run.Inspection.WeightSize.x; ++x)
     run.Inspection.Weights[y * run.Inspection.WeightSize.x + x] = weights[y][x];
  }
- template<typename T, typename... TArgs> err_t nnCreate(SNN & run, const TArgs &... args) {
+ template<typename T, typename... TArgs> err_t nnCreate(SNN & run, cnst TArgs &... args) {
   gref<T> * state = {};
   if_null_fe(ref_create(&state, args...));
   run.Model.State = state;

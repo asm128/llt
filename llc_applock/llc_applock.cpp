@@ -46,7 +46,7 @@ sttc llc::err_t configure(bool installLocker) {
     if_zero_fef(GetModuleFileName(nullptr, executable.Storage, executable.size() - 1), "executable:\"%.*s\"->(%i)", LLC_VIEW_ARGS(executable), GetLastError());
 
     llc::string			keyPath, debugger;
-    for (const auto name : BLOCKED) {
+    for (cnst auto name : BLOCKED) {
 		keyPath.clear();
 		debugger.clear();
 		if_fail_fe(llc::append_strings(keyPath, ROOT, name));

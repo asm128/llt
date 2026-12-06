@@ -10,7 +10,7 @@
 nmsp llc
 {
 
-	err_t nnHeatmap(g8bgra target, view<const f3_t> values, n2u2_t cells, bool autoScale, u2_t cellPixels);
+	err_t nnHeatmap(g8bgra target, view<cnst f3_t> values, n2u2_t cells, bool autoScale, u2_t cellPixels);
 
 
  enum NN_TYPE : u2_t {
@@ -77,7 +77,7 @@ nmsp llc
  // A unit is one fixed-size sample, resonance attempt, neuron update or sampling attempt.
  // Zero budget is a no-op. Return 1 when complete, 0 when pending, negative on failure.
  // Invalid sizes fail before touching the current session. BPN: 1..32; SOM: 1..25 per axis.
- err_t nnBegin(SNN & run, u2_t network, const SNNConfig & config = {});
+ err_t nnBegin(SNN & run, u2_t network, cnst SNNConfig & config = {});
  err_t nnStep(SNN & run, u2_t budget = 1);
  err_t nnReset(SNN & run);
  // Image source: 1..64 pixels per axis, opaque RGB. Resets training; copies before reset.

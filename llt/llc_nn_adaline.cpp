@@ -416,7 +416,7 @@ llc::err_t Step(llc::SNN & run) {
   Converged = Converged && Network.Error < Network.Epsilon;
   if(++Cursor == NUM_DATA) { run.Metric = MaximumError; Cursor = 0; Phase = Converged ? 2 : 1; }
  } else if(Phase == 1) {
-  const auto n = RandomEqualINT(0, NUM_DATA - 1);
+  cnst auto n = RandomEqualINT(0, NUM_DATA - 1);
   SimulateNet(&Network, Input[n], Output[n], true, false);
   if(++Cursor == 10 * NUM_DATA) { Cursor = 0; Phase = 0; MaximumError = 0; Converged = true; }
  } else {

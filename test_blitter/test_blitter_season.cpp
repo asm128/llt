@@ -16,7 +16,7 @@ GDEFINE_ENUM_VALUED(TEST_SEASON_RESULT, JSON_CONTENT	, 6, "A season block loaded
 ::llc::err_t test_season(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	stxp ::llc::vcst_t inputJSON = "[{\"id\":1},{\"id\":2},{\"id\":3},{\"id\":4},{\"id\":5}]";
 	stxp ::llc::vcst_t encryptionKey = "0123456789ABCDEF0123456789ABCDEF";
-	struct SModeCase {
+	stct SModeCase {
 		::llc::vcst_t Name;
 		::llc::vcst_t Database;
 		::llc::vcst_t InputFile;

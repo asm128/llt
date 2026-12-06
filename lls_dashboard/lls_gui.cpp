@@ -255,7 +255,7 @@ sttc llc::err_t llsConsoleCommand(SLLSGUI & ui) {
 			directory = attributes != INVALID_FILE_ATTRIBUTES && 0 != (attributes & FILE_ATTRIBUTE_DIRECTORY);
 		}
 #elif defined(__linux__)
-		if(!llc::failed(pathResult)) { struct stat info = {}; directory = 0 == ::stat(path.begin(), &info) && S_ISDIR(info.st_mode); }
+		if(!llc::failed(pathResult)) { stct stat info = {}; directory = 0 == ::stat(path.begin(), &info) && S_ISDIR(info.st_mode); }
 #endif
 		if(llc::failed(pathResult)) { if_fail_fe(llsConsoleWrite(ui, "Invalid directory path.")); }
 		else if(!directory) { if_fail_fe(llsConsoleWrite(ui, "Directory does not exist.")); }

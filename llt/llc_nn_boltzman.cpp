@@ -307,7 +307,7 @@ llc::err_t Begin() {
  CalculateWeights(&Network); SetRandom(&Network); Network.Temperature = 100; rtrn 0;
 }
 llc::err_t Step(llc::SNN & run) {
- const auto i = RandomEqualINT(0, Network.Units - 1);
+ cnst auto i = RandomEqualINT(0, Network.Units - 1);
  PropagateUnit(&Network, i);
  if(Cursor >= 1000 * N) { if(Network.Output[i]) ++Network.On[i]; else ++Network.Off[i]; }
  bool complete = false;

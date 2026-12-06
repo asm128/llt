@@ -17,12 +17,12 @@ LLC_USING_TYPEINT();
 #include "llc_module.h"
 #include "llc_bit.h"
 
-::llc::err_t			blt::loadConfig				(::blt::SBlitter & appState, const ::llc::vcst_t & jsonFileName)	{
+::llc::err_t			blt::loadConfig				(::blt::SBlitter & appState, cnst ::llc::vcst_t & jsonFileName)	{
 	if_fail_fef(::llc::jsonFileRead(appState.Config, jsonFileName), "Failed to load configuration file: %.*s.", LLC_VIEW_ARGS(jsonFileName));
-	const ::llc::err_t							indexApp					= ::llc::jsonExpressionResolve(::llc::vcst_t{"application.blitter"	}, appState.Config.Reader, (u2_t )0, appState.Folder);
-	const ::llc::err_t							indexDB						= ::llc::jsonExpressionResolve(::llc::vcst_t{"database"				}, appState.Config.Reader, (u2_t )indexApp, appState.Folder);
+	cnst ::llc::err_t							indexApp					= ::llc::jsonExpressionResolve(::llc::vcst_t{"application.blitter"	}, appState.Config.Reader, (u2_t )0, appState.Folder);
+	cnst ::llc::err_t							indexDB						= ::llc::jsonExpressionResolve(::llc::vcst_t{"database"				}, appState.Config.Reader, (u2_t )indexApp, appState.Folder);
 	if_fail_fef(indexDB, "'database' not found in '%s'.", "application.blitter");
-	const ::llc::err_t							indexPath					= ::llc::jsonExpressionResolve(::llc::vcst_t{"path.database"			}, appState.Config.Reader, (u2_t )indexApp, appState.Folder);
+	cnst ::llc::err_t							indexPath					= ::llc::jsonExpressionResolve(::llc::vcst_t{"path.database"			}, appState.Config.Reader, (u2_t )indexApp, appState.Folder);
 	if(::llc::failed(indexPath)) {
 		warning_printf("'path.database' not found in '%s'. Using current path as database root.", "application.blitter");
 		appState.Folder									= "./";
@@ -31,7 +31,7 @@ LLC_USING_TYPEINT();
 	return 0;
 }
 
-sttc ::llc::err_t						dbFileExtension				(const ::blt::DATABASE_HOST & hostType, bool bEncrypted, ::llc::vcst_t & extension) {
+sttc ::llc::err_t						dbFileExtension				(cnst ::blt::DATABASE_HOST & hostType, bool bEncrypted, ::llc::vcst_t & extension) {
 	extension										= bEncrypted
 		? ((::blt::DATABASE_HOST_DEFLATE & hostType) ? ::llc::vcst_t{"czon"} : ::llc::vcst_t{"cson"})
 		: ((::blt::DATABASE_HOST_DEFLATE & hostType) ? ::llc::vcst_t{"zson"} : ::llc::vcst_t{"sson"})
@@ -39,7 +39,7 @@ sttc ::llc::err_t						dbFileExtension				(const ::blt::DATABASE_HOST & hostType
 	return 0;
 }
 
-::llc::err_t			blt::blockFileName			(::llc::string & filename, const ::llc::vcst_t & dbName, bool bEncrypted, const ::blt::DATABASE_HOST hostType, const u2_t  block) {
+::llc::err_t			blt::blockFileName			(::llc::string & filename, cnst ::llc::vcst_t & dbName, bool bEncrypted, cnst ::blt::DATABASE_HOST hostType, cnst u2_t  block) {
 	if_fail_fef(filename.append(dbName), "%s", "Out of memory?");
 	char												temp[64]					= {};
 	::llc::vcst_t							extension					= {};
@@ -49,7 +49,7 @@ sttc ::llc::err_t						dbFileExtension				(const ::blt::DATABASE_HOST & hostType
 	return 0;
 }
 
-::llc::err_t			blt::tableFolderName		(::llc::string & foldername, const ::llc::vcst_t & dbName, const u2_t  blockSize) {
+::llc::err_t			blt::tableFolderName		(::llc::string & foldername, cnst ::llc::vcst_t & dbName, cnst u2_t  blockSize) {
 	if_fail_fef(foldername.append(dbName), "%s", "Out of memory?");
 	char												temp[128]					= {};
 	sprintf_s(temp, ".%u.db", blockSize);
@@ -57,7 +57,7 @@ sttc ::llc::err_t						dbFileExtension				(const ::blt::DATABASE_HOST & hostType
 	return 0;
 }
 
-::llc::err_t			blt::tableFileName			(::llc::string & filename, const ::blt::DATABASE_HOST & hostType, bool bEncrypted, const ::llc::vcst_t & jsonDBKey) {
+::llc::err_t			blt::tableFileName			(::llc::string & filename, cnst ::blt::DATABASE_HOST & hostType, bool bEncrypted, cnst ::llc::vcst_t & jsonDBKey) {
 	if_fail_fef(filename.append(jsonDBKey), "%s", "Out of memory?");
 	char												temp[64]					= {};
 	::llc::vcst_t							extension					= {};
@@ -67,7 +67,7 @@ sttc ::llc::err_t						dbFileExtension				(const ::blt::DATABASE_HOST & hostType
 	return 0;
 }
 
-::llc::err_t			blt::tableFolderInit		(::llc::string & finalFolderName, const ::llc::vcst_t & dbPath, const ::llc::vcst_t & dbName, const u2_t  blockSize) {
+::llc::err_t			blt::tableFolderInit		(::llc::string & finalFolderName, cnst ::llc::vcst_t & dbPath, cnst ::llc::vcst_t & dbName, cnst u2_t  blockSize) {
 	finalFolderName										= dbPath;
 	if(finalFolderName.size()) {
 		if(finalFolderName[finalFolderName.size()-1] != '/' && finalFolderName[finalFolderName.size()-1] != '\\')
@@ -83,9 +83,9 @@ sttc ::llc::err_t						dbFileExtension				(const ::blt::DATABASE_HOST & hostType
 	return 0;
 }
 
-sttc	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, const ::llc::vcst_t & folder, const ::llc::vcst_t & fileName, u2_t  idBlock)	{
+sttc	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, cnst ::llc::vcst_t & folder, cnst ::llc::vcst_t & fileName, u2_t  idBlock)	{
 	if(jsonDB.Val.Blocks.size() < ::blt::MAX_TABLE_BLOCKS_IN_MEMORY) {
-		const s2_t										idxBlock					= jsonDB.Val.Blocks.push_back({});
+		cnst s2_t										idxBlock					= jsonDB.Val.Blocks.push_back({});
 		if_fail_fef(idxBlock																					, "%s", "Out of memory?");
 		if_fail_fef(jsonDB.Val.BlockIndices.push_back(idBlock)												, "%s", "Out of memory?");
 		if_fail_fef(jsonDB.Val.Offsets.push_back(idBlock * (s3_t)jsonDB.Val.BlockSize)					, "%s", "Out of memory?");
@@ -98,8 +98,8 @@ sttc	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TNamedB
 		return idxBlock;
 	}
 	else {
-		const u3_t 										* time						= 0;
-		const u2_t 										idxBlock					= ::llc::min(::llc::vcu3_t{jsonDB.Val.BlockTimes}, &time);
+		cnst u3_t 										* time						= 0;
+		cnst u2_t 										idxBlock					= ::llc::min(::llc::vcu3_t{jsonDB.Val.BlockTimes}, &time);
 
 		if_fail_fef(idxBlock, "%s", "Out of memory?");
 		::llc::view_bit<u2_t >							dirty						= {jsonDB.Val.BlockDirty.begin(), jsonDB.Val.Blocks.size()};
@@ -124,7 +124,7 @@ sttc	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TNamedB
 	}
 }
 
-::llc::err_t			blt::tableFileLoad			(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, const ::llc::vcst_t & folder)	{
+::llc::err_t			blt::tableFileLoad			(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, cnst ::llc::vcst_t & folder)	{
 	if_true_vif(0, jsonDB.Val.Blocks.size() && jsonDB.Val.Blocks[0]->Bytes.size(), "Table already loaded: '%.*s'.", LLC_VIEW_ARGS(jsonDB.Key));
 	::llc::string							fileName					= folder;
 	if_fail_fef(fileName.push_back('/')		, "%s", "Out of memory?");
@@ -136,7 +136,7 @@ sttc	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TNamedB
 	return jsonDB.Val.BlocksOnDisk.push_back(0);
 }
 
-::llc::err_t			blt::blockFileLoad				(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, const ::llc::vcst_t & folder, u2_t  block)	{
+::llc::err_t			blt::blockFileLoad				(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, cnst ::llc::vcst_t & folder, u2_t  block)	{
 	{
 		::llc::err_t			blockIndex						= ::llc::rfind(block, {jsonDB.Val.BlockIndices.begin(), jsonDB.Val.BlockIndices.size()});
 		if(0 <= blockIndex) {
@@ -154,7 +154,7 @@ sttc	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TNamedB
 	info_printf("Loading block file: %.*s.", LLC_VIEW_ARGS(fileName));
 	return ::dbFileLoad(loadCache, jsonDB, folder, fileName, block);
 }
-sttc	::llc::err_t		table_description_load			(::blt::STableDescription & tableDesc, const ::llc::SJSONReader & configReader, const u2_t  iNode, const ::llc::vcst_t & tableName)	{
+sttc	::llc::err_t		table_description_load			(::blt::STableDescription & tableDesc, cnst ::llc::SJSONReader & configReader, cnst u2_t  iNode, cnst ::llc::vcst_t & tableName)	{
 	s2_t												indexOfTable					= iNode;//::llc::jsonExpressionResolve(tableName, configReader, iNode);
 	if_fail_fef(indexOfTable, "API configuration (%.*s) not found in JSON file.", LLC_VIEW_ARGS(tableName));
 	::llc::vcst_t							strValue						= {};
@@ -170,16 +170,16 @@ sttc	::llc::err_t		table_description_load			(::blt::STableDescription & tableDes
 		::llc::SJSONFieldBinding							& fieldDesc						= tableDesc.Fields[iKey];
 		fieldDesc.Field									= namesOfFields[iKey];
 		::llc::vcst_t							fieldName						= {fieldDesc.Field.begin(), fieldDesc.Field.size()};
-		const ::llc::err_t							indexOfValue					= ::llc::jsonObjectValueGet(configReader, indexOfFields, {fieldDesc.Field.begin(), fieldDesc.Field.size()});
+		cnst ::llc::err_t							indexOfValue					= ::llc::jsonObjectValueGet(configReader, indexOfFields, {fieldDesc.Field.begin(), fieldDesc.Field.size()});
 		fieldDesc.Type									= configReader.Reader[indexOfValue].Type;
 		::llc::vcst_t								viewOfValue						= configReader.Reader.View[indexOfValue];
 		if(::llc::JSON_TYPE_OBJECT == fieldDesc.Type) {
-			[[maybe_unused]] const ::llc::err_t							indexOfMode					= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"resolve"});
-			const ::llc::err_t							indexOfDisplay				= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"display"});
+			[[maybe_unused]] cnst ::llc::err_t							indexOfMode					= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"resolve"});
+			cnst ::llc::err_t							indexOfDisplay				= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"display"});
 			::blt::TKeyValBindDescription						& bindDescription			= tableDesc.FieldMapDescription[tableDesc.FieldMapDescription.push_back({fieldName, {}})];
 			//bindDescription.Val.Resolve						= (0 > indexOfMode		) ? ::blt::FIELD_RESOLVE_api	: ::llc::get_value<::blt::FIELD_RESOLVE>(configReader.View[indexOfMode]		);
 			bindDescription.Val.Display						= (0 > indexOfDisplay	) ? ::blt::FIELD_DISPLAY_select	: ::llc::get_value<::blt::FIELD_DISPLAY>(configReader.Reader.View[indexOfDisplay]	);
-			const ::llc::err_t							indexOfBind					= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"table"});
+			cnst ::llc::err_t							indexOfBind					= ::llc::jsonObjectValueGet(configReader, indexOfValue, ::llc::vcst_t{"table"});
 			::llc::vcst_t								otherTableName				= configReader.Reader.View[indexOfBind];
 			::llc::string							moduleName						= ::llc::vcst_t("blt_");
 			moduleName.append(otherTableName);
@@ -195,22 +195,22 @@ sttc	::llc::err_t		table_description_load			(::blt::STableDescription & tableDes
 	return 0;
 }
 
-::llc::err_t			blt::configDatabases		(::llc::array_obj<::blt::TNamedBlitterDB> & databases, const ::llc::SJSONReader & configReader, const s2_t indexConfigNode,  ::llc::view<const ::llc::vcst_t> databasesToLoad, const ::llc::vcst_t & folder)	{
+::llc::err_t			blt::configDatabases		(::llc::array_obj<::blt::TNamedBlitterDB> & databases, cnst ::llc::SJSONReader & configReader, cnst s2_t indexConfigNode,  ::llc::view<cnst ::llc::vcst_t> databasesToLoad, cnst ::llc::vcst_t & folder)	{
 	::llc::vcst_t							jsonResult					= {};
-	const s2_t										indexObjectDatabases		= (-1 == indexConfigNode)
+	cnst s2_t										indexObjectDatabases		= (-1 == indexConfigNode)
 		? ::llc::jsonExpressionResolve(::llc::vcst_t{"application.blitter.database"}, configReader, 0, jsonResult)
 		: indexConfigNode
 		;
 	if_fail_fef(indexObjectDatabases, "%s", "Failed to get database config from JSON file.");
 	jsonResult										= "";
-	const ::llc::err_t							databaseArraySize			= ::llc::jsonArraySize(*configReader[indexObjectDatabases]);
+	cnst ::llc::err_t							databaseArraySize			= ::llc::jsonArraySize(*configReader[indexObjectDatabases]);
 	if_fail_fef(databaseArraySize, "%s", "Failed to get database count from config file.");
 	char												temp[64]					= {};
 	if_fail_fef(databases.resize(databaseArraySize), "%s", "Out of memory?");
 	::llc::SLoadCache									loadCache;
 	for(u2_t  iDatabase = 0, countDatabases = (u2_t )databaseArraySize; iDatabase < countDatabases; ++iDatabase) {
 		sprintf_s(temp, "['%u']", iDatabase);
-		const s2_t										iJSONTable					=::llc::jsonExpressionResolve(::llc::vcst_t{temp}, configReader, indexObjectDatabases, jsonResult);
+		cnst s2_t										iJSONTable					=::llc::jsonExpressionResolve(::llc::vcst_t{temp}, configReader, indexObjectDatabases, jsonResult);
 		if_fail_fef(iJSONTable, "Failed to load config from json! Last contents found: %.*s.", LLC_VIEW_ARGS(jsonResult));
 		if_fail_fef(::llc::jsonExpressionResolve(::llc::vcst_t{"name"}, configReader, iJSONTable, jsonResult), "Failed to load config from json! Last contents found: %.*s.", LLC_VIEW_ARGS(jsonResult));
 		::blt::TNamedBlitterDB								& jsonDB					= databases[iDatabase];
@@ -271,12 +271,12 @@ sttc	::llc::err_t		table_description_load			(::blt::STableDescription & tableDes
 				if_fail_fef(::llc::pathCreate(folderName), "Failed to load database: %.*s. Out of memory?", LLC_VIEW_ARGS(dbfilename));
 
 			for(u2_t  iFile = 0; iFile < blockFiles.size(); ++iFile) {
-				const ::llc::vcst_t							pathBlock			= blockFiles[iFile];
+				cnst ::llc::vcst_t							pathBlock			= blockFiles[iFile];
 				if(pathBlock.size() >= extension.size()) {
 					if(extension != ::llc::vcst_t{&pathBlock[pathBlock.size() - extension.size()], extension.size()})
 						continue;
 				}
-				const ::llc::vcst_t							blockDigits			= {&pathBlock[folderName.size() + jsonDB.Key.size() + 2], pathBlock.size() - folderName.size() - extension.size() - jsonDB.Key.size() - 3};
+				cnst ::llc::vcst_t							blockDigits			= {&pathBlock[folderName.size() + jsonDB.Key.size() + 2], pathBlock.size() - folderName.size() - extension.size() - jsonDB.Key.size() - 3};
 				u3_t 												blockIndex			= 0;
 				if_fail_fef(::llc::parseIntegerDecimal(blockDigits, blockIndex), "Failed to load database: %.*s. Out of memory?", LLC_VIEW_ARGS(dbfilename));
 				bool													bAdd				= true;
@@ -312,15 +312,15 @@ sttc	::llc::err_t		table_description_load			(::blt::STableDescription & tableDes
 	return 0;
 }
 
-sttc	::llc::err_t		queryLoad						(::blt::SBlitterQuery& query, const ::llc::view<const ::llc::keyval<::llc::vcst_t>> keyvals, ::llc::array_obj<::llc::vcst_t> & expansionKeyStorage) {
-	const ::llc::err_t indexSearch = ::llc::find(::llc::vcst_t{"q"}, keyvals);
+sttc	::llc::err_t		queryLoad						(::blt::SBlitterQuery& query, cnst ::llc::view<cnst ::llc::keyval<::llc::vcst_t>> keyvals, ::llc::array_obj<::llc::vcst_t> & expansionKeyStorage) {
+	cnst ::llc::err_t indexSearch = ::llc::find(::llc::vcst_t{"q"}, keyvals);
 	if(0 <= indexSearch)
 		query.SearchText = keyvals[indexSearch].Val;
 	::llc::keyvalNumeric("offset", keyvals, query.Range.Offset);
 	if(0 > ::llc::keyvalNumeric("limit", keyvals, query.Range.Count))
 		::llc::keyvalNumeric("count", keyvals, query.Range.Count);
 
-	const ::llc::err_t							indexExpand						= ::llc::find(::llc::vcst_t{"expand"}, keyvals);
+	cnst ::llc::err_t							indexExpand						= ::llc::find(::llc::vcst_t{"expand"}, keyvals);
 	if(0 <= indexExpand) {
 		if_fail_fef(::llc::split(::llc::vcst_t{keyvals[indexExpand].Val}, '.', expansionKeyStorage), "%s", "Out of memory?");
 		query.ExpansionKeys								= expansionKeyStorage;
@@ -328,7 +328,7 @@ sttc	::llc::err_t		queryLoad						(::blt::SBlitterQuery& query, const ::llc::vie
 	return 0;
 }
 
-::llc::err_t			blt::requestProcess				(::llc::SExpressionReader & expressionReader, ::blt::SBlitterQuery & query, const ::llc::SHTTPAPIRequest & request, ::llc::array_obj<::llc::vcst_t> & expansionKeyStorage)						{
+::llc::err_t			blt::requestProcess				(::llc::SExpressionReader & expressionReader, ::blt::SBlitterQuery & query, cnst ::llc::SHTTPAPIRequest & request, ::llc::array_obj<::llc::vcst_t> & expansionKeyStorage)						{
 	// --- Generate response
 	{
 		::llc::array_obj<::llc::vcst_t>			pathSplit						= {};
@@ -348,7 +348,7 @@ sttc	::llc::err_t		queryLoad						(::blt::SBlitterQuery& query, const ::llc::vie
 		info_printf("Parameters: \nDatabase: %.*s.\nCommand: %.*s.\nDetail: %llu.", LLC_VIEW_ARGS(query.Database), LLC_VIEW_ARGS(query.Command), query.Detail);
 	}
 	{ // retrieve path and database and read expression if any
-		const ::llc::err_t							indexPath						= ::llc::find('.', query.Database);
+		cnst ::llc::err_t							indexPath						= ::llc::find('.', query.Database);
 		if(((u2_t )indexPath + 1) < query.Database.size())
 			query.Path										= {&query.Database[indexPath + 1]	, query.Database.size() - (indexPath + 1)};
 

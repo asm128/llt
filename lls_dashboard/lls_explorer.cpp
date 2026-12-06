@@ -20,7 +20,7 @@ sttc llc::err_t pathKind(llc::vcst_t path) {
 	if(attributes == INVALID_FILE_ATTRIBUTES) rtrn -1;
 	rtrn (attributes & FILE_ATTRIBUTE_DIRECTORY) ? 1 : 0;
 #else
-	struct stat info = {};
+	stct stat info = {};
 	if(stat(terminated.begin(), &info)) rtrn -1;
 	rtrn S_ISDIR(info.st_mode) ? 1 : 0;
 #endif

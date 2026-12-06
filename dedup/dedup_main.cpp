@@ -16,20 +16,20 @@ LLC_USING_VIEW();
 stxp llc::vcst_t                DEFAULT_TARGET_FOLDER       = "./Duplicated";
 stxp llc::minmax<u3_t>          DEFAULT_FILE_SIZE_RANGE     = {0x400 * 0x400 * 5, (u3_t)-1};
 
-struct SFileInfo {
+stct SFileInfo {
 	llc::string    Path;
 	llc::string    Name;
 	uint64_t       Size;
 	uint64_t       TimestampCreation;
 	uint64_t       TimestampLastWrite;
 };
-struct SFileInfoPair {
+stct SFileInfoPair {
 	SFileInfo       A;
 	SFileInfo       B;
 };
 
 #pragma pack(push, 1)
-//struct SFileInfoMove {
+//stct SFileInfoMove {
 //	s2_t            IndexFileKept;
 //	s2_t            IndexFileMove;
 //	llc::string     SourcePath;
@@ -38,7 +38,7 @@ struct SFileInfoPair {
 //};
 #pragma pack(pop)
 
-struct SDedupApp {
+stct SDedupApp {
 	llc::SCommandLineArgs           CommandLineArgs;
 	llc::minmax<u3_t>               FileSizeRangeInBytes    = DEFAULT_FILE_SIZE_RANGE;
 	llc::vcst_t                     TargetFolder            = DEFAULT_TARGET_FOLDER;
@@ -50,7 +50,7 @@ struct SDedupApp {
 
 stxp u2_c       COMPARISON_CHUNK_SIZE_MAX   = 0x400 * 0x400 * 0x100; 
 
-sttc llc::err_t listFolder   (llc::vcst_t path, bool recursiveWalk, llc::function<llc::err_t(const WIN32_FIND_DATAA&, llc::vcst_c)> callback) {
+sttc llc::err_t listFolder   (llc::vcst_t path, bool recursiveWalk, llc::function<llc::err_t(cnst WIN32_FIND_DATAA&, llc::vcst_c)> callback) {
 	llc::rtrim(path, path, "/\\");
 	llc::string 		 pathStr;
 	if_fail_fe(llc::append_strings(pathStr, path, "/*"));
@@ -90,7 +90,7 @@ sttc llc::err_t listFolder   (llc::vcst_t path, bool recursiveWalk, llc::functio
 	rtrn filesFound;
 }
 
-sttc llc::err_t compareFileContents(const SFileInfoPair& pair) {
+sttc llc::err_t compareFileContents(cnst SFileInfoPair& pair) {
 	u2_c            comparisonChunkSize         = (pair.A.Size > COMPARISON_CHUNK_SIZE_MAX) ? COMPARISON_CHUNK_SIZE_MAX : (u2_c)pair.A.Size;
 	info_printf("\nComparing file contents for files with size (%llu): " 
 		"\n%s/%s" 
@@ -100,7 +100,7 @@ sttc llc::err_t compareFileContents(const SFileInfoPair& pair) {
 		);
 	sttc llc::au0_t      bufferA, bufferB;
 	if_fail_fef(llc::resize(comparisonChunkSize, bufferA, bufferB), "comparisonChunkSize:(%u)", comparisonChunkSize);
-	struct SAutoCloseFile {
+	stct SAutoCloseFile {
 		FILE* Handle = nullptr;
 		~SAutoCloseFile() { if(Handle) fclose(Handle); }
 	};
@@ -140,7 +140,7 @@ sttc llc::err_t movePaths(llc::string & oldPath, llc::string & destinationFolder
 	return 0;
 }
 
-sttc llc::err_t moveFile(const SFileInfo & fileToMove, llc::vcst_c & destinationRoot) {
+sttc llc::err_t moveFile(cnst SFileInfo & fileToMove, llc::vcst_c & destinationRoot) {
 	llc::string         oldPath         = {};
 	llc::string         newPath         = {};
 	if_fail_fe(movePaths(oldPath, newPath, fileToMove.Path, fileToMove.Name, destinationRoot));
@@ -151,9 +151,9 @@ sttc llc::err_t moveFile(const SFileInfo & fileToMove, llc::vcst_c & destination
 	return 0;
 }
 
-sttc llc::err_t collectExactMatches(llc::view<const SFileInfoPair> potentiallyDuplicatedFiles, llc::aobj<SFileInfoPair> & exactMatches) {
+sttc llc::err_t collectExactMatches(llc::view<cnst SFileInfoPair> potentiallyDuplicatedFiles, llc::aobj<SFileInfoPair> & exactMatches) {
 	llc::STimer			timer;
-	for(const auto & pair : potentiallyDuplicatedFiles) {
+	for(cnst auto & pair : potentiallyDuplicatedFiles) {
 		llc::err_t			comparisonResult = 0;
 		if_fail_ce(comparisonResult = compareFileContents(pair))
 		if_true_vf(comparisonResult, "Files are different: %s/%s and %s/%s"
@@ -175,7 +175,7 @@ sttc llc::err_t collectExactMatches(llc::view<const SFileInfoPair> potentiallyDu
 
 sttc llc::err_t collectLargeFiles(llc::vcst_t pathToProcess, llc::minmax<u3_t> fileSizeRangeInBytes, llc::aobj<SFileInfo> & largeFiles) {
 	info_printf("Scanning path: \"%.*s\"", pathToProcess.size(), pathToProcess.begin());
-	if_fail_fe(::listFolder(pathToProcess, true, [&largeFiles, fileSizeRangeInBytes](const WIN32_FIND_DATAA & entryData, llc::vcst_t folderPath) { 
+	if_fail_fe(::listFolder(pathToProcess, true, [&largeFiles, fileSizeRangeInBytes](cnst WIN32_FIND_DATAA & entryData, llc::vcst_t folderPath) { 
 		SFileInfo			newInfo         = {};
 		newInfo.Size	= ((uint64_t)entryData.nFileSizeHigh << 32) | entryData.nFileSizeLow;
 		if( newInfo.Size < fileSizeRangeInBytes.Min 
@@ -193,7 +193,7 @@ sttc llc::err_t collectLargeFiles(llc::vcst_t pathToProcess, llc::minmax<u3_t> f
 	return 0;
 }
 
-sttc llc::err_t collectPotentialDuplicates(llc::view<const SFileInfo> largeFiles, llc::aobj<SFileInfoPair> & potentiallyDuplicatedFiles) {
+sttc llc::err_t collectPotentialDuplicates(llc::view<cnst SFileInfo> largeFiles, llc::aobj<SFileInfoPair> & potentiallyDuplicatedFiles) {
 	info_printf("Comparing large files...");
 	for(uint32_t iFile0 = 0; iFile0 < largeFiles.size() - 1; ++iFile0) 
 	for(uint32_t iFile1 = iFile0 + 1; iFile1 < largeFiles.size(); ++iFile1) {
@@ -215,7 +215,7 @@ sttc bool discardPath(llc::view<vcst_t> inputs, u2_t index, llc::vcst_c & path) 
 		if(iOther == index)
 			continue;
 
-		const auto & other = inputs[iOther];
+		cnst auto & other = inputs[iOther];
 		if(other == path) {
 			if(iOther < index)
 				return true;
@@ -250,8 +250,8 @@ sttc llc::err_t filterPathRoots(llc::aobj<llc::string> & output, llc::view<llc::
 	return filterPathRoots(output, views);
 }
 
-stin llc::err_t pathListAbsolute(llc::aobj<llc::string> & outputPaths, llc::view<const llc::vcst_t> inputs) {
-	return inputs.for_each([&outputPaths](const llc::vcst_t & input) {
+stin llc::err_t pathListAbsolute(llc::aobj<llc::string> & outputPaths, llc::view<cnst llc::vcst_t> inputs) {
+	return inputs.for_each([&outputPaths](cnst llc::vcst_t & input) {
 		llc::string		absolute;
 		if_fail_fe(::llc::pathAbsolute(input, absolute));
 		info_printf("Normalized path \"%.*s\" -> \"%.*s\"", (int)input.size(), input.begin(), (int)absolute.size(), absolute.begin());
@@ -271,7 +271,7 @@ sttc llc::err_t executeDedup(SDedupApp & appState) {
 	appState.PathsToProcess.for_each([](llc::vcst_c & path) { info_printf("Path to process: \"%s\"", path.begin()); return 0; });
 
 	llc::aobj<SFileInfo> largeFiles;
-	for(const auto & pathToProcess : appState.PathsToProcess)
+	for(cnst auto & pathToProcess : appState.PathsToProcess)
 		if_fail_fe(collectLargeFiles(pathToProcess, appState.FileSizeRangeInBytes, largeFiles));
 	info_printf("Total large files found: %u", largeFiles.size());
 	
@@ -283,7 +283,7 @@ sttc llc::err_t executeDedup(SDedupApp & appState) {
 	if_fail_fe(collectExactMatches(potentiallyDuplicatedFiles, appState.ExactMatches));
 	info_printf("Duplicated files found: %u", appState.ExactMatches.size());
 	//llc::aobj<SFileInfoMove>    filesToMove;
-	//appState.ExactMatches.for_each([&filesToMove](const SFileInfoPair & filePair) { 
+	//appState.ExactMatches.for_each([&filesToMove](cnst SFileInfoPair & filePair) { 
 	//    filePair.B;
 	//    filesToMove.;
 	//    return 0; 
@@ -293,8 +293,8 @@ sttc llc::err_t executeDedup(SDedupApp & appState) {
 	if_zero_fwf(appState.TargetFolder.size(), "%s", "-move requires a destination folder.");
 	info_printf("\nTarget folder    : \"%s\"", appState.TargetFolder.begin());
 
-	for(const auto & pair : appState.ExactMatches) {
-		const SFileInfo     & fileToMove        = pair.B;
+	for(cnst auto & pair : appState.ExactMatches) {
+		cnst SFileInfo     & fileToMove        = pair.B;
 		//llc::string         destinationFolder   = {};
 		if_fail_wf(moveFile(fileToMove, appState.TargetFolder), "Failed to move file \"%s\".", fileToMove.Name.begin());
 		if_fail_fe(appState.FilesMoved.push_back(fileToMove));
@@ -315,7 +315,7 @@ sttc llc::err_t displayHelp(SDedupApp & appState) {
 		return 0;
 	}
 	info_printf("\nHelp for command line options:");
-	for(const auto & option : appState.CommandLineArgs.Options) {
+	for(cnst auto & option : appState.CommandLineArgs.Options) {
 		if(option.Key == "help")
 			continue;
 

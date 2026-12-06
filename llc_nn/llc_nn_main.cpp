@@ -341,7 +341,7 @@ sttc ::llc::err_t nnControl(SApplication & app, ::llc::cid_t parent, ::llc::cid_
 
 sttc ::llc::err_t nnPlace(::llc::SGUI & gui, ::llc::cid_t id, int x, int y, int width, int height) {
 	auto & area = gui.Controls.Placement[id].Area;
-	const ::llc::rect2s1_t next = {{(::llc::s1_t)x, (::llc::s1_t)y}, {(::llc::s1_t)::llc::max(1, width), (::llc::s1_t)::llc::max(1, height)}};
+	cnst ::llc::rect2s1_t next = {{(::llc::s1_t)x, (::llc::s1_t)y}, {(::llc::s1_t)::llc::max(1, width), (::llc::s1_t)::llc::max(1, height)}};
 	if(area.Offset == next.Offset && area.Size == next.Size) rtrn 0;
 	area = next;
 	rtrn ::llc::controlMetricsInvalidate(gui.Controls,  id);
@@ -361,10 +361,10 @@ sttc ::llc::err_t nnViewportSize(SApplication & app, ::llc::u2_t index, int x, i
 sttc ::llc::err_t nnSessionLayout(SApplication & app, ::llc::u2_t n) {
 	auto & gui = *app.Framework.GUI;
 	auto & session = app.Sessions[n];
-	const auto size = gui.Controls.Placement[app.Viewports[n * NN_PANES].IdControls[::llc::VIEWPORT_CONTROL_TARGET]].Area.Size;
+	cnst auto size = gui.Controls.Placement[app.Viewports[n * NN_PANES].IdControls[::llc::VIEWPORT_CONTROL_TARGET]].Area.Size;
 	if(size == session.LastSize) rtrn 0;
 	session.LastSize = size;
-	const int width = size.x - 12, half = (width - 8) / 2;
+	cnst int width = size.x - 12, half = (width - 8) / 2;
 	if_fail_fe(nnPlace(gui, session.Description, 4, 0, width, 24));
 	if_fail_fe(nnPlace(gui, session.Run, 4, 30, 76, 28));
 	if_fail_fe(nnPlace(gui, session.Step, 84, 30, 76, 28));
@@ -378,9 +378,9 @@ sttc ::llc::err_t nnSessionLayout(SApplication & app, ::llc::u2_t n) {
 	if_fail_fe(nnPlace(gui, session.CellLabel, 212, 94, 120, 26));
 	if_fail_fe(nnPlace(gui, session.CellSize.IdRoot, 336, 94, width - 336, 26));
 	if_fail_fe(::sampleSliderSetValue(session.CellSize, gui, session.CellSize.ValueCurrent));
-	const bool configurable = n == ::llc::NN_BACKPROPAGATION || n == ::llc::NN_SOM || n == ::llc::NN_IMAGE;
+	cnst bool configurable = n == ::llc::NN_BACKPROPAGATION || n == ::llc::NN_SOM || n == ::llc::NN_IMAGE;
 	if(configurable) {
-		const int controlWidth = (width - 140) / 2;
+		cnst int controlWidth = (width - 140) / 2;
 		if_fail_fe(nnPlace(gui, session.UnitsLabelX, 4, 124, controlWidth, 22));
 		if_fail_fe(nnPlace(gui, session.UnitsX.IdRoot, 4, 148, controlWidth, 26));
 		if_fail_fe(::sampleSliderSetValue(session.UnitsX, gui, session.UnitsX.ValueCurrent));
@@ -391,8 +391,8 @@ sttc ::llc::err_t nnSessionLayout(SApplication & app, ::llc::u2_t n) {
 		}
 		if_fail_fe(nnPlace(gui, session.ApplySize, width - 124, 148, 124, 26));
 	}
-	const int inspectorsTop = configurable ? 182 : 128;
-	const int count = n == ::llc::NN_BACKPROPAGATION || n == ::llc::NN_IMAGE ? 7 : 5, columns = 4, buttonWidth = (width - 12) / columns;
+	cnst int inspectorsTop = configurable ? 182 : 128;
+	cnst int count = n == ::llc::NN_BACKPROPAGATION || n == ::llc::NN_IMAGE ? 7 : 5, columns = 4, buttonWidth = (width - 12) / columns;
 	for(int i = 0; i < count; ++i)
 		if_fail_fe(nnPlace(gui, session.Inspectors[i], 4 + (i % columns) * (buttonWidth + 4), inspectorsTop + (i / columns) * 30, buttonWidth, 26));
 	if_fail_fe(nnPlace(gui, session.Preview, 4, inspectorsTop + 64, half, size.y - inspectorsTop - 100));
@@ -406,25 +406,25 @@ sttc ::llc::err_t nnWorkspaceLayout(SApplication & app, bool arrange) {
 	auto & gui = *app.Framework.GUI;
 	cnst auto scale = gui.Zoom.DPI * gui.Zoom.ZoomLevel;
 	cnst auto size = app.Framework.RootWindow.Size.f3().GetScaled(1.0 / scale.x, 1.0 / scale.y).s2();
-	const int width = ::llc::max(320, int(size.x)), height = ::llc::max(240, int(size.y));
-	const int columns = ::llc::max(1, ::llc::min(8, (width - 24) / 176));
+	cnst int width = ::llc::max(320, int(size.x)), height = ::llc::max(240, int(size.y));
+	cnst int columns = ::llc::max(1, ::llc::min(8, (width - 24) / 176));
 	app.WorkspaceTop = (::llc::s1_t)(52 + ((int(::llc::NN_COUNT) + columns - 1) / columns) * 34);
 	if_fail_fe(nnPlace(gui, app.Title, 12, 10, width - 400, 30));
 	if_fail_fe(nnPlace(gui, app.Logs, 290, 10, 90, 30));
 	if_fail_fe(nnPlace(gui, app.Restore, 0, 10, 90, 30));
 	if_fail_fe(nnPlace(gui, app.Save, 100, 10, 90, 30));
 	if_fail_fe(nnPlace(gui, app.Exit, 200, 10, 80, 30));
-	const int buttonWidth = (width - 24) / columns;
+	cnst int buttonWidth = (width - 24) / columns;
 	for(::llc::u2_t n = 0; n < ::llc::NN_COUNT; ++n)
 		if_fail_fe(nnPlace(gui, app.Choices[n], 12 + (n % columns) * buttonWidth, 52 + (n / columns) * 34, buttonWidth - 6, 28));
 	for(::llc::u2_t i = 0; i < app.Viewports.size(); ++i) {
 		auto & v = app.Viewports[i];
 		auto area = gui.Controls.Placement[v.IdControl].Area;
-		const int availableHeight = ::llc::max(120, height - app.WorkspaceTop - 12);
-		const int w = ::llc::min(width - 24, arrange ? (i % NN_PANES ? 530 : 740) : int(area.Size.x));
-		const int h = ::llc::min(availableHeight, arrange ? (i % NN_PANES ? 340 : 560) : int(v.UnfoldedSize.y));
-		const int x = arrange ? 12 + (i / NN_PANES) * 26 : area.Offset.x;
-		const int y = arrange ? app.WorkspaceTop + (i / NN_PANES) * 22 : area.Offset.y;
+		cnst int availableHeight = ::llc::max(120, height - app.WorkspaceTop - 12);
+		cnst int w = ::llc::min(width - 24, arrange ? (i % NN_PANES ? 530 : 740) : int(area.Size.x));
+		cnst int h = ::llc::min(availableHeight, arrange ? (i % NN_PANES ? 340 : 560) : int(v.UnfoldedSize.y));
+		cnst int x = arrange ? 12 + (i / NN_PANES) * 26 : area.Offset.x;
+		cnst int y = arrange ? app.WorkspaceTop + (i / NN_PANES) * 22 : area.Offset.y;
 		if_fail_fe(nnViewportSize(app, i, ::llc::max(12, ::llc::min(x, width - w - 12)), ::llc::max(int(app.WorkspaceTop), ::llc::min(y, height - (v.Folded ? 30 : h) - 12)), w, h));
 	}
 	for(::llc::u2_t n = 0; n < ::llc::NN_COUNT; ++n) if_fail_fe(nnSessionLayout(app, n));
@@ -461,7 +461,7 @@ sttc ::llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 	// Palette from the existing LLS workspace, applied to the sample controls.
 	for(::llc::u2_t p = 0; p < gui.Colors->Palettes.size(); ++p) {
 		auto & palette = gui.Colors->Palettes[p];
-		const auto state = p % ::llc::GUI_CONTROL_PALETTE_COUNT;
+		cnst auto state = p % ::llc::GUI_CONTROL_PALETTE_COUNT;
 		for(auto & color : palette) color = {34, 27, 23, 255};
 		palette[::llc::UI_CONTROL_AREA_CLIENT] = state == ::llc::GUI_CONTROL_PALETTE_SELECTED || state == ::llc::GUI_CONTROL_PALETTE_SELECTED_HOVER
 			? ::llc::bgra{90, 66, 24, 255} : state == ::llc::GUI_CONTROL_PALETTE_HOVER ? ::llc::bgra{62, 49, 34, 255} : ::llc::bgra{42, 33, 27, 255};
@@ -487,27 +487,27 @@ sttc ::llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 	gui.Controls.Placement[app.Logs].Align = ::llc::ALIGN_TOP_RIGHT;
 	gui.Controls.Placement[app.Restore].Align = gui.Controls.Placement[app.Save].Align = gui.Controls.Placement[app.Exit].Align = ::llc::ALIGN_TOP_RIGHT;
 	// Right-aligned controls use distance from the right edge.
-	const ::llc::vcst_t signals[] = {"Digit pixels", "Resonating pattern", "Phone bits", "Tour assignment", "Input window", "Rotation pixels", "Recalled pixels", "Learned forces", "Original image"};
-	const ::llc::vcst_t titles[] = {"State", "Weights", "Weight changes", "Before step", "History", "Layer outputs", "Backprop errors"};
-	const ::llc::vcst_t imageTitles[] = {"Original image", "Reconstruction", "RGB error x4", "Neuron removal x4", "Full-image MSE", "Layer outputs", "Backprop errors"};
+	cnst ::llc::vcst_t signals[] = {"Digit pixels", "Resonating pattern", "Phone bits", "Tour assignment", "Input window", "Rotation pixels", "Recalled pixels", "Learned forces", "Original image"};
+	cnst ::llc::vcst_t titles[] = {"State", "Weights", "Weight changes", "Before step", "History", "Layer outputs", "Backprop errors"};
+	cnst ::llc::vcst_t imageTitles[] = {"Original image", "Reconstruction", "RGB error x4", "Neuron removal x4", "Full-image MSE", "Layer outputs", "Backprop errors"};
 	for(::llc::u2_t n = 0; n < ::llc::NN_COUNT; ++n) {
 		auto & session = app.Sessions[n];
 		if_fail_fe(nnControl(app, app.Desktop, app.Choices[n], ::llc::nnName(n)));
 		for(::llc::u2_t p = 0; p < NN_PANES; ++p) {
-			const auto index = n * NN_PANES + p;
+			cnst auto index = n * NN_PANES + p;
 			auto & viewport = app.Viewports[index];
 			if_fail_fe(::llc::viewportInitialize(gui, viewport));
 			if_fail_fe(::llc::controlSetParent(gui.Controls,  viewport.IdControl, app.Desktop));
-			const auto name = ::llc::nnName(n);
-			const auto label = p ? (n == ::llc::NN_IMAGE ? imageTitles[p - 1] : p == 1 ? signals[n] : titles[p - 1]) : ::llc::vcst_t{"NETWORK"};
-			const auto length = ::llc::sprintf_s(app.Captions[index].Storage, "%.*s / %.*s", (int)name.size(), name.begin(), (int)label.size(), label.begin());
+			cnst auto name = ::llc::nnName(n);
+			cnst auto label = p ? (n == ::llc::NN_IMAGE ? imageTitles[p - 1] : p == 1 ? signals[n] : titles[p - 1]) : ::llc::vcst_t{"NETWORK"};
+			cnst auto length = ::llc::sprintf_s(app.Captions[index].Storage, "%.*s / %.*s", (int)name.size(), name.begin(), (int)label.size(), label.begin());
 			if_fail_fe(length);
 			if_fail_fe(::llc::controlTextSet(gui.Controls, viewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE], {app.Captions[index].Storage, (::llc::u2_t)length}));
 			::sampleGUIControlThemeApply(gui, viewport.IdControl, 0);
 			for(auto id : viewport.IdControls) ::sampleGUIControlThemeApply(gui, id, 0);
 			gui.Controls.SetHidden(viewport.IdControl, true);
 		}
-		const auto parent = app.Viewports[n * NN_PANES].IdControls[::llc::VIEWPORT_CONTROL_TARGET];
+		cnst auto parent = app.Viewports[n * NN_PANES].IdControls[::llc::VIEWPORT_CONTROL_TARGET];
 		if_fail_fe(nnControl(app, parent, session.Description, ::llc::nnDescription(n)));
 		if_fail_fe(nnControl(app, parent, session.Run, "RUN"));
 		if_fail_fe(nnControl(app, parent, session.Step, "STEP"));
@@ -557,7 +557,7 @@ sttc ::llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 	if_fail_fe(::llc::controlTextSet(gui.Controls, logViewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE], "DIAGNOSTICS / LOG - errors open here automatically"));
 	::sampleGUIControlThemeApply(gui, logViewport.IdControl, 1);
 	for(auto id : logViewport.IdControls) ::sampleGUIControlThemeApply(gui, id, 1);
-	const auto logParent = logViewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET];
+	cnst auto logParent = logViewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET];
 	if_fail_fe(nnControl(app, logParent, app.LogHeader, ""));
 	for(auto & row : app.LogErrorRows) {
 		if_fail_fe(nnControl(app, logParent, row, ""));
@@ -579,9 +579,9 @@ sttc ::llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 	app.Sessions[::llc::NN_IMAGE].Running = ::llc::argsOptionIndex(app.Framework.RuntimeValues.EntryPointArgs, "learn") >= 0;
 	if_fail_fe(::llc::sprintf_s(app.Sessions[::llc::NN_IMAGE].ImageMessage.Storage, "Built-in RGB field 64x64 | LOAD PNG to use your image"));
 	if(window.Size.x >= 1200 && window.Size.y >= 700) {
-		const auto n = ::llc::NN_IMAGE;
+		cnst auto n = ::llc::NN_IMAGE;
 		if_fail_fe(nnViewportSize(app, n * NN_PANES, 12, app.WorkspaceTop, 700, window.Size.y - app.WorkspaceTop - 12));
-		const int paneWidth = (window.Size.x - 748) / 2, paneHeight = (window.Size.y - app.WorkspaceTop - 24) / 2;
+		cnst int paneWidth = (window.Size.x - 748) / 2, paneHeight = (window.Size.y - app.WorkspaceTop - 24) / 2;
 		for(::llc::u2_t p = 1; p <= 4; ++p) {
 			if_fail_fe(nnViewportSize(app, n * NN_PANES + p, 724 + ((p - 1) % 2) * (paneWidth + 8), app.WorkspaceTop + ((p - 1) / 2) * (paneHeight + 8), paneWidth, paneHeight));
 			app.Sessions[n].Open[p - 1] = true;
@@ -598,17 +598,17 @@ sttc ::llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 	rtrn ::llc::mainWindowDestroy(app.Framework.RootWindow);
 }
 
-sttc ::llc::err_t nnLoadImagePath(SApplication & app, SNNSession & session, const char * path) {
+sttc ::llc::err_t nnLoadImagePath(SApplication & app, SNNSession & session, cnst char * path) {
 	always_printf("Load PNG: %s", path);
-	const ::llc::vcst_t filename = {path, (::llc::u2_t)strlen(path)};
-	const auto bytes = ::llc::fileSize(filename);
+	cnst ::llc::vcst_t filename = {path, (::llc::u2_t)strlen(path)};
+	cnst auto bytes = ::llc::fileSize(filename);
 	if_true_fef(bytes < 0, "Cannot access PNG file: %s (fileSize=%" LLC_FMT_S3 ")", path, bytes);
 	if_true_fef(bytes < 24, "PNG header is truncated: %s has %" LLC_FMT_S3 " bytes; at least 24 needed", path, bytes);
 	if_true_fef(bytes > 8 * 1024 * 1024, "PNG file too large: %s has %" LLC_FMT_S3 " bytes; limit is 8388608 bytes (8 MiB)", path, bytes);
 	::llc::au0_t encoded;
 	if_fail_fef(::llc::fileToMemory(filename, encoded, 8 * 1024 * 1024), "Cannot read PNG file: %s", path);
 	if_true_fef(encoded.size() < 24, "PNG header truncated while reading: %s (%u bytes)", path, encoded.size());
-	const ::llc::u0_t signature[] = {137, 80, 78, 71, 13, 10, 26, 10};
+	cnst ::llc::u0_t signature[] = {137, 80, 78, 71, 13, 10, 26, 10};
 	for(::llc::u2_t i = 0; i < 8; ++i) if_true_fef(encoded[i] != signature[i], "Not a PNG: %s; signature byte %u is %u, expected %u", path, i, encoded[i], signature[i]);
 	::llc::n2u2_t size = {};
 	for(::llc::u2_t i = 0; i < 4; ++i) { size.x = (size.x << 8) | encoded[16 + i]; size.y = (size.y << 8) | encoded[20 + i]; }
@@ -616,7 +616,7 @@ sttc ::llc::err_t nnLoadImagePath(SApplication & app, SNNSession & session, cons
 	if_true_fef(size.x > 1024 || size.y > 1024, "PNG dimensions too large: %s is %ux%u; limit is 1024x1024. Resize the source image first.", path, size.x, size.y);
 	::llc::img8bgra decoded, reduced;
 	if_fail_fef(::llc::pngFileLoad(encoded, decoded), "PNG decoding failed: %s; decoder diagnostics appear immediately above", path);
-	const double scale = ::llc::min(1.0, 64.0 / ::llc::max(size.x, size.y));
+	cnst double scale = ::llc::min(1.0, 64.0 / ::llc::max(size.x, size.y));
 	if_fail_fe(reduced.resize(::llc::n2u2_t{::llc::max(1U, (::llc::u2_t)(size.x * scale)), ::llc::max(1U, (::llc::u2_t)(size.y * scale))}));
 	for(::llc::u2_t y = 0; y < reduced.metrics().y; ++y) for(::llc::u2_t x = 0; x < reduced.metrics().x; ++x) {
 		auto color = decoded[y * size.y / reduced.metrics().y][x * size.x / reduced.metrics().x];
@@ -637,7 +637,7 @@ sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c &
 }
 ::llc::err_t update(SApplication & app, bool systemRequestedExit) {
 	if(systemRequestedExit) rtrn ::llc::APPLICATION_STATE_EXIT;
-	const auto frameworkResult = ::llc::updateFramework(app.Framework);
+	cnst auto frameworkResult = ::llc::updateFramework(app.Framework);
 	if(frameworkResult) rtrn frameworkResult;
 	auto & gui = *app.Framework.GUI;
 	auto & window = app.Framework.RootWindow;
@@ -647,9 +647,9 @@ sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c &
 	for(::llc::u2_t n = 0; n < ::llc::NN_COUNT; ++n) {
 		auto & session = app.Sessions[n];
 		auto & run = session.Network;
-		const auto root = app.Viewports[n * NN_PANES].IdControl;
+		cnst auto root = app.Viewports[n * NN_PANES].IdControl;
 		if(gui.Controls.IsAction(app.Choices[n])) if_fail_fe(nnShowNetwork(app, n, gui.Controls.IsHidden(root)));
-		const bool visible = !gui.Controls.IsHidden(root) && !app.Viewports[n * NN_PANES].Folded;
+		cnst bool visible = !gui.Controls.IsHidden(root) && !app.Viewports[n * NN_PANES].Folded;
 		bool step = false;
 		if(visible) {
 			if_fail_fe(::sampleSliderUpdate(session.Speed, gui, *window.Input));
@@ -662,13 +662,13 @@ sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c &
 				if_fail_fe(::llc::nnImageInspect(run, (::llc::u2_t)session.CellSize.ValueCurrent));
 			if(n != ::llc::NN_IMAGE && gui.Controls.IsAction(session.Layout)) {
 				session.DisplayLayout = (session.DisplayLayout + 1) % 3;
-				const ::llc::vcst_t layouts[] = {"State grid: native", "State grid: strip", "State grid: square"};
+				cnst ::llc::vcst_t layouts[] = {"State grid: native", "State grid: strip", "State grid: square"};
 				if_fail_fe(::llc::controlTextSet(gui.Controls, session.Layout, layouts[session.DisplayLayout]));
 			}
 			if(n == ::llc::NN_BACKPROPAGATION || n == ::llc::NN_SOM || n == ::llc::NN_IMAGE) {
 				if_fail_fe(::sampleSliderUpdate(session.UnitsX, gui, *window.Input));
 				if(n == ::llc::NN_SOM) if_fail_fe(::sampleSliderUpdate(session.UnitsY, gui, *window.Input));
-				const bool pending = n != ::llc::NN_SOM ? run.Config.HiddenUnits != (::llc::u2_t)session.UnitsX.ValueCurrent
+				cnst bool pending = n != ::llc::NN_SOM ? run.Config.HiddenUnits != (::llc::u2_t)session.UnitsX.ValueCurrent
 					: run.Config.MapSize.x != (::llc::u2_t)session.UnitsX.ValueCurrent || run.Config.MapSize.y != (::llc::u2_t)session.UnitsY.ValueCurrent;
 				gui.Controls.SetSelected(session.ApplySize, pending);
 				if(gui.Controls.IsAction(session.ApplySize)) {
@@ -694,7 +694,7 @@ sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c &
 			for(::llc::u2_t p = 0; p < (n == ::llc::NN_BACKPROPAGATION || n == ::llc::NN_IMAGE ? 7U : 5U); ++p) {
 				if(!gui.Controls.IsAction(session.Inspectors[p])) continue;
 				session.Open[p] = !session.Open[p];
-				const auto index = n * NN_PANES + p + 1;
+				cnst auto index = n * NN_PANES + p + 1;
 				auto & viewport = app.Viewports[index];
 				gui.Controls.SetHidden(viewport.IdControl, !session.Open[p]);
 				gui.Controls.SetSelected(session.Inspectors[p], session.Open[p]);
@@ -705,11 +705,11 @@ sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c &
 			}
 		}
 		if((session.Running || step) && run.Model.State && !run.Complete && !run.Error) {
-			const auto budget = step ? 1U : (::llc::u2_t)session.Speed.ValueCurrent;
+			cnst auto budget = step ? 1U : (::llc::u2_t)session.Speed.ValueCurrent;
 			for(::llc::u2_t unit = 0; unit < budget; ++unit) {
-				const auto result = ::llc::nnStep(run, 1);
+				cnst auto result = ::llc::nnStep(run, 1);
 				if(result) session.Running = false;
-				const auto metric = run.Inspection.Inspected ? run.Inspection.SampleLoss : run.Metric;
+				cnst auto metric = run.Inspection.Inspected ? run.Inspection.SampleLoss : run.Metric;
 				if(n != ::llc::NN_IMAGE && result >= 0 && std::isfinite(metric)) {
 					session.History[session.HistoryCursor] = metric;
 					session.HistoryCursor = (session.HistoryCursor + 1) % session.History.size();
@@ -729,8 +729,8 @@ sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c &
 			}
 		}
 		if_fail_fe(::llc::controlTextSet(gui.Controls, session.Run, session.Running ? ::llc::vcst_t{"PAUSE"} : ::llc::vcst_t{"RUN"}));
-		const char * state = run.Error ? "ERROR" : run.Complete ? "COMPLETE" : session.Running ? "RUNNING" : "PAUSED";
-		const auto length = n == ::llc::NN_IMAGE
+		cnst char * state = run.Error ? "ERROR" : run.Complete ? "COMPLETE" : session.Running ? "RUNNING" : "PAUSED";
+		cnst auto length = n == ::llc::NN_IMAGE
 			? ::llc::sprintf_s(session.StatusText.Storage, "%s | samples %" LLC_FMT_U3 " | MSE %.5g | preview %u/%u", state, run.Painter->Samples, run.Painter->MSE, run.Painter->Cursor, run.Painter->Source.size())
 			: ::llc::sprintf_s(session.StatusText.Storage, "%s | step %" LLC_FMT_U3 " | metric %.6g", state, run.Steps, run.Metric);
 		if_fail_fe(length);
@@ -744,7 +744,7 @@ sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c &
 	for(::llc::u2_t i = 0; i < app.Viewports.size(); ++i) {
 		auto & v = app.Viewports[i];
 		if(gui.Controls.IsHidden(v.IdControl)) continue;
-		const auto title = v.IdControls[::llc::VIEWPORT_CONTROL_TITLE];
+		cnst auto title = v.IdControls[::llc::VIEWPORT_CONTROL_TITLE];
 		if(::llc::viewportIsPressed(gui, v)) if_fail_fe(::llc::viewportActivate(gui, app.Desktop, app.Viewports, (::llc::u0_t)i));
 		if(gui.Controls.IsAction(v.IdControls[::llc::VIEWPORT_CONTROL_CLOSE])) {
 			if(i == NN_LOG_VIEW) gui.Controls.SetHidden(v.IdControl, true);
@@ -763,9 +763,9 @@ sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c &
 			if_fail_fe(nnViewportSize(app, i, area.Offset.x, area.Offset.y, area.Size.x, v.UnfoldedSize.y));
 		}
 		if(!v.Folded && gui.Controls.IsPressed(v.IdControls[::llc::VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT]) && (delta.x || delta.y)) {
-			const int minWidth = i % NN_PANES ? 240 : 520, minHeight = i % NN_PANES ? 200 : 460;
-			const int width = ::llc::min(::llc::max(minWidth, int(area.Size.x) + delta.x), workspaceSize.x - area.Offset.x - 4);
-			const int height = ::llc::min(::llc::max(minHeight, int(area.Size.y) + delta.y), workspaceSize.y - area.Offset.y - 4);
+			cnst int minWidth = i % NN_PANES ? 240 : 520, minHeight = i % NN_PANES ? 200 : 460;
+			cnst int width = ::llc::min(::llc::max(minWidth, int(area.Size.x) + delta.x), workspaceSize.x - area.Offset.x - 4);
+			cnst int height = ::llc::min(::llc::max(minHeight, int(area.Size.y) + delta.y), workspaceSize.y - area.Offset.y - 4);
 			if_fail_fe(nnViewportSize(app, i, area.Offset.x, area.Offset.y, width, height));
 		}
 		if(doubleClick && gui.Controls.IsHovered(title)) if_fail_fe(::llc::viewportFold(gui, v));
@@ -778,21 +778,21 @@ sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c &
 
 sttc ::llc::err_t nnHistory(SNNSession & session, ::llc::g8bgra target) {
 	if_fail_fe(target.fill(::llc::bgra{22, 18, 16}));
-	const auto size = target.metrics();
+	cnst auto size = target.metrics();
 	if(size.x < 48 || size.y < 40) rtrn 0;
 	for(::llc::u2_t x = 24; x < size.x; x += 64) if_fail_fe(::llc::drawLineVertical(target, ::llc::bgra{48, 40, 32}, x, 12, size.y - 12));
 	for(::llc::u2_t y = 12; y < size.y; y += 32) if_fail_fe(::llc::drawLineHorizontal(target, ::llc::bgra{48, 40, 32}, y, 24, size.x - 12));
 	if(session.HistoryCount < 2) rtrn 0;
 	auto minimum = session.History[(session.HistoryCursor + session.History.size() - session.HistoryCount) % session.History.size()], maximum = minimum;
 	for(::llc::u2_t i = 0; i < session.HistoryCount; ++i) {
-		const auto value = session.History[(session.HistoryCursor + session.History.size() - session.HistoryCount + i) % session.History.size()];
+		cnst auto value = session.History[(session.HistoryCursor + session.History.size() - session.HistoryCount + i) % session.History.size()];
 		minimum = ::llc::min(minimum, value); maximum = ::llc::max(maximum, value);
 	}
-	const auto range = maximum > minimum ? maximum - minimum : 1.0;
+	cnst auto range = maximum > minimum ? maximum - minimum : 1.0;
 	::llc::n2s2_t previous = {};
 	for(::llc::u2_t i = 0; i < session.HistoryCount; ++i) {
-		const auto value = session.History[(session.HistoryCursor + session.History.size() - session.HistoryCount + i) % session.History.size()];
-		const ::llc::n2s2_t point = {24 + int((size.x - 48) * i / (session.HistoryCount - 1)), int(size.y - 16 - (size.y - 32) * (value - minimum) / range)};
+		cnst auto value = session.History[(session.HistoryCursor + session.History.size() - session.HistoryCount + i) % session.History.size()];
+		cnst ::llc::n2s2_t point = {24 + int((size.x - 48) * i / (session.HistoryCount - 1)), int(size.y - 16 - (size.y - 32) * (value - minimum) / range)};
 		if(i) if_fail_fe(::llc::drawLine(target, ::llc::bgra{244, 202, 70}, ::llc::line2s2_t{previous, point}));
 		previous = point;
 	}
@@ -808,11 +808,11 @@ sttc ::llc::err_t nnImageSet(::llc::SGUI & gui, ::llc::cid_t id, ::llc::img8bgra
 
 sttc ::llc::err_t nnPicture(::llc::g8bgra target, ::llc::gc8bgra source) {
 	if_fail_fe(target.fill(::llc::bgra{22, 18, 16, 255}));
-	const auto size = target.metrics(), pixels = source.metrics();
+	cnst auto size = target.metrics(), pixels = source.metrics();
 	if(size.x < 24 || size.y < 80 || !pixels.x || !pixels.y) rtrn 0;
-	const double scale = ::llc::min(double(size.x - 16) / pixels.x, double(size.y - 64) / pixels.y);
-	const ::llc::n2u2_t extent = {::llc::max(1U, (::llc::u2_t)(pixels.x * scale)), ::llc::max(1U, (::llc::u2_t)(pixels.y * scale))};
-	const ::llc::n2u2_t origin = {(size.x - extent.x) / 2, 56 + (size.y - 56 - extent.y) / 2};
+	cnst double scale = ::llc::min(double(size.x - 16) / pixels.x, double(size.y - 64) / pixels.y);
+	cnst ::llc::n2u2_t extent = {::llc::max(1U, (::llc::u2_t)(pixels.x * scale)), ::llc::max(1U, (::llc::u2_t)(pixels.y * scale))};
+	cnst ::llc::n2u2_t origin = {(size.x - extent.x) / 2, 56 + (size.y - 56 - extent.y) / 2};
 	for(::llc::u2_t y = 0; y < extent.y; ++y) for(::llc::u2_t x = 0; x < extent.x; ++x)
 		target[origin.y + y][origin.x + x] = source[y * pixels.y / extent.y][x * pixels.x / extent.x];
 	rtrn 0;
@@ -829,41 +829,41 @@ sttc ::llc::err_t nnPicture(::llc::g8bgra target, ::llc::gc8bgra source) {
 		auto & run = session.Network;
 		if(!run.Model.State) continue;
 		for(::llc::u2_t p = 0; p < NN_PANES; ++p) {
-			const auto index = n * NN_PANES + p;
-			const auto & viewport = app.Viewports[index];
+			cnst auto index = n * NN_PANES + p;
+			cnst auto & viewport = app.Viewports[index];
 			if(viewport.Folded || gui.Controls.IsHidden(viewport.IdControl)) continue;
-			const auto client = p ? viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET] : session.Preview;
-			const auto size = gui.Controls.Placement[client].Area.Size.u2();
+			cnst auto client = p ? viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET] : session.Preview;
+			cnst auto size = gui.Controls.Placement[client].Area.Size.u2();
 			auto & image = app.Images[index];
 			if(image.metrics() != size) if_fail_fe(image.resize(size));
 			if(n == ::llc::NN_IMAGE && p <= 4) {
-				const auto & picture = p == 1 ? run.Painter->Source : p == 3 ? run.Painter->Error : p == 4 ? run.Painter->Influence : run.Painter->Prediction;
+				cnst auto & picture = p == 1 ? run.Painter->Source : p == 3 ? run.Painter->Error : p == 4 ? run.Painter->Influence : run.Painter->Prediction;
 				if_fail_fe(nnPicture(image.View, picture.View));
 			}
 			else if(p == 5) { if_fail_fe(nnHistory(session, image.View)); }
 			else {
-				::llc::view<const ::llc::f3_t> values = {run.Inspection.Values.begin(), run.Inspection.Count};
+				::llc::view<cnst ::llc::f3_t> values = {run.Inspection.Values.begin(), run.Inspection.Count};
 				::llc::n2u2_t cells = {run.Inspection.Width, run.Inspection.Width ? (run.Inspection.Count + run.Inspection.Width - 1) / run.Inspection.Width : 0};
 				if(p <= 1 && run.Inspection.Count && session.DisplayLayout) {
 					cells.x = session.DisplayLayout == 1 ? run.Inspection.Count : (::llc::u2_t)std::ceil(std::sqrt(double(run.Inspection.Count)));
 					cells.y = (run.Inspection.Count + cells.x - 1) / cells.x;
 				}
 				if(p == 2 || p == 3 || p == 4) {
-					const auto & data = p == 2 ? run.Inspection.Weights : p == 3 ? run.Inspection.WeightChanges : run.Inspection.WeightsBefore;
+					cnst auto & data = p == 2 ? run.Inspection.Weights : p == 3 ? run.Inspection.WeightChanges : run.Inspection.WeightsBefore;
 					cells = p == 4 ? run.Inspection.BeforeSize : run.Inspection.WeightSize;
 					values = {data.begin(), cells.x * cells.y};
 				} else if(p >= 6) {
-					const auto & data = p == 6 ? run.Inspection.Activations : run.Inspection.ErrorTerms;
+					cnst auto & data = p == 6 ? run.Inspection.Activations : run.Inspection.ErrorTerms;
 					values = {data.begin(), run.Inspection.Inspected ? 96U : 0U}; cells = {32, 3};
 				}
 				if_fail_fe(nnHeatmap(image.View, values, cells, session.AutoScale.Checked, n == ::llc::NN_IMAGE ? 0U : (::llc::u2_t)session.CellSize.ValueCurrent));
 			}
 			if_fail_fe(nnImageSet(gui, client, image));
 			if(p) {
-				const char * hint = p == 1 ? "Current sample / state" : p == 2 ? "Weight crop / up to 32 x 32" : p == 3 ? "Last step: after - before" : p == 4 ? "Immediately before last step" : p == 5 ? (run.Inspection.Inspected ? "Sample loss / last 512 steps" : "Metric / last 512 steps") : p == 6 ? "Rows: input / hidden / output" : run.Inspection.Training ? "Errors: none / hidden / output" : "Evaluation: output error only";
+				cnst char * hint = p == 1 ? "Current sample / state" : p == 2 ? "Weight crop / up to 32 x 32" : p == 3 ? "Last step: after - before" : p == 4 ? "Immediately before last step" : p == 5 ? (run.Inspection.Inspected ? "Sample loss / last 512 steps" : "Metric / last 512 steps") : p == 6 ? "Rows: input / hidden / output" : run.Inspection.Training ? "Errors: none / hidden / output" : "Evaluation: output error only";
 				auto length = ::llc::sprintf_s(app.Details[index].Storage, "%s", hint);
 				if(n == ::llc::NN_IMAGE && p <= 5) {
-					const char * imageHint = p == 1 ? "Training source (max 64px); alpha over white" : p == 2 ? "RGB prediction; progressive fixed-weight pass" : p == 3 ? "Absolute RGB error x4 (clamped for display)" : p == 4 ? "Absolute RGB change removing neuron x4" : "Full-image MSE / completed preview passes";
+					cnst char * imageHint = p == 1 ? "Training source (max 64px); alpha over white" : p == 2 ? "RGB prediction; progressive fixed-weight pass" : p == 3 ? "Absolute RGB error x4 (clamped for display)" : p == 4 ? "Absolute RGB change removing neuron x4" : "Full-image MSE / completed preview passes";
 					length = ::llc::sprintf_s(app.Details[index].Storage, "%s\nNeuron %u | pass %" LLC_FMT_U3 " | MSE %.5g", imageHint, run.Painter->Neuron, run.Painter->Pass, run.Painter->MSE);
 				}
 				if(p == 6)
@@ -873,7 +873,7 @@ sttc ::llc::err_t nnPicture(::llc::g8bgra target, ::llc::gc8bgra source) {
 				gui.Controls.Text[client].Align = ::llc::ALIGN_TOP_LEFT;
 				if_fail_fe(::llc::controlTextSet(gui.Controls, client, {app.Details[index].Storage, (::llc::u2_t)length}));
 			} else {
-				const auto traceSize = gui.Controls.Placement[session.Trace].Area.Size.u2();
+				cnst auto traceSize = gui.Controls.Placement[session.Trace].Area.Size.u2();
 				if(session.TraceImage.metrics() != traceSize) if_fail_fe(session.TraceImage.resize(traceSize));
 				if_fail_fe(nnHistory(session, session.TraceImage.View));
 				if_fail_fe(nnImageSet(gui, session.Trace, session.TraceImage));

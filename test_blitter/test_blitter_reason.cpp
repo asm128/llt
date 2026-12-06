@@ -16,7 +16,7 @@ GDEFINE_ENUM_VALUED(TEST_REASON_RESULT, JSON_CONTENT	, 6, "The JSON loaded by Bl
 ::llc::err_t test_reason(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	stxp ::llc::vcst_t inputJSON = "[{\"id\":1},{\"id\":2},{\"id\":3}]";
 	stxp ::llc::vcst_t encryptionKey = "0123456789ABCDEF0123456789ABCDEF";
-	struct SModeCase {
+	stct SModeCase {
 		::llc::vcst_t Name;
 		::llc::vcst_t Database;
 		::llc::vcst_t InputFile;

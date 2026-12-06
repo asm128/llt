@@ -13,7 +13,7 @@ GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, FOLDER_INIT_RESULT	, 6, "tableFolderIni
 GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, FOLDER_INIT_VALUE	, 7, "tableFolderInit() produced the wrong database path.");
 
 ::llc::err_t test_blitter(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
-	struct SNameCase {
+	stct SNameCase {
 		::blt::DATABASE_HOST Host;
 		bool Encrypted;
 		::llc::vcst_t Extension;

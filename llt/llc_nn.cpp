@@ -28,13 +28,13 @@ llc::err_t llc::nnReset(SNN & run) {
  }
  return 0;
 }
-llc::err_t llc::nnBegin(SNN & run, u2_t network, const SNNConfig & config) {
+llc::err_t llc::nnBegin(SNN & run, u2_t network, cnst SNNConfig & config) {
  if_true_fe(network >= NN_COUNT);
  if_true_fe(!config.HiddenUnits || config.HiddenUnits > 32);
  if_true_fe(!config.MapSize.x || config.MapSize.x > 25 || !config.MapSize.y || config.MapSize.y > 25);
  if_true_fe(network != llc::NN_BACKPROPAGATION && network != NN_IMAGE && config.HiddenUnits != 10);
  if_true_fe(network != llc::NN_SOM && (config.MapSize.x != 25 || config.MapSize.y != 25));
- const SNNConfig requested = config; // config may alias run.Config.
+ cnst SNNConfig requested = config; // config may alias run.Config.
  if_fail_fe(nnReset(run));
  if(network != NN_IMAGE) if_fail_fe(run.Painter.clear());
  run.Config = requested;

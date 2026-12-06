@@ -102,7 +102,7 @@ llc::astatic<llc::s2_t, NUM_LAYERS> Units =  {{N, 10, M}};
 bool ImageMode = false, Painting = true;
 llc::u2_t PaintCursor = 0, SincePaint = 0;
 llc::f3_t PaintError = 0;
-SState(const llc::SNNConfig & config, bool imageMode = false) : ImageMode(imageMode) {
+SState(cnst llc::SNNConfig & config, bool imageMode = false) : ImageMode(imageMode) {
  Units[1] = (llc::s2_t)config.HiddenUnits;
  if(ImageMode) { Units[0] = 2; Units[2] = 3; }
 }
@@ -473,13 +473,13 @@ void SimulateNet(SNet* Net, llc::view<llc::f3_t> argInput, llc::view<llc::f3_t> 
 
 SNet Network = {};
 llc::err_t ImageStep(llc::SNN & run) {
- const auto size = run.Painter->Source.metrics();
+ cnst auto size = run.Painter->Source.metrics();
  if_true_fe(!size.x || !size.y);
- const llc::u2_t count = size.x * size.y;
- const llc::u2_t budget = Painting ? llc::min(64U, count - PaintCursor) : 1U;
+ cnst llc::u2_t count = size.x * size.y;
+ cnst llc::u2_t budget = Painting ? llc::min(64U, count - PaintCursor) : 1U;
  for(llc::u2_t unit = 0; unit < budget; ++unit) {
-  const llc::u2_t pixel = Painting ? PaintCursor++ : (llc::u2_t)RandomEqualINT(0, (llc::s2_t)count - 1);
-  const auto source = run.Painter->Source.Texels[pixel];
+  cnst llc::u2_t pixel = Painting ? PaintCursor++ : (llc::u2_t)RandomEqualINT(0, (llc::s2_t)count - 1);
+  cnst auto source = run.Painter->Source.Texels[pixel];
   llc::astatic<llc::f3_t, 2> coordinates = {{size.x > 1 ? 2.0 * (pixel % size.x) / (size.x - 1) - 1 : 0,
    size.y > 1 ? 2.0 * (pixel / size.x) / (size.y - 1) - 1 : 0}};
   llc::astatic<llc::f3_t, 3> target = {{source.r / 255.0, source.g / 255.0, source.b / 255.0}}, output = {};
@@ -487,7 +487,7 @@ llc::err_t ImageStep(llc::SNN & run) {
   if(!Painting) { ++run.Painter->Samples; continue; }
   llc::astatic<llc::u0_t, 3> rgb = {}, error = {}, influence = {};
   for(llc::u2_t channel = 0; channel < 3; ++channel) {
-   const auto difference = output[channel] - target[channel];
+   cnst auto difference = output[channel] - target[channel];
    PaintError += difference * difference;
    rgb[channel] = (llc::u0_t)(255 * output[channel] + 0.5);
    error[channel] = (llc::u0_t)(255 * llc::min(1.0, std::abs(difference) * 4));
@@ -495,7 +495,7 @@ llc::err_t ImageStep(llc::SNN & run) {
    llc::f3_t sum = Network.OutputLayer->Weight[channel + 1][0];
    for(llc::u2_t hidden = 1; hidden <= (llc::u2_t)Units[1]; ++hidden)
     if(hidden != run.Painter->Neuron + 1) sum += Network.OutputLayer->Weight[channel + 1][hidden] * Network.Layer[1]->Output[hidden];
-   const auto without = 1 / (1 + exp(-Network.Gain * sum));
+   cnst auto without = 1 / (1 + exp(-Network.Gain * sum));
    influence[channel] = (llc::u0_t)(255 * llc::min(1.0, std::abs(output[channel] - without) * 4));
   }
   run.Painter->Prediction.Texels[pixel] = {rgb[2], rgb[1], rgb[0], 255};
@@ -541,7 +541,7 @@ llc::err_t Step(llc::SNN & run) {
  if(ImageMode) rtrn ImageStep(run);
  llc::astatic<llc::f3_t, M> prediction = {}, closed = {};
  if(Phase == 0) {
-  const auto year = RandomEqualINT(TRAIN_LWB, TRAIN_UPB);
+  cnst auto year = RandomEqualINT(TRAIN_LWB, TRAIN_UPB);
   SimulateNet(&Network, {&Sunspots[year-N], N}, prediction, {&Sunspots[year], M}, true);
   if(++Cursor == 10 * TRAIN_YEARS) { Phase = 1; Cursor = TRAIN_LWB; TrainError = TestError = 0; }
  } else if(Phase == 1) {
@@ -582,8 +582,8 @@ llc::err_t llc::nnCreateImage(SNN & run) {
  if(!run.Painter->Source.size()) {
   if_fail_fe(run.Painter->Source.resize(n2u2_t{64, 64}));
   for(u2_t y = 0; y < 64; ++y) for(u2_t x = 0; x < 64; ++x) {
-   const double dx = (x - 31.5) / 32, dy = (y - 31.5) / 32;
-   const double glow = exp(-5 * (dx * dx + dy * dy));
+   cnst double dx = (x - 31.5) / 32, dy = (y - 31.5) / 32;
+   cnst double glow = exp(-5 * (dx * dx + dy * dy));
    run.Painter->Source[y][x] = {(u0_t)(220 * glow), (u0_t)(40 + 180 * y / 63), (u0_t)(40 + 180 * x / 63), 255};
   }
  }

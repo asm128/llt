@@ -3,12 +3,12 @@
 
 LLC_USING_TYPEINT();
 
-::llc::err_t			blt::outputModel			(::llc::string & output, const ::blt::STableDescription & tableDesc)				{
+::llc::err_t			blt::outputModel			(::llc::string & output, cnst ::blt::STableDescription & tableDesc)				{
 	if_fail_fef(output.push_back('{'), "%s", "Out of memory?");
 	for(u2_t  iField = 0; iField < tableDesc.Fields.size(); ++iField) {
 		::llc::appendQuoted(output, tableDesc.Fields[iField].Field);
 		if_fail_fef(output.push_back(':'), "%s", "Out of memory?");
-		const ::llc::JSON_TYPE							type							= tableDesc.Fields[iField].Type;
+		cnst ::llc::JSON_TYPE							type							= tableDesc.Fields[iField].Type;
 		switch(type) {
 		case ::llc::JSON_TYPE_NULL			: output.append(::llc::vcst_t{"null"});		break;
 		case ::llc::JSON_TYPE_INTEGER		: output.append(::llc::vcst_t{"0"});		break;

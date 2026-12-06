@@ -5,18 +5,18 @@ LLC_USING_TYPEINT();
 ::llc::err_t			blt::recordLoad
 	( ::llc::SLoadCache					& loadCache
 	, ::blt::TNamedBlitterDB			& database
-	, const u3_t 					absoluteIndex
+	, cnst u3_t 					absoluteIndex
 	, u2_t 							& relativeIndex
 	, u2_t 							& blockIndex
-	, const ::llc::vcst_t		& folder
+	, cnst ::llc::vcst_t		& folder
 	) {
-	const u2_t 										indexBlock								= (0 == database.Val.BlockSize) ? (u2_t )-1	: (u2_t )(absoluteIndex / database.Val.BlockSize);
-	const s2_t										iBlockElem								= (0 == database.Val.BlockSize)
+	cnst u2_t 										indexBlock								= (0 == database.Val.BlockSize) ? (u2_t )-1	: (u2_t )(absoluteIndex / database.Val.BlockSize);
+	cnst s2_t										iBlockElem								= (0 == database.Val.BlockSize)
 		? ::blt::tableFileLoad(loadCache, database, folder)
 		: ::blt::blockFileLoad(loadCache, database, folder, indexBlock)
 		;
 	if_fail_fef(iBlockElem, "Failed to load database file: %s.", "??");
-	const u3_t 										offsetRecord							= database.Val.Offsets[iBlockElem];
+	cnst u3_t 										offsetRecord							= database.Val.Offsets[iBlockElem];
 	relativeIndex									= ::llc::max(0U, (u2_t )(absoluteIndex - offsetRecord));
 	blockIndex										= iBlockElem;
 	return 0;
@@ -25,17 +25,17 @@ LLC_USING_TYPEINT();
 ::llc::err_t			blt::recordGet
 	( ::llc::SLoadCache					& loadCache
 	, ::blt::TNamedBlitterDB			& database
-	, const u3_t 					absoluteIndex
+	, cnst u3_t 					absoluteIndex
 	, ::llc::vcst_t			& output_record
 	, u2_t 							& relativeIndex
 	, u2_t 							& blockIndex
-	, const ::llc::vcst_t		& folder
+	, cnst ::llc::vcst_t		& folder
 	) {
 	if_fail_fef(::blt::recordLoad(loadCache, database, absoluteIndex, relativeIndex, blockIndex, folder), "%s", "Failed to load record indices.");
 
-	const ::llc::SJSONReader							& jsonBlock							= database.Val.Blocks[blockIndex]->Reader;
+	cnst ::llc::SJSONReader							& jsonBlock							= database.Val.Blocks[blockIndex]->Reader;
 	if_zero_fef(jsonBlock.Reader.Tree.size(), "blockIndex:%u.", blockIndex);
-	const ::llc::SJSONNode								& jsonRoot								= *jsonBlock[0];
+	cnst ::llc::SJSONNode								& jsonRoot								= *jsonBlock[0];
 	if_true_fef(::llc::JSON_TYPE_ARRAY != jsonRoot.Token->Type, "Invalid json type: %s", ::llc::get_value_name(jsonRoot.Token->Type).begin());
 	if_true_fef(relativeIndex >= (u2_t )::llc::jsonArraySize(*jsonBlock[0]), "Index out of range: %i. Array size: %u.", relativeIndex, ::llc::jsonArraySize(*jsonBlock[0]));
 	output_record									= jsonBlock.Reader.View[::llc::jsonArrayValueGet(*jsonBlock[0], relativeIndex)];
@@ -43,18 +43,18 @@ LLC_USING_TYPEINT();
 }
 
 ::llc::err_t			recordRangeBlock
-	( const ::blt::TNamedBlitterDB				& database
-	, const ::llc::rangeu3_t						& range
-	, const u2_t 							idBlock
-	, const u2_t 							iNewBlock
+	( cnst ::blt::TNamedBlitterDB				& database
+	, cnst ::llc::rangeu3_t						& range
+	, cnst u2_t 							idBlock
+	, cnst u2_t 							iNewBlock
 	, ::llc::aobj<::blt::SRangeBlockInfo>	& output_records
 	) {
-	const ::llc::SJSONReader	& jsonBlock		= database.Val.Blocks[iNewBlock]->Reader;
+	cnst ::llc::SJSONReader	& jsonBlock		= database.Val.Blocks[iNewBlock]->Reader;
 	if_true_fef(jsonBlock.Reader.Tree.size(), "iNewBlock:%i.", iNewBlock);
-	const ::llc::SJSONNode		& jsonRoot			= *jsonBlock[0];
+	cnst ::llc::SJSONNode		& jsonRoot			= *jsonBlock[0];
 	if_true_fef(::llc::JSON_TYPE_ARRAY != jsonRoot.Token->Type, "Invalid json type: %s", ::llc::get_value_name(jsonRoot.Token->Type).begin());
 
-	const u3_t 				offsetRecord		= database.Val.Offsets[iNewBlock];
+	cnst u3_t 				offsetRecord		= database.Val.Offsets[iNewBlock];
 	::blt::SRangeBlockInfo		rangeInfo			= {};
 	// Actuallly I believe we should handle this differently than for single-file database access, but it is possible that I already thought about this before.
 	rangeInfo.RelativeIndices.Min	= ::llc::max(0, (s2_t)(range.Offset - offsetRecord));
@@ -67,13 +67,13 @@ LLC_USING_TYPEINT();
 
 	rangeInfo.BlockIndex							= iNewBlock;
 	rangeInfo.BlockId								= idBlock;
-	const ::llc::minmaxs2_t					blockNodeIndices	=
+	cnst ::llc::minmaxs2_t					blockNodeIndices	=
 		{ ::llc::jsonArrayValueGet(jsonRoot, rangeInfo.RelativeIndices.Min)
 		, ::llc::jsonArrayValueGet(jsonRoot, rangeInfo.RelativeIndices.Max)
 		};
-	const ::llc::vcst_t						viewRecordFirst				= jsonBlock.Reader.View[(((u2_t )blockNodeIndices.Min) < jsonBlock.Reader.View.size()) ? blockNodeIndices.Min : 0];
-	const ::llc::vcst_t						viewRecordLast				= jsonBlock.Reader.View[blockNodeIndices.Max];
-	const u2_t 							charCount	= (u2_t )
+	cnst ::llc::vcst_t						viewRecordFirst				= jsonBlock.Reader.View[(((u2_t )blockNodeIndices.Min) < jsonBlock.Reader.View.size()) ? blockNodeIndices.Min : 0];
+	cnst ::llc::vcst_t						viewRecordLast				= jsonBlock.Reader.View[blockNodeIndices.Max];
+	cnst u2_t 							charCount	= (u2_t )
 		( viewRecordLast.end()
 		- viewRecordFirst.begin()
 		);
@@ -88,12 +88,12 @@ LLC_USING_TYPEINT();
 ::llc::err_t			blt::recordRange
 	( ::llc::SLoadCache						& loadCache
 	, ::blt::TNamedBlitterDB				& database
-	, const ::llc::rangeu3_t					& range
-	, const ::llc::vcst_t						& folder
+	, cnst ::llc::rangeu3_t					& range
+	, cnst ::llc::vcst_t						& folder
 	, ::llc::aobj<::blt::SRangeBlockInfo>	& output_records
 	, ::llc::rangeu2_t						& blockRange
 	) {
-	const u3_t 										maxRecord			= ((range.Count == ::blt::MAX_TABLE_RECORD_COUNT) ? range.Count : range.Offset + range.Count);
+	cnst u3_t 										maxRecord			= ((range.Count == ::blt::MAX_TABLE_RECORD_COUNT) ? range.Count : range.Offset + range.Count);
 	u2_t 											blockStart			= (0 == database.Val.BlockSize) ? 0				: (u2_t )range.Offset / database.Val.BlockSize;
 	u2_t 											blockStop			= (0 == database.Val.BlockSize) ? (u2_t )-1	: (u2_t )(maxRecord / database.Val.BlockSize);
 	if(0 < database.Val.BlockSize) {
@@ -118,12 +118,12 @@ LLC_USING_TYPEINT();
 	else {
 		::llc::array_pod<u2_t >							blocksToProcess		= {};
 		for(u2_t  iBlockOnDisk = 0; iBlockOnDisk < database.Val.BlocksOnDisk.size(); ++iBlockOnDisk) {
-			const u2_t 										blockOnDisk			= database.Val.BlocksOnDisk[iBlockOnDisk];
+			cnst u2_t 										blockOnDisk			= database.Val.BlocksOnDisk[iBlockOnDisk];
 			if(::llc::in_range(blockOnDisk, blockRange.Offset, blockRange.Offset + blockRange.Count))
 				if_fail_fef(blocksToProcess.push_back(blockOnDisk), "%s.", "Out of memory?");
 		}
 		for(u2_t  iBlock = 0; iBlock < blocksToProcess.size(); ++iBlock) {
-			const u2_t 										idBlockToLoad		= blocksToProcess[iBlock];
+			cnst u2_t 										idBlockToLoad		= blocksToProcess[iBlock];
 			s2_t												iNewBlock			= ::blt::blockFileLoad(loadCache, database, folder, idBlockToLoad);
 			if_fail_fef(iNewBlock, "Missing block found: %u. This shouldn't happen because we already filtered which blocks are on disk, so either the block is corrupted and it has to be restored before the query executes.", idBlockToLoad);	// We need to improve this in order to support missing blocks.
 			if_fail_fef(::recordRangeBlock(database, range, idBlockToLoad, iNewBlock, output_records), "Error accessing range for block: %u.", idBlockToLoad);

@@ -15,9 +15,9 @@
 
 LLC_USING_TYPEINT();
 
-sttc constexpr const u2_t 			DEFAULT_BLOCK_SIZE				= 1024;
+sttc constexpr cnst u2_t 			DEFAULT_BLOCK_SIZE				= 1024;
 
-struct SSplitParams {
+stct SSplitParams {
 	::llc::vcst_t				FileNameSrc						= {};	// First parameter is the only parameter, which is the name of the source file to be split.
 	::llc::vcst_t				PathWithoutExtension			= {};	// First parameter is the only parameter, which is the name of the source file to be split.
 	::llc::vcst_t				DBName							= {};	// First parameter is the only parameter, which is the name of the source file to be split.
@@ -55,7 +55,7 @@ struct SSplitParams {
 
 #define SEASON_ENABLE_VERIFICATION
 
-struct SWriteCache {
+stct SWriteCache {
 	::llc::string				PartFileName					= {};
 	::llc::string				PathToWriteTo					= {};
 	::llc::SLoadCache						LoadCache						= {};
@@ -64,7 +64,7 @@ struct SWriteCache {
 #endif
 };
 
-::llc::err_t			writePart						(::SWriteCache & blockCache, const ::SSplitParams & params, const ::llc::vcu0_t & partBytes)		{
+::llc::err_t			writePart						(::SWriteCache & blockCache, cnst ::SSplitParams & params, cnst ::llc::vcu0_t & partBytes)		{
 	::llc::string					& partFileName					= blockCache.PartFileName					;
 	::llc::string					& pathToWriteTo					= blockCache.PathToWriteTo					;
 	::llc::clear(partFileName, pathToWriteTo, blockCache.LoadCache.Deflated, blockCache.LoadCache.Encrypted);

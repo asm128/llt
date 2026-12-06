@@ -11,7 +11,7 @@
 
 LLC_USING_TYPEINT();
 
-::llc::err_t			blt::blockWrite							(::blt::SWriteCache & writeCache, const ::llc::vcst_t & dbFolderName, const ::llc::vcst_t & dbName, const ::llc::vcst_t & encryptionKey, ::blt::DATABASE_HOST hostType, const ::llc::vcu0_t & partBytes, u2_t  iPart)		{
+::llc::err_t			blt::blockWrite							(::blt::SWriteCache & writeCache, cnst ::llc::vcst_t & dbFolderName, cnst ::llc::vcst_t & dbName, cnst ::llc::vcst_t & encryptionKey, ::blt::DATABASE_HOST hostType, cnst ::llc::vcu0_t & partBytes, u2_t  iPart)		{
 	::llc::string							partFileName							= writeCache.PartFileName;
 	::llc::string							pathToWriteTo							= writeCache.PathToWriteTo;
 	::llc::clear(partFileName, pathToWriteTo, writeCache.LoadCache.Deflated, writeCache.LoadCache.Encrypted);
@@ -24,7 +24,7 @@ LLC_USING_TYPEINT();
 }
 
 ::llc::err_t			databaseFlush							(::blt::SWriteCache & cache, ::blt::TNamedBlitterDB & db, ::llc::vcst_t folder) {
-	::llc::view_bit<const u2_t >						dirty									= {db.Val.BlockDirty.begin(), db.Val.Blocks.size()};
+	::llc::view_bit<cnst u2_t >						dirty									= {db.Val.BlockDirty.begin(), db.Val.Blocks.size()};
 	for(u2_t  iBlock = 0; iBlock < db.Val.Blocks.size(); ++iBlock) {
 		if(dirty[iBlock]) {
 			::llc::string						folderName								= {};
@@ -47,13 +47,13 @@ LLC_USING_TYPEINT();
 
 sttc	::llc::err_t	queryGetDetail
 	( ::llc::SLoadCache								& loadCache
-	, const ::llc::SExpressionReader				& expressionReader
+	, cnst ::llc::SExpressionReader				& expressionReader
 	, ::llc::array_obj<::blt::TNamedBlitterDB>		& databases
-	, const u2_t 								idxDatabase
-	, const ::blt::SBlitterQuery					& query
+	, cnst u2_t 								idxDatabase
+	, cnst ::blt::SBlitterQuery					& query
 	, ::llc::string						& output
-	, const ::llc::vcst_t					& folder
-	, const u2_t 								idxExpand
+	, cnst ::llc::vcst_t					& folder
+	, cnst u2_t 								idxExpand
 	) {
 	::llc::vcst_t							outputRecord						= {};
 	u2_t 											nodeIndex							= (u2_t )-1;
@@ -68,33 +68,33 @@ sttc	::llc::err_t	queryGetDetail
 		if_fail_fef(output.append(outputRecord), "%s", "Out of memory?");
 	}
 	else {
-		const ::llc::SJSONFile								& currentDBBlock					= *databaseToRead.Val.Blocks[blockIndex];
-		const s2_t										indexRecordNode						= ::llc::jsonArrayValueGet(*currentDBBlock.Reader[0], nodeIndex);
-		const ::llc::vcst_t						fieldToExpand						= query.ExpansionKeys[idxExpand];
-		const s2_t										indexValueNode						= ::llc::jsonObjectValueGet(currentDBBlock.Reader, (u2_t )indexRecordNode, {fieldToExpand.begin(), fieldToExpand.size()});
-		const ::llc::vcst_t						currentRecordView					= currentDBBlock.Reader.Reader.View[indexRecordNode];
+		cnst ::llc::SJSONFile								& currentDBBlock					= *databaseToRead.Val.Blocks[blockIndex];
+		cnst s2_t										indexRecordNode						= ::llc::jsonArrayValueGet(*currentDBBlock.Reader[0], nodeIndex);
+		cnst ::llc::vcst_t						fieldToExpand						= query.ExpansionKeys[idxExpand];
+		cnst s2_t										indexValueNode						= ::llc::jsonObjectValueGet(currentDBBlock.Reader, (u2_t )indexRecordNode, {fieldToExpand.begin(), fieldToExpand.size()});
+		cnst ::llc::vcst_t						currentRecordView					= currentDBBlock.Reader.Reader.View[indexRecordNode];
 		if(0 > indexValueNode) {
 			info_printf("Cannot expand field. Field not found: %.*s.", LLC_VIEW_ARGS(fieldToExpand));
 			if_fail_fef(output.append(currentRecordView), "%s", "Out of memory?");
 		}
 		else {
-			const ::llc::JSON_TYPE							refNodeTYpe								= currentDBBlock.Reader.Reader[indexValueNode].Type;
+			cnst ::llc::JSON_TYPE							refNodeTYpe								= currentDBBlock.Reader.Reader[indexValueNode].Type;
 			if(::llc::JSON_TYPE_INTEGER != refNodeTYpe && ::llc::JSON_TYPE_ARRAY != refNodeTYpe) {
 				info_printf("Invalid value type: %s.", ::llc::get_value_name(refNodeTYpe).begin());
 				if_fail_fef(output.append(currentRecordView), "%s", "Out of memory?");
 			}
 			else if(::llc::JSON_TYPE_INTEGER == refNodeTYpe) {
 				s3_t											nextTableRecordIndex				= -1LL;
-				const ::llc::vcst_t					digitsToDetailView					= currentDBBlock.Reader.Reader.View[indexValueNode];
+				cnst ::llc::vcst_t					digitsToDetailView					= currentDBBlock.Reader.Reader.View[indexValueNode];
 				if_fail_fef(::llc::parseIntegerDecimal(digitsToDetailView, nextTableRecordIndex), "%s", "Out of memory?");
 
-				const char										* appendStart						= currentRecordView.begin();
-				const char										* appendStop						= digitsToDetailView.begin();
+				cnst char										* appendStart						= currentRecordView.begin();
+				cnst char										* appendStop						= digitsToDetailView.begin();
 				if_fail_fef(output.append(appendStart, (u2_t )(appendStop - appendStart)), "%s", "Out of memory?");
 				bool											bFound								= false;
 				for(u2_t  iDB = 0; iDB < databases.size(); ++iDB) {
 					::blt::TNamedBlitterDB							& nextTable							= databases[iDB];
-					if(nextTable.Key == fieldToExpand || 0 <= ::llc::find(fieldToExpand, ::llc::view<const ::llc::vcst_t>{nextTable.Val.Bindings})) {
+					if(nextTable.Key == fieldToExpand || 0 <= ::llc::find(fieldToExpand, ::llc::view<cnst ::llc::vcst_t>{nextTable.Val.Bindings})) {
 						bFound										= true;
 						::blt::SBlitterQuery							nextQuery							= query;
 						nextQuery.Database							= nextTable.Key;
@@ -110,21 +110,21 @@ sttc	::llc::err_t	queryGetDetail
 				if_fail_fef(output.append(appendStart, (u2_t )(appendStop - appendStart)), "%s", "Out of memory?");
 			}
 			else {
-				const char					* appendStart						= currentRecordView.begin();
-				const ::llc::vcst_t			arrayToDetailView					= currentDBBlock.Reader.Reader.View[indexValueNode];
-				const char					* appendStop						= arrayToDetailView.begin();
+				cnst char					* appendStart						= currentRecordView.begin();
+				cnst ::llc::vcst_t			arrayToDetailView					= currentDBBlock.Reader.Reader.View[indexValueNode];
+				cnst char					* appendStop						= arrayToDetailView.begin();
 				if_fail_fef(output.append(appendStart, (u2_t )(appendStop - appendStart)), "%s", "Out of memory?");
 				if_fail_fef(output.push_back('['), "%s", "Out of memory?");
-				const ::llc::SJSONNode		& arrayNode							= *currentDBBlock.Reader[indexValueNode];
+				cnst ::llc::SJSONNode		& arrayNode							= *currentDBBlock.Reader[indexValueNode];
 				bool						bFound								= false;
 				for(u2_t  iRef = 0, refCount = ::llc::jsonArraySize(*currentDBBlock.Reader[indexValueNode]); iRef < refCount; ++iRef) {
 					u3_t 					nextTableRecordIndex					= (u3_t )-1LL;
-					const ::llc::err_t		indexArrayElement						= ::llc::jsonArrayValueGet(arrayNode, iRef);
-					const ::llc::vcst_t			digitsToDetailView						= currentDBBlock.Reader.Reader.View[indexArrayElement];
+					cnst ::llc::err_t		indexArrayElement						= ::llc::jsonArrayValueGet(arrayNode, iRef);
+					cnst ::llc::vcst_t			digitsToDetailView						= currentDBBlock.Reader.Reader.View[indexArrayElement];
 					if_fail_fef(::llc::parseIntegerDecimal(digitsToDetailView, nextTableRecordIndex), "%s", "Out of memory?");
 					for(u2_t  iDB = 0; iDB < databases.size(); ++iDB) {
 						::blt::TNamedBlitterDB							& nextTable							= databases[iDB];
-						if(nextTable.Key == fieldToExpand || 0 <= ::llc::find(fieldToExpand, ::llc::view<const ::llc::vcst_t>{nextTable.Val.Bindings})) {
+						if(nextTable.Key == fieldToExpand || 0 <= ::llc::find(fieldToExpand, ::llc::view<cnst ::llc::vcst_t>{nextTable.Val.Bindings})) {
 							bFound										= true;
 							::blt::SBlitterQuery							nextQuery							= query;
 							nextQuery.Database							= nextTable.Key;
@@ -164,17 +164,17 @@ sttc ::llc::err_t querySearch
 		if(0 == database.BlockSize)
 			if_fail_fe(::blt::tableFileLoad(loadCache, namedDatabase, folder));
 		for(::llc::u2_t iDisk = 0; iDisk < database.BlocksOnDisk.size(); ++iDisk) {
-			const ::llc::u2_t blockId = database.BlocksOnDisk[iDisk];
-			const ::llc::err_t iBlock = database.BlockSize
+			cnst ::llc::u2_t blockId = database.BlocksOnDisk[iDisk];
+			cnst ::llc::err_t iBlock = database.BlockSize
 				? ::blt::blockFileLoad(loadCache, namedDatabase, folder, blockId)
 				: ::blt::tableFileLoad(loadCache, namedDatabase, folder);
 			if_fail_fe(iBlock);
-			const ::llc::SJSONReader & reader = database.Blocks[iBlock]->Reader;
-			const ::llc::err_t recordCount = ::llc::jsonArraySize(*reader[0]);
+			cnst ::llc::SJSONReader & reader = database.Blocks[iBlock]->Reader;
+			cnst ::llc::err_t recordCount = ::llc::jsonArraySize(*reader[0]);
 			if_fail_fe(recordCount);
 			auto project = [&](::llc::u2_t iRecord, ::llc::u2_t & itemIndex, ::llc::aobj<::llc::vcst_t> & words) -> ::llc::err_t {
 				if_fail_fe(formatted.clear());
-				const ::llc::err_t iNode = ::llc::jsonArrayValueGet(*reader[0], iRecord);
+				cnst ::llc::err_t iNode = ::llc::jsonArrayValueGet(*reader[0], iRecord);
 				if_fail_fe(iNode);
 				if_fail_fe(::llc::jsonStringFormat(database.SearchFormat, reader, iNode, formatted));
 				itemIndex = database.BlockSize ? blockId * database.BlockSize + iRecord : iRecord;
@@ -197,7 +197,7 @@ sttc ::llc::err_t querySearch
 	rtrn indices.size();
 }
 
-sttc	::llc::err_t	fillEmptyBlocks				(const ::llc::vcst_t & emptyBlockData, const u2_t  emptyBlocks, bool appendComma, ::llc::string & output)	{
+sttc	::llc::err_t	fillEmptyBlocks				(cnst ::llc::vcst_t & emptyBlockData, cnst u2_t  emptyBlocks, bool appendComma, ::llc::string & output)	{
 	for(u2_t  iEmpty = 0; iEmpty < emptyBlocks; ++iEmpty) {
 		if_fail_fef(output.append(emptyBlockData), "%s", "Out of memory?");
 		if(emptyBlocks - 1 != iEmpty)
@@ -208,12 +208,12 @@ sttc	::llc::err_t	fillEmptyBlocks				(const ::llc::vcst_t & emptyBlockData, cons
 	return 0;
 }
 
-sttc	::llc::err_t	nextBlock					(const u2_t  iRangeInfo, const u2_t  lastRangeInfo, const ::llc::view<const ::blt::SRangeBlockInfo>	& rangeInfo, const ::llc::vcst_t & emptyBlockData, ::llc::string & output) {
+sttc	::llc::err_t	nextBlock					(cnst u2_t  iRangeInfo, cnst u2_t  lastRangeInfo, cnst ::llc::view<cnst ::blt::SRangeBlockInfo>	& rangeInfo, cnst ::llc::vcst_t & emptyBlockData, ::llc::string & output) {
 	if(rangeInfo.size() -1 != iRangeInfo)
 		if_fail_fef(output.push_back(','), "%s", "Out of memory?");
 
 	if(iRangeInfo < lastRangeInfo) {	// Fill inner empty blocks
-		const u2_t 										emptyBlocks							= rangeInfo[iRangeInfo + 1].BlockId - rangeInfo[iRangeInfo].BlockId;
+		cnst u2_t 										emptyBlocks							= rangeInfo[iRangeInfo + 1].BlockId - rangeInfo[iRangeInfo].BlockId;
 		if(emptyBlocks > 1) {
 			info_printf("Empty blocks between: %u and %u.", rangeInfo[iRangeInfo].BlockId, rangeInfo[iRangeInfo + 1].BlockId);
 			if_fail_fef(::fillEmptyBlocks(emptyBlockData, emptyBlocks - 1, lastRangeInfo != iRangeInfo, output), "%s", "Out of memory?");
@@ -224,13 +224,13 @@ sttc	::llc::err_t	nextBlock					(const u2_t  iRangeInfo, const u2_t  lastRangeIn
 
 sttc	::llc::err_t	queryGetRange
 	( ::llc::SLoadCache						& loadCache
-	, const ::llc::SExpressionReader		& expressionReader
+	, cnst ::llc::SExpressionReader		& expressionReader
 	, ::llc::aobj<::blt::TNamedBlitterDB>	& databases
-	, const u2_t 						idxDatabase
-	, const ::blt::SBlitterQuery			& query
+	, cnst u2_t 						idxDatabase
+	, cnst ::blt::SBlitterQuery			& query
 	, ::llc::string							& output
-	, const ::llc::vcst_t						& folder
-	, const u2_t 						idxExpand
+	, cnst ::llc::vcst_t						& folder
+	, cnst u2_t 						idxExpand
 	) {
 	if(0 == query.Range.Count) {
 		if_fail_fef(output.append(::llc::vcst_t{"[]"}), "%s", "Out of memory?");
@@ -241,18 +241,18 @@ sttc	::llc::err_t	queryGetRange
 	::llc::aobj<::blt::SRangeBlockInfo>				rangeInfo							= {};
 	::blt::TNamedBlitterDB									& databaseToRead					= databases[idxDatabase];
 	::llc::string								emptyBlockData						= {};
-	const ::llc::vcst_t							empty_record						= "{},";
+	cnst ::llc::vcst_t							empty_record						= "{},";
 	for(u2_t  iRecord = 0; iRecord < databaseToRead.Val.BlockSize; ++iRecord)
 		if_fail_fef(emptyBlockData.append(empty_record), "%s", "Out of memory?");
 	if(emptyBlockData.size() > 0) // Remove last comma.
 		if_fail_fef(emptyBlockData.resize(emptyBlockData.size() - 1), "%s", "Out of memory?");
 
 	if_fail_fef(::blt::recordRange(loadCache, databaseToRead, query.Range, folder, rangeInfo, blockRange), "Failed to load record range. Offset: %llu. Length: %llu.", query.Range.Offset, query.Range.Count);
-	const u2_t 											lastRangeInfo						= rangeInfo.size() - 1;
+	cnst u2_t 											lastRangeInfo						= rangeInfo.size() - 1;
 	if_fail_fef(output.push_back('['), "%s", "Out of memory?");
 	if((0 < databaseToRead.Val.BlockSize) && rangeInfo.size()) {	// Fill leading records if the blocks don't exist.
-		const u2_t 											recordsToAvoid						= (query.Range.Offset % databaseToRead.Val.BlockSize);
-		const u2_t 											emptyBlocks							= rangeInfo[0].BlockId - blockRange.Offset;
+		cnst u2_t 											recordsToAvoid						= (query.Range.Offset % databaseToRead.Val.BlockSize);
+		cnst u2_t 											emptyBlocks							= rangeInfo[0].BlockId - blockRange.Offset;
 		if(0 == recordsToAvoid) {
 			if_fail_fef(::fillEmptyBlocks(emptyBlockData, emptyBlocks, lastRangeInfo != 0, output), "%s", "Out of memory?");
 		}
@@ -267,7 +267,7 @@ sttc	::llc::err_t	queryGetRange
 
 	if(idxExpand >= query.ExpansionKeys.size()) {
 		for(u2_t  iView = 0; iView < rangeInfo.size(); ++iView) {
-			const ::llc::vcst_t							rangeView							= rangeInfo[iView].OutputRecords;
+			cnst ::llc::vcst_t							rangeView							= rangeInfo[iView].OutputRecords;
 			if_fail_fef(output.append(rangeView), "%s", "Out of memory?");
 			if_fail_fef(::nextBlock(iView, lastRangeInfo, rangeInfo, emptyBlockData, output), "%s", "??");
 		}
@@ -275,8 +275,8 @@ sttc	::llc::err_t	queryGetRange
 	else {
 		::blt::SBlitterQuery			elemQuery							= query;
 		for(u2_t  iView = 0; iView < rangeInfo.size(); ++iView) {
-			const ::blt::SRangeBlockInfo	& blockInfo							= rangeInfo[iView];
-			const ::llc::minmaxu2_t			rangeToExpand						= blockInfo.RelativeIndices;
+			cnst ::blt::SRangeBlockInfo	& blockInfo							= rangeInfo[iView];
+			cnst ::llc::minmaxu2_t			rangeToExpand						= blockInfo.RelativeIndices;
 			for(u2_t  iRecord = rangeToExpand.Min; iRecord < rangeToExpand.Max + 1; ++iRecord) {
 				elemQuery.Detail								= iRecord + blockInfo.BlockId * (s3_t)databaseToRead.Val.BlockSize;
 				if_fail_fef(::queryGetDetail(loadCache, expressionReader, databases, idxDatabase, elemQuery, output, folder, idxExpand), "%s", "??");
@@ -288,9 +288,9 @@ sttc	::llc::err_t	queryGetRange
 	}
 
 	if((0 < databaseToRead.Val.BlockSize && databaseToRead.Val.BlocksOnDisk.size())) {	// Fill trailing records if the blocks don't exist.
-		const u2_t 										recordsToAvoid						= (u2_t )((query.Range.Offset + query.Range.Count) % databaseToRead.Val.BlockSize);
-		const u2_t 										lastBlockId							= rangeInfo.size() ? rangeInfo[rangeInfo.size() - 1].BlockId : 0;
-		const u2_t 										emptyBlocks							= (blockRange.Offset + blockRange.Count - 1) - lastBlockId;
+		cnst u2_t 										recordsToAvoid						= (u2_t )((query.Range.Offset + query.Range.Count) % databaseToRead.Val.BlockSize);
+		cnst u2_t 										lastBlockId							= rangeInfo.size() ? rangeInfo[rangeInfo.size() - 1].BlockId : 0;
+		cnst u2_t 										emptyBlocks							= (blockRange.Offset + blockRange.Count - 1) - lastBlockId;
 		if(emptyBlocks > 0) {
 			if(0 == recordsToAvoid) {
 				if_fail_fef(::fillEmptyBlocks(emptyBlockData, emptyBlocks - 1, false, output), "%s", "Out of memory?");
@@ -313,11 +313,11 @@ sttc	::llc::err_t	queryGetRange
 sttc	s3_t			pushNewBlock
 	( ::llc::SLoadCache			& loadCache
 	, ::blt::TNamedBlitterDB	& database
-	, const ::llc::vcst_t			& folder
-	, const ::llc::SJSONReader	& recordToAdd
-	, const s2_t				idMaxBlockOnDisk
+	, cnst ::llc::vcst_t			& folder
+	, cnst ::llc::SJSONReader	& recordToAdd
+	, cnst s2_t				idMaxBlockOnDisk
 	) {
-	const u2_t 					idNewBlock			= idMaxBlockOnDisk + 1;
+	cnst u2_t 					idNewBlock			= idMaxBlockOnDisk + 1;
 	if(database.Val.Blocks.size() < ::blt::MAX_TABLE_BLOCKS_IN_MEMORY) {
 		::llc::pobj<::llc::SJSONFile>	newBlock;
 		newBlock->Bytes.push_back('[');
@@ -327,7 +327,7 @@ sttc	s3_t			pushNewBlock
 		if_fail_fe(newBlock->Bytes.append(loadCache.Deflated.as<sc_c>()));
 		newBlock->Bytes.push_back(']');
 		if_fail_fef(::llc::jsonParse(newBlock->Reader, newBlock->Bytes), "%s", "Failed to parse new block.");
-		const u2_t 										indexBlock			= database.Val.Blocks.push_back(newBlock);
+		cnst u2_t 										indexBlock			= database.Val.Blocks.push_back(newBlock);
 		database.Val.BlockIndices.push_back(idNewBlock);
 		database.Val.BlocksOnDisk.push_back(idNewBlock);
 		database.Val.MaxBlockOnDisk						= ::llc::max(database.Val.MaxBlockOnDisk, (s2_t)idNewBlock);
@@ -337,8 +337,8 @@ sttc	s3_t			pushNewBlock
 		::llc::view_bit<u2_t >{database.Val.BlockDirty.begin(), database.Val.Blocks.size()}[indexBlock]	= true;
 	}
 	else {
-		const u3_t 										* time						= 0;
-		const u2_t 										idxBlock					= ::llc::min(::llc::vcu3_t{database.Val.BlockTimes}, &time);
+		cnst u3_t 										* time						= 0;
+		cnst u2_t 										idxBlock					= ::llc::min(::llc::vcu3_t{database.Val.BlockTimes}, &time);
 		::llc::view_bit<u2_t >							dirty						= {database.Val.BlockDirty.begin(), database.Val.Blocks.size()};
 		if(dirty[idxBlock]) {
 			::blt::SWriteCache								writeCache						= {loadCache};
@@ -370,15 +370,15 @@ sttc	s3_t			pushNewBlock
 sttc	s3_t								appendRecord
 	( ::llc::SLoadCache								& loadCache
 	, ::blt::SDatabase								& database
-	, const u2_t 								indexBlock
-	, const ::llc::SJSONReader						& recordToAdd
+	, cnst u2_t 								indexBlock
+	, cnst ::llc::SJSONReader						& recordToAdd
 	) {
 	loadCache.Deflated.clear();
 	loadCache.Deflated.push_back(',');
 	if_fail_fef(::llc::jsonWrite(recordToAdd[0], recordToAdd.Reader.View, *(::llc::asc_t*)&loadCache.Deflated), "indexBlock:%i", indexBlock);
 	::llc::SJSONFile									& block				= *database.Blocks[indexBlock];
-	const u2_t 										insertPos			= block.Bytes.size() - 1;
-	const u2_t 										indexOfToken		= block.Reader.Reader.Token.size();
+	cnst u2_t 										insertPos			= block.Bytes.size() - 1;
+	cnst u2_t 										indexOfToken		= block.Reader.Reader.Token.size();
 	if_fail_fe(block.Bytes.insert(insertPos, loadCache.Deflated.as<sc_c>()));
 	::llc::SJSONReaderState								& stateReader										= block.Reader.Reader.State;
 	block.Reader.Reader[0].Span.End					= block.Reader.Reader[0].Span.Begin;
@@ -409,7 +409,7 @@ sttc	s3_t								appendRecord
 		//if(-1 != currentNode.Token->ParentIndex)
 		//	currentNode.Parent							= block.Reader[currentNode.Token->ParentIndex];
 	}
-	//const s2_t										idxRecordNode			= ::llc::jsonArrayValueGet(block.Reader, 0, ::llc::jsonArraySize(block.Reader, 0) - 1);
+	//cnst s2_t										idxRecordNode			= ::llc::jsonArrayValueGet(block.Reader, 0, ::llc::jsonArraySize(block.Reader, 0) - 1);
 	::llc::pobj<::llc::SJSONNode>	& recordNode			= block.Reader[indexOfToken];
 	if(-1 != recordNode->Token->ParentIndex)
 		recordNode->Parent			= block.Reader[recordNode->Token->ParentIndex];
@@ -426,9 +426,9 @@ sttc	s3_t								appendRecord
 s3_t											blt::queryProcess
 	( ::llc::SLoadCache								& loadCache
 	, ::llc::array_obj<::blt::TNamedBlitterDB>		& databases
-	, const ::llc::SExpressionReader				& expressionReader
-	, const ::blt::SBlitterQuery					& query
-	, const ::llc::vcst_t					& folder
+	, cnst ::llc::SExpressionReader				& expressionReader
+	, cnst ::blt::SBlitterQuery					& query
+	, cnst ::llc::vcst_t					& folder
 	, ::llc::string						& output
 	) {
 	if(query.Command == ::llc::vcst_t{"get"}) {
@@ -465,12 +465,12 @@ s3_t											blt::queryProcess
 			if(0 == database.Val.BlocksOnDisk.size())
 				return ::pushNewBlock(loadCache, database, folder, query.RecordReader, -1);
 			else {
-				const u2_t 										idBlock				= database.Val.MaxBlockOnDisk;//::llc::max(::llc::vcu2_t{database.Val.BlocksOnDisk});
+				cnst u2_t 										idBlock				= database.Val.MaxBlockOnDisk;//::llc::max(::llc::vcu2_t{database.Val.BlocksOnDisk});
 				u2_t 											indexRecord			= (u2_t )-1;
 				u2_t 											indexBlock			= (u2_t )-1;
 				if_fail_fef(::blt::recordLoad(loadCache, database, idBlock * (u3_t )database.Val.BlockSize, indexRecord, indexBlock, folder), "Failed to load block for record: %lli.", query.Detail);
 				::llc::SJSONFile									& block				= *database.Val.Blocks[indexBlock];
-				const ::llc::SJSONNode								& tableNode			= *block.Reader[0];
+				cnst ::llc::SJSONNode								& tableNode			= *block.Reader[0];
 				if(database.Val.BlockSize && tableNode.Children.size() >= database.Val.BlockSize)
 					return ::pushNewBlock(loadCache, database, folder, query.RecordReader, idBlock);
 				else

@@ -4,9 +4,9 @@
 //#include "blitter.h"
 //#include "blitter_process.h"
 //
-//::llc::err_t			outputComposeFormById		(::llc::array_pod<char_t> & output, ::blt::SBlitter & instance, u2_t  iTable, u3_t  idDetail, const ::llc::vcst_t uriAction)				{
+//::llc::err_t			outputComposeFormById		(::llc::array_pod<char_t> & output, ::blt::SBlitter & instance, u2_t  iTable, u3_t  idDetail, cnst ::llc::vcst_t uriAction)				{
 //	::blt::TNamedBlitterDB								& table							= instance.Databases[iTable];
-//	const ::blt::STableDescription						& tableDesc						= table.Val.Description;
+//	cnst ::blt::STableDescription						& tableDesc						= table.Val.Description;
 //	::llc::array_obj<::llc::array_pod<char_t>>			valuesFromDB					= {};
 //	::llc::vcst_t								outputRecord					= {};
 //	::blt::recordGet(instance.LoadCache, table, idDetail, outputRecord, instance.Folder);
@@ -30,13 +30,13 @@
 //	// -- Generate input fields
 //	if_fail_fef(output.append_string("<table>"), "%s", "Out of memory?");
 //	for(u2_t  iField = 0; iField < tableDesc.Fields.size(); ++iField) {
-//		const ::llc::vcst_t						fieldName					= tableDesc.Fields[iField].Field;
+//		cnst ::llc::vcst_t						fieldName					= tableDesc.Fields[iField].Field;
 //		output.append_string("\n<tr><td>");
 //		output.append(fieldName);
 //		output.append_string("\n</td>");
 //		output.append_string("\n<td>");
-//		const ::llc::JSON_TYPE								type							= tableDesc.Fields[iField].Type;
-//		const u2_t 										indexOfJSONTable				= tableDesc.IndicesFieldToMap[iField];
+//		cnst ::llc::JSON_TYPE								type							= tableDesc.Fields[iField].Type;
+//		cnst u2_t 										indexOfJSONTable				= tableDesc.IndicesFieldToMap[iField];
 //		switch(type) {
 //		case ::llc::JSON_TYPE_NULL			: output.append_string("<input id=\""); output.append(fieldName); output.append_string("\" name=\""); output.append(fieldName); output.append_string("\" type=\"\"			value=\""); output.append(valuesFromDB[iField]); output.append_string("\"/>"); break;
 //		case ::llc::JSON_TYPE_INTEGER		: output.append_string("<input id=\""); output.append(fieldName); output.append_string("\" name=\""); output.append(fieldName); output.append_string("\" type=\"number\"	value=\""); output.append(valuesFromDB[iField]); output.append_string("\"/>"); break;
@@ -54,21 +54,21 @@
 //					output.append_string("</select>");
 //					continue;
 //				}
-//				const ::llc::SJSONReader						& fieldReader					= jsonFromAPIs[indexOfJSONTable];
+//				cnst ::llc::SJSONReader						& fieldReader					= jsonFromAPIs[indexOfJSONTable];
 //				if(-1 == indexOfJSONTable || 0 == fieldReader.Tree.size()) {
 //					output.append_string("</select>");
 //					continue;
 //				}
 //				for(u2_t  iRecord = 0, countRecords = ::llc::jsonArraySize(fieldReader, 0); iRecord < countRecords; ++iRecord) {
-//					const s2_t								indexOfItemNode					= ::llc::jsonArrayValueGet(fieldReader, 0, iRecord);
+//					cnst s2_t								indexOfItemNode					= ::llc::jsonArrayValueGet(fieldReader, 0, iRecord);
 //					if(0 > indexOfItemNode)
 //						continue;
-//					const s2_t								indexOfNameValueNode			= ::llc::jsonObjectValueGet(fieldReader, indexOfItemNode, ::llc::vcst_t{"name"	});
-//					const s2_t								indexOfIdNode					= ::llc::jsonObjectValueGet(fieldReader, indexOfItemNode, ::llc::vcst_t{"id"		});
+//					cnst s2_t								indexOfNameValueNode			= ::llc::jsonObjectValueGet(fieldReader, indexOfItemNode, ::llc::vcst_t{"name"	});
+//					cnst s2_t								indexOfIdNode					= ::llc::jsonObjectValueGet(fieldReader, indexOfItemNode, ::llc::vcst_t{"id"		});
 //					if(0 > indexOfNameValueNode || 0 > indexOfIdNode)
 //						continue;
 //					output.append_string("<option value=\"");
-//					const ::llc::vcst_t				idCurrentItem					= fieldReader.View[indexOfIdNode];
+//					cnst ::llc::vcst_t				idCurrentItem					= fieldReader.View[indexOfIdNode];
 //					output.append(idCurrentItem);
 //					output.append_string("\" ");
 //					if(idCurrentItem == valuesFromDB[iField])
@@ -101,21 +101,21 @@
 //						output.append_string("</select>");
 //						continue;
 //					}
-//					const ::llc::SJSONReader						& fieldReader					= jsonFromAPIs[indexOfJSONTable];
+//					cnst ::llc::SJSONReader						& fieldReader					= jsonFromAPIs[indexOfJSONTable];
 //					if(-1 == indexOfJSONTable || 0 == fieldReader.Tree.size()) {
 //						output.append_string("</select>");
 //						continue;
 //					}
 //					for(u2_t  iRecord = 0, countRecords = ::llc::jsonArraySize(fieldReader, 0); iRecord < countRecords; ++iRecord) {
-//						const s2_t								indexOfItemNode					= ::llc::jsonArrayValueGet(fieldReader, 0, iRecord);
+//						cnst s2_t								indexOfItemNode					= ::llc::jsonArrayValueGet(fieldReader, 0, iRecord);
 //						if(0 > indexOfItemNode)
 //							continue;
-//						const s2_t								indexOfNameValueNode			= ::llc::jsonObjectValueGet(fieldReader, indexOfItemNode, ::llc::vcst_t{"name"	});
-//						const s2_t								indexOfIdNode					= ::llc::jsonObjectValueGet(fieldReader, indexOfItemNode, ::llc::vcst_t{"id"		});
+//						cnst s2_t								indexOfNameValueNode			= ::llc::jsonObjectValueGet(fieldReader, indexOfItemNode, ::llc::vcst_t{"name"	});
+//						cnst s2_t								indexOfIdNode					= ::llc::jsonObjectValueGet(fieldReader, indexOfItemNode, ::llc::vcst_t{"id"		});
 //						if(0 > indexOfNameValueNode || 0 > indexOfIdNode)
 //							continue;
 //						output.append_string("<option value=\"");
-//						const ::llc::vcst_t				idCurrentItem					= fieldReader.View[indexOfIdNode];
+//						cnst ::llc::vcst_t				idCurrentItem					= fieldReader.View[indexOfIdNode];
 //						output.append(idCurrentItem);
 //						output.append_string("\" ");
 //						if(idCurrentItem == valuesFromDB[iField])
@@ -139,8 +139,8 @@
 //	return 0;
 //}
 //
-//::llc::err_t			outputComposeForm			(::llc::array_pod<char_t> & output, ::blt::SBlitter & instance, u2_t  iTable, const ::llc::vcst_t uriAction)				{
-//	const ::blt::STableDescription						& tableDesc						= instance.Databases[iTable].Val.Description;
+//::llc::err_t			outputComposeForm			(::llc::array_pod<char_t> & output, ::blt::SBlitter & instance, u2_t  iTable, cnst ::llc::vcst_t uriAction)				{
+//	cnst ::blt::STableDescription						& tableDesc						= instance.Databases[iTable].Val.Description;
 //	output											= ::llc::vcst_t{"Content-type: text/html\r\n\r\n"};
 //	::llc::array_pod<byte_t>							jsScriptFile					= {};
 //	::llc::fileToMemory(::llc::vcst_t{"bltapi.js"}, jsScriptFile);
@@ -160,7 +160,7 @@
 //	::llc::array_obj<::llc::SJSONReader>				jsonFromAPIs					= {};
 //	::blt::retrieve_all_apis(responseFromAPIs, jsonFromAPIs, instance.APIs, tableDesc.FieldMaps);
 //	for(u2_t  iField = 0; iField < tableDesc.Fields.size(); ++iField) {
-//		const ::llc::vcst_t						fieldName					= tableDesc.Fields[iField].Field;
+//		cnst ::llc::vcst_t						fieldName					= tableDesc.Fields[iField].Field;
 //		output.append_string("\n<tr><td>");
 //		output.append(fieldName);
 //		output.append_string("\n</td>");
@@ -168,8 +168,8 @@
 //		if(fieldName == ::llc::vcst_t{"id"})
 //			output.append_string("<p id=\"id\">?</p>");
 //		else {
-//			const ::llc::JSON_TYPE								type							= tableDesc.Fields[iField].Type;
-//			const u2_t 										indexOfJSONTable				= tableDesc.IndicesFieldToMap[iField];
+//			cnst ::llc::JSON_TYPE								type							= tableDesc.Fields[iField].Type;
+//			cnst u2_t 										indexOfJSONTable				= tableDesc.IndicesFieldToMap[iField];
 //			switch(type) {
 //			case ::llc::JSON_TYPE_NULL			: output.append_string("<input id=\""); output.append(fieldName); output.append_string("\" name=\""); output.append(fieldName); output.append_string("\" type=\"\"			value=\"\"		/>"); break;
 //			case ::llc::JSON_TYPE_INTEGER		: output.append_string("<input id=\""); output.append(fieldName); output.append_string("\" name=\""); output.append(fieldName); output.append_string("\" type=\"number\"	value=\"0\"		/>"); break;
@@ -187,7 +187,7 @@
 //						output.append_string("</select>");
 //						continue;
 //					}
-//					const ::llc::SJSONReader						& fieldReader					= jsonFromAPIs[indexOfJSONTable];
+//					cnst ::llc::SJSONReader						& fieldReader					= jsonFromAPIs[indexOfJSONTable];
 //					if(-1 == indexOfJSONTable || 0 == fieldReader.Tree.size()) {
 //						output.append_string("</select>");
 //						continue;
@@ -229,7 +229,7 @@
 //							output.append_string("</select>");
 //							continue;
 //						}
-//						const ::llc::SJSONReader						& fieldReader					= jsonFromAPIs[indexOfJSONTable];
+//						cnst ::llc::SJSONReader						& fieldReader					= jsonFromAPIs[indexOfJSONTable];
 //						if(-1 == indexOfJSONTable || 0 == fieldReader.Tree.size()) {
 //							output.append_string("</select>");
 //							continue;

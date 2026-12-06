@@ -89,7 +89,7 @@ llc::f3_t RandomEqualREAL(llc::f3_t Low, llc::f3_t High)
 
 
 llc::s2_t ROWS = 25, COLS = 25;
-SState(const llc::SNNConfig & config) : ROWS((llc::s2_t)config.MapSize.y), COLS((llc::s2_t)config.MapSize.x) {}
+SState(cnst llc::SNNConfig & config) : ROWS((llc::s2_t)config.MapSize.y), COLS((llc::s2_t)config.MapSize.x) {}
 
 #define N             2
 #define C             (ROWS * COLS)
@@ -410,16 +410,16 @@ llc::err_t Step(llc::SNN & run) {
    LivePole.F = SampleOutput[0]; Phase = 2;
   }
  } else if(Phase == 2) {
-  const auto x = RandomEqualREAL(-30, 30);
-  const auto fx = (1 / (sqrt(2*PI)*10)) * exp(-sqr(x) / 200);
+  cnst auto x = RandomEqualREAL(-30, 30);
+  cnst auto fx = (1 / (sqrt(2*PI)*10)) * exp(-sqr(x) / 200);
   if(fx >= RandomEqualREAL(0, 1)) { LivePole.F += Network.KohonenLayer->StepSize[Network.Winner] * x; Phase = 3; }
  } else if(Phase == 3) {
   fprintf(f, "%4.1fs    %5.1f\xB0    %5.1fN\n", Tick * T, LivePole.w, LivePole.F);
   PreviousAngle = LivePole.w;
-  const auto oldScore = ScoreOfPole(&LivePole);
+  cnst auto oldScore = ScoreOfPole(&LivePole);
   SimulatePole(&LivePole); CurrentAngle = LivePole.w;
-  const auto delta = ScoreOfPole(&LivePole) - oldScore;
-  const auto mean = Network.KohonenLayer->dScoreMean[Network.Winner];
+  cnst auto delta = ScoreOfPole(&LivePole) - oldScore;
+  cnst auto mean = Network.KohonenLayer->dScoreMean[Network.Winner];
   if(delta > mean) {
    llc::astatic<llc::f3_t, M> target = {LivePole.F};
    TrainUnits(&Network, SampleInput, target);
@@ -428,7 +428,7 @@ llc::err_t Step(llc::SNN & run) {
   Phase = 1;
  } else {
   for(llc::s2_t c = 0; c < COLS; ++c) {
-   const auto i = ReportRow * COLS + c;
+   cnst auto i = ReportRow * COLS + c;
    fprintf(f, "([%5.1f\xB0, %5.1f\xB0], %5.1fN)    ", Network.KohonenLayer->Weight[i][0], Network.KohonenLayer->Weight[i][1], Network.OutputLayer->Weight[0][i]);
   }
   fprintf(f, "\n"); ++ReportRow;

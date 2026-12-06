@@ -282,7 +282,7 @@ llc::astatic<llc::s2_t, N> ResultInput = {};
 llc::astatic<llc::s2_t, M> ResultOutput = {};
 llc::err_t Begin() { InitializeRandoms(); if_fail_fe(GenerateNetwork(&Network)); if_fail_fe(InitializeApplication(&Network)); CalculateWeights(&Network); rtrn 0; }
 llc::err_t Step(llc::SNN & run) {
- const bool reverse = Cursor >= NUM_DATA && Cursor < 2 * NUM_DATA;
+ cnst bool reverse = Cursor >= NUM_DATA && Cursor < 2 * NUM_DATA;
  SLayer * from = reverse ? Network.Y.operator->() : Network.X.operator->();
  SLayer * to = reverse ? Network.X.operator->() : Network.Y.operator->();
  if(!Started) {
@@ -290,8 +290,8 @@ llc::err_t Step(llc::SNN & run) {
   else SetInput(from, Cursor < NUM_DATA ? Input[Cursor] : Input_[Cursor % NUM_DATA]);
   fprintf(f, " -> "); SetRandom(to); fprintf(f, "  |  "); Started = true;
  }
- const bool stable1 = PropagateLayer(from, to);
- const bool stable2 = PropagateLayer(to, from);
+ cnst bool stable1 = PropagateLayer(from, to);
+ cnst bool stable2 = PropagateLayer(to, from);
  run.Inspection.Width = BITS_PER_CHAR; run.Inspection.Count = M; run.Metric = Cursor;
  for(llc::u2_t i = 0; i < M; ++i) run.Inspection.Values[i] = Network.Y->Output[i];
  if(stable1 && stable2) {

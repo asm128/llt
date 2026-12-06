@@ -6,7 +6,7 @@
 
 namespace blt
 {
-	struct SRangeBlockInfo {
+	stct SRangeBlockInfo {
 		::llc::vcst_t		OutputRecords			= {};
 		::llc::minmaxu2_t	RelativeIndices			= {};
 		u2_t 			BlockIndex				= 0;
@@ -16,8 +16,8 @@ namespace blt
 	::llc::err_t		recordRange
 		( ::llc::SLoadCache						& loadCache
 		, ::blt::TNamedBlitterDB				& database
-		, const ::llc::rangeu3_t				& range
-		, const ::llc::vcst_t					& folder
+		, cnst ::llc::rangeu3_t				& range
+		, cnst ::llc::vcst_t					& folder
 		, ::llc::aobj<::blt::SRangeBlockInfo>	& output_records
 		, ::llc::rangeu2_t						& blockRange
 		);
@@ -26,28 +26,28 @@ namespace blt
 	::llc::err_t		recordLoad
 		( ::llc::SLoadCache			& loadCache
 		, ::blt::TNamedBlitterDB	& database
-		, const u3_t 			absoluteIndex
+		, cnst u3_t 			absoluteIndex
 		, u2_t 					& relativeIndex
 		, u2_t 					& blockIndex
-		, const ::llc::vcst_t		& folder
+		, cnst ::llc::vcst_t		& folder
 		);
 
 	::llc::err_t		recordGet
 		( ::llc::SLoadCache			& loadCache
 		, ::blt::TNamedBlitterDB	& database
-		, const u3_t 			absoluteIndex
+		, cnst u3_t 			absoluteIndex
 		, ::llc::vcst_t				& output_record
 		, u2_t 					& relativeIndex
 		, u2_t 					& blockIndex
-		, const ::llc::vcst_t		& folder
+		, cnst ::llc::vcst_t		& folder
 		);
 
 	stin ::llc::err_t	recordGet
 		( ::llc::SLoadCache			& loadCache
 		, ::blt::TNamedBlitterDB	& database
-		, const u3_t 			absoluteIndex
+		, cnst u3_t 			absoluteIndex
 		, ::llc::vcst_t				& output_record
-		, const ::llc::vcst_t		& folder
+		, cnst ::llc::vcst_t		& folder
 	) {
 		u2_t 					indexRelative		= (u2_t )-1;
 		u2_t 					indexBlock			= (u2_t )-1;

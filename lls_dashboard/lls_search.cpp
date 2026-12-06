@@ -4,12 +4,12 @@
 #include "../lcp/lcp_help.h"
 #include "../lcp/lcp_tools.h"
 
-struct SWordIndices {
+stct SWordIndices {
 	::llc::string			Text;
 	::llc::au2_t			Indices;
 };
 
-struct SSearchCache {
+stct SSearchCache {
 	::llc::string				Query;
 	::llc::aobj<::llc::vcst_t>	Words;
 	::llc::au0_t				Matched;
@@ -89,7 +89,7 @@ llc::err_t llsHelpFind(llc::vcst_t query, llc::au2_t & matches) {
 llc::err_t llsSearchTest() {
 	cnst llc::u2_t itemCount = 3;
 	cnst SWordIndices dictionary[] = {{"process", {2, 0}}, {"processor", {1, 0}}, {"service", {2}}};
-	cnst struct { ::llc::vcst_t Query; ::llc::u2_t Expected[3], Count; } cases[] = {
+	cnst stct { ::llc::vcst_t Query; ::llc::u2_t Expected[3], Count; } cases[] = {
 		{"PROC", {0, 1, 2}, 3}, {"cessor", {0, 1}, 2},
 		{"service processor", {0, 1, 2}, 3}, {"proc proc", {0, 1, 2}, 3},
 		{"  PROC   service ", {0, 1, 2}, 3}, {"missing", {}, 0},

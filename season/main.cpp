@@ -16,9 +16,9 @@
 
 LLC_USING_TYPEINT();
 
-sttc constexpr const u2_t 			DEFAULT_BLOCK_SIZE				= 1024;
+sttc constexpr cnst u2_t 			DEFAULT_BLOCK_SIZE				= 1024;
 
-struct SSplitParams {
+stct SSplitParams {
 	::llc::vcst_t					FileNameSrc						= {};	// First parameter is the only parameter, which is the name of the source file to be split.
 	::llc::vcst_t					PathWithoutExtension			= {};	// First parameter is the only parameter, which is the name of the source file to be split.
 	::llc::vcst_t					DBName							= {};	// First parameter is the only parameter, which is the name of the source file to be split.
@@ -63,13 +63,13 @@ struct SSplitParams {
 
 #define SEASON_ENABLE_VERIFICATION
 
-struct SWriteCache {
+stct SWriteCache {
 	::llc::string				PartFileName					= {};
 	::llc::string				PathToWriteTo					= {};
 	::llc::SLoadCache						LoadCache						= {};
 };
 
-::llc::err_t			writePart						(::SWriteCache & blockCache, const ::SSplitParams & params, const ::llc::vcst_t dbFolderName, const ::llc::vcu0_t & partBytes, u2_t  iPart)		{
+::llc::err_t			writePart						(::SWriteCache & blockCache, cnst ::SSplitParams & params, cnst ::llc::vcst_t dbFolderName, cnst ::llc::vcu0_t & partBytes, u2_t  iPart)		{
 	::llc::string					& partFileName					= blockCache.PartFileName					;
 	::llc::string					& pathToWriteTo					= blockCache.PathToWriteTo					;
 	::llc::clear(partFileName, pathToWriteTo, blockCache.LoadCache.Deflated, blockCache.LoadCache.Encrypted);
@@ -105,7 +105,7 @@ int										main							(int argc, char ** argv)		{
 	if_fail_fef(::llc::jsonArraySplit(*jsonFileToSplit.Reader[0], jsonFileToSplit.Reader.Reader.View , params.BlockSize, outputJsons), "%s", "Unknown error!");
 
 	::SWriteCache								blockCache						= {};
-	const ::llc::vcst_t				folder							= {dbFolderName.begin(), dbFolderName.size()};
+	cnst ::llc::vcst_t				folder							= {dbFolderName.begin(), dbFolderName.size()};
 	for(u2_t  iPart = 0; iPart < outputJsons.size(); ++iPart) {
 		::llc::vcu0_t			partBytes						= outputJsons[iPart].as<u0_c>();
 		if_fail_fe(::writePart(blockCache, params, folder, partBytes, iPart));

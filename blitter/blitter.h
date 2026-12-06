@@ -20,7 +20,7 @@ namespace blt
 	GDEFINE_ENUM_VALUE(FIELD_DISPLAY, select, 0);
 	GDEFINE_ENUM_VALUE(FIELD_DISPLAY, edit, 1);
 
-	struct SBindDescription {
+	stct SBindDescription {
 		void											* HandleModule				= 0;
 		void											* FuncModule				= 0;
 		::llc::vcst_t							TableName					= {};
@@ -30,7 +30,7 @@ namespace blt
 
 	typedef ::llc::kv<::llc::vcst_t, SBindDescription>	TKeyValBindDescription;
 
-	struct STableDescription {
+	stct STableDescription {
 		::llc::aobj<::llc::SJSONFieldBinding	>	Fields						= {};
 		::llc::aobj<::llc::keyval<::llc::vcst_t>	>	FieldMaps					= {};
 		::llc::aobj<::blt::TKeyValBindDescription>	FieldMapDescription			= {};
@@ -49,14 +49,14 @@ namespace blt
 	GDEFINE_ENUM_VALUE(DATABASE_HOST, DEFLATE			, 2);
 	GDEFINE_ENUM_VALUE(DATABASE_HOST, REMOTE_DEFLATE	, 3);
 
-	err_t					tableFolderName						(::llc::string & foldername	, const ::llc::vcst_t & dbName, const u2_t  block);
-	err_t					blockFileName						(::llc::string & filename	, const ::llc::vcst_t & dbName, bool bEncrypted, const ::blt::DATABASE_HOST hostType, const u2_t  block);
-	err_t					tableFileName						(::llc::string & filename	, const ::blt::DATABASE_HOST & hostType, bool bEncrypted, const ::llc::vcst_t & jsonDBKey);
-	err_t					tableFolderInit						(::llc::string & finalFolderName, const ::llc::vcst_t & dbPath, const ::llc::vcst_t & dbName, const u2_t  blockSize);
+	err_t					tableFolderName						(::llc::string & foldername	, cnst ::llc::vcst_t & dbName, cnst u2_t  block);
+	err_t					blockFileName						(::llc::string & filename	, cnst ::llc::vcst_t & dbName, bool bEncrypted, cnst ::blt::DATABASE_HOST hostType, cnst u2_t  block);
+	err_t					tableFileName						(::llc::string & filename	, cnst ::blt::DATABASE_HOST & hostType, bool bEncrypted, cnst ::llc::vcst_t & jsonDBKey);
+	err_t					tableFolderInit						(::llc::string & finalFolderName, cnst ::llc::vcst_t & dbPath, cnst ::llc::vcst_t & dbName, cnst u2_t  blockSize);
 
 	stxp	u3_c					MAX_TABLE_RECORD_COUNT				= 0x7FFFFFFFFFFFFFFF;
 	stxp	u3_c					MAX_TABLE_BLOCKS_IN_MEMORY			= 1024;
-	struct SDatabase {
+	stct SDatabase {
 		::llc::vcst_t							SearchFormat						= {};
 		::llc::aobj<::llc::SWordIndices>		SearchWords						= {};
 		::llc::u2_t							SearchItemCount					= 0;
@@ -75,7 +75,7 @@ namespace blt
 		::blt::STableDescription		Description							= {};
 	};
 
-	struct SBlitterQuery {
+	stct SBlitterQuery {
 		::llc::vcst_t					SearchText						= {};
 		::llc::vcst_t					Database							= "";
 		::llc::vcst_t					Command								= "";
@@ -87,7 +87,7 @@ namespace blt
 		::llc::SJSONReader				RecordReader						= {};
 	};
 
-	//struct SBlitterOutput {
+	//stct SBlitterOutput {
 	//	::llc::string									CurrentOutput;
 	//	::llc::aobj<::llc::pobj<::llc::apod<byte_t>>>	BlocksToWrite;
 	//};
@@ -97,19 +97,19 @@ namespace blt
 	s3_t			queryProcess
 		( ::llc::SLoadCache						& loadCache
 		, ::llc::aobj<::blt::TNamedBlitterDB>	& databases
-		, const ::llc::SExpressionReader		& expressionReader
-		, const ::blt::SBlitterQuery			& query
-		, const ::llc::vcst_t						& folder
+		, cnst ::llc::SExpressionReader		& expressionReader
+		, cnst ::blt::SBlitterQuery			& query
+		, cnst ::llc::vcst_t						& folder
 		, ::llc::string						& output
 		);
 
-	struct SWriteCache {
+	stct SWriteCache {
 		::llc::SLoadCache		& LoadCache		;
 		::llc::string		PartFileName	;
 		::llc::string		PathToWriteTo	;
 	};
 
-	struct SBlitter {
+	stct SBlitter {
 		::llc::aobj<::blt::TNamedBlitterDB>	Databases				= {};
 		::blt::SBlitterQuery				Query					= {};
 		::llc::SJSONFile					Config					= {};
@@ -119,17 +119,17 @@ namespace blt
 		::llc::SLoadCache					LoadCache				= {};
 	};
 
-	err_t			blockFileLoad			(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, const ::llc::vcst_t & folder, u2_t  block);
-	err_t			tableFileLoad			(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, const ::llc::vcst_t & folder);
-	err_t			configDatabases			(::llc::aobj<::blt::TNamedBlitterDB> & databases, const ::llc::SJSONReader & configReader, const s2_t indexConfigNode, ::llc::view<::llc::vcst_c> databasesToLoad, const ::llc::vcst_t & folder);
+	err_t			blockFileLoad			(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, cnst ::llc::vcst_t & folder, u2_t  block);
+	err_t			tableFileLoad			(::llc::SLoadCache & loadCache, ::blt::TNamedBlitterDB & jsonDB, cnst ::llc::vcst_t & folder);
+	err_t			configDatabases			(::llc::aobj<::blt::TNamedBlitterDB> & databases, cnst ::llc::SJSONReader & configReader, cnst s2_t indexConfigNode, ::llc::view<::llc::vcst_c> databasesToLoad, cnst ::llc::vcst_t & folder);
 
-	err_t			blockWrite				(::blt::SWriteCache & writeCache, const ::llc::vcst_t & dbFolderName, const ::llc::vcst_t & dbName, const ::llc::vcst_t & encryptionKey, ::blt::DATABASE_HOST hostType, const ::llc::vcu0_t & partBytes, u2_t  iPart);
+	err_t			blockWrite				(::blt::SWriteCache & writeCache, cnst ::llc::vcst_t & dbFolderName, cnst ::llc::vcst_t & dbName, cnst ::llc::vcst_t & encryptionKey, ::blt::DATABASE_HOST hostType, cnst ::llc::vcu0_t & partBytes, u2_t  iPart);
 
-	err_t			loadConfig				(::blt::SBlitter & appState, const ::llc::vcst_t & jsonFileName);
+	err_t			loadConfig				(::blt::SBlitter & appState, cnst ::llc::vcst_t & jsonFileName);
 
 	err_t			blitterFlush			(::blt::SBlitter & appState);
 
-	err_t			requestProcess			(::llc::SExpressionReader & expressionReader, ::blt::SBlitterQuery & query, const ::llc::SHTTPAPIRequest & request, ::llc::aobj<::llc::vcst_t> & expansionKeyStorage);
+	err_t			requestProcess			(::llc::SExpressionReader & expressionReader, ::blt::SBlitterQuery & query, cnst ::llc::SHTTPAPIRequest & request, ::llc::aobj<::llc::vcst_t> & expansionKeyStorage);
 	stxp	u2_t	CRC_SEED				= 18973;
 } // namespace
 
