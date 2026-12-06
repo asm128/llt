@@ -129,7 +129,7 @@
 //			}
 //			break;
 //		default:
-//			info_printf("Unhandled type: %s.", ::llc::get_value_label(type).begin());
+//			info_printf("Unhandled type: %s.", ::llc::get_value_name(type).begin());
 //			output.append_string("null");
 //			break;
 //		}
@@ -254,7 +254,7 @@
 //				}
 //				break;
 //			default:
-//				info_printf("Unhandled type: %s.", ::llc::get_value_label(type).begin());
+//				info_printf("Unhandled type: %s.", ::llc::get_value_name(type).begin());
 //				output.append_string("null");
 //				break;
 //			}

@@ -80,7 +80,7 @@ sttc	::llc::err_t	queryGetDetail
 		else {
 			const ::llc::JSON_TYPE							refNodeTYpe								= currentDBBlock.Reader.Reader[indexValueNode].Type;
 			if(::llc::JSON_TYPE_INTEGER != refNodeTYpe && ::llc::JSON_TYPE_ARRAY != refNodeTYpe) {
-				info_printf("Invalid value type: %s.", ::llc::get_value_label(refNodeTYpe).begin());
+				info_printf("Invalid value type: %s.", ::llc::get_value_name(refNodeTYpe).begin());
 				if_fail_fef(output.append(currentRecordView), "%s", "Out of memory?");
 			}
 			else if(::llc::JSON_TYPE_INTEGER == refNodeTYpe) {

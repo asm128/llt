@@ -23,7 +23,7 @@ LLC_USING_TYPEINT();
 				output.append(::llc::vcst_t{"-1"});
 			break;
 		default:
-			info_printf("Unhandled type: %s.", ::llc::get_value_label(type).begin());
+			info_printf("Unhandled type: %s.", ::llc::get_value_name(type).begin());
 			output.append(::llc::vcst_t{"null"});
 			break;
 		}

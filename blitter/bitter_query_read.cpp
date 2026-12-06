@@ -36,7 +36,7 @@ LLC_USING_TYPEINT();
 	const ::llc::SJSONReader							& jsonBlock							= database.Val.Blocks[blockIndex]->Reader;
 	if_zero_fef(jsonBlock.Reader.Tree.size(), "blockIndex:%u.", blockIndex);
 	const ::llc::SJSONNode								& jsonRoot								= *jsonBlock[0];
-	if_true_fef(::llc::JSON_TYPE_ARRAY != jsonRoot.Token->Type, "Invalid json type: %s", ::llc::get_value_label(jsonRoot.Token->Type).begin());
+	if_true_fef(::llc::JSON_TYPE_ARRAY != jsonRoot.Token->Type, "Invalid json type: %s", ::llc::get_value_name(jsonRoot.Token->Type).begin());
 	if_true_fef(relativeIndex >= (u2_t )::llc::jsonArraySize(*jsonBlock[0]), "Index out of range: %i. Array size: %u.", relativeIndex, ::llc::jsonArraySize(*jsonBlock[0]));
 	output_record									= jsonBlock.Reader.View[::llc::jsonArrayValueGet(*jsonBlock[0], relativeIndex)];
 	return 0;
@@ -52,7 +52,7 @@ LLC_USING_TYPEINT();
 	const ::llc::SJSONReader	& jsonBlock		= database.Val.Blocks[iNewBlock]->Reader;
 	if_true_fef(jsonBlock.Reader.Tree.size(), "iNewBlock:%i.", iNewBlock);
 	const ::llc::SJSONNode		& jsonRoot			= *jsonBlock[0];
-	if_true_fef(::llc::JSON_TYPE_ARRAY != jsonRoot.Token->Type, "Invalid json type: %s", ::llc::get_value_label(jsonRoot.Token->Type).begin());
+	if_true_fef(::llc::JSON_TYPE_ARRAY != jsonRoot.Token->Type, "Invalid json type: %s", ::llc::get_value_name(jsonRoot.Token->Type).begin());
 
 	const u3_t 				offsetRecord		= database.Val.Offsets[iNewBlock];
 	::blt::SRangeBlockInfo		rangeInfo			= {};
