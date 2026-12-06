@@ -53,7 +53,7 @@ sttc llc::err_t llsToolbarListCreate(SLLSGUI & ui, llc::cid_t & root, cnst llc::
 		gui.Controls.Placement[id].Border = {2, 2, 2, 2};
 		gui.Controls.Placement[id].Margin = {1, 1, 1, 1};
 		gui.Controls.Text[id].FontSelected = font;
-		if_fail_fe(llc::controlTextSet(gui.Controls, id, llc::get_value_descv((TEnum)i)));
+		if_fail_fe(llc::controlTextSet(gui.Controls, id, llc::get_value_desc((TEnum)i)));
 	}
 	rtrn 0;
 }
@@ -376,7 +376,7 @@ sttc llc::err_t llsRootUpdate(SLLSGUI & ui, llc::cid_t root, cnst llc::n2s1_t & 
 
 sttc llc::err_t llsTextRelease(SLLSGUI & ui, cnst llc::acid & controls) {
 	// controlTextSet borrows storage and compares the old view. Detach before its owner changes.
-	for(cnst auto id : controls) { if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, id, {})); }
+	for(cnst auto id : controls) { if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, id, {})); }
 	rtrn 0;
 }
 
@@ -404,18 +404,12 @@ sttc llc::err_t llsViewportCreate(SLLSGUI & ui, LLS_GUI_VIEWPORT index, llc::vcs
 	auto & root = gui.Controls.Placement[viewport.IdControl];
 	root.Area = area;
 	root.Border = {3, 3, 3, 3};
-	root.Margin = {1, 1, 1, 1};
 	cnst llc::cid_t idTitle = viewport.IdControls[llc::VIEWPORT_CONTROL_TITLE];
 	cnst llc::cid_t idClient = viewport.IdControls[llc::VIEWPORT_CONTROL_TARGET];
 	gui.Controls.Text[idTitle].Text = title;
 	gui.Controls.Text[idTitle].FontSelected = 7;
 	gui.Controls.Placement[idTitle].Border = {2, 2, 2, 2};
-	gui.Controls.Placement[idClient].Area.Size = {
-		(llc::s1_t)(area.Size.x > 8 ? area.Size.x - 8 : 1),
-		(llc::s1_t)(area.Size.y > 32 ? area.Size.y - 32 : 1),
-	};
 	gui.Controls.Placement[idClient].Border = {1, 1, 1, 1};
-	viewport.UnfoldedSize = area.Size;
 	rtrn llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl);
 }
 
@@ -423,11 +417,6 @@ sttc llc::err_t llsViewportPlace(SLLSGUI & ui, LLS_GUI_VIEWPORT index, cnst llc:
 	auto & gui = *ui.Framework.GUI;
 	auto & viewport = ui.Viewports[index];
 	gui.Controls.Placement[viewport.IdControl].Area = area;
-	gui.Controls.Placement[viewport.IdControls[llc::VIEWPORT_CONTROL_TARGET]].Area.Size = {
-		(llc::s1_t)(area.Size.x > 8 ? area.Size.x - 8 : 1),
-		(llc::s1_t)(area.Size.y > 32 ? area.Size.y - 32 : 1),
-	};
-	viewport.UnfoldedSize = area.Size;
 	rtrn llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl);
 }
 
@@ -536,38 +525,19 @@ sttc llc::err_t llsLayout(SLLSGUI & ui) {
 	rtrn llsLines(ui);
 }
 
-sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui, bool doubleClick) {
+sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui) {
 	auto & gui = *ui.Framework.GUI;
-	auto & input = *ui.Framework.RootWindow.Input;
-	llc::u2_t hovered = ui.Viewports.size();
 	bool resized = false;
 	cnst llc::n2s1_t minimums[LLS_GUI_VIEWPORT_COUNT] = {{620, 90}, {300, 300}, {360, 300}};
 	for(llc::u0_t i = 0; i < ui.Viewports.size(); ++i) {
 		auto & viewport = ui.Viewports[i];
-		cnst llc::cid_t title = viewport.IdControls[llc::VIEWPORT_CONTROL_TITLE];
 		cnst llc::cid_t close = viewport.IdControls[llc::VIEWPORT_CONTROL_CLOSE];
-		cnst llc::cid_t resize = viewport.IdControls[llc::VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT];
-		if(llc::viewportIsPressed(gui, viewport)) if_fail_fe(llc::viewportActivate(gui, ui.Host, ui.Viewports, i));
 		if(gui.Controls.IsAction(close)) gui.Controls.SetHidden(viewport.IdControl, true);
-		if(gui.Controls.IsPressed(title) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
-			gui.Controls.Placement[viewport.IdControl].Area.Offset += {(llc::s1_t)input.MouseCurrent.Deltas.x, (llc::s1_t)input.MouseCurrent.Deltas.y};
-			if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl));
-		}
-		if(!viewport.Folded && gui.Controls.IsPressed(resize) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
-			auto & root = gui.Controls.Placement[viewport.IdControl];
-			auto & client = gui.Controls.Placement[viewport.IdControls[llc::VIEWPORT_CONTROL_TARGET]];
-			cnst llc::n2s1_t previous = root.Area.Size;
-			root.Area.Size.x = llc::max(minimums[i].x, (llc::s1_t)(root.Area.Size.x + input.MouseCurrent.Deltas.x));
-			root.Area.Size.y = llc::max(minimums[i].y, (llc::s1_t)(root.Area.Size.y + input.MouseCurrent.Deltas.y));
-			client.Area.Size.x += root.Area.Size.x - previous.x;
-			client.Area.Size.y += root.Area.Size.y - previous.y;
-			viewport.UnfoldedSize = root.Area.Size;
-			resized = true;
-			if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl));
-		}
-		if(gui.Controls.IsHovered(title)) hovered = i;
+		gui.Controls.Constraints[viewport.IdControl].SizeMinMax.Min = minimums[i];
+		llc::view<llc::cid_t> grips = viewport.IdControls;
+		if_fail_fe(grips.slice(grips, 0, llc::VIEWPORT_CONTROL_TITLE));
+		resized |= 0 <= grips.find([&gui](cnst llc::cid_t & id) { rtrn gui.Controls.IsDragging(id); });
 	}
-	if(doubleClick && hovered < ui.Viewports.size()) if_fail_fe(llc::viewportFold(gui, ui.Viewports[hovered]));
 	if(resized) { if_fail_fe(llsLayout(ui)); ui.Dirty = true; }
 	rtrn 0;
 }
@@ -878,12 +848,12 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 		completed += job.State == "completed";
 		failed += job.State == "completed" && (job.Result.Status < 0 || (job.Result.ExitKnown && job.Result.ExitCode));
 	}
-	if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Statistics, {}));
+	if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Statistics, {}));
 	if_fail_fe(ui.Stats.clear());
 	if_fail_fe(llc::append_strings(ui.Stats, "SESSION ", llc::str(app.ElapsedMs / 1000),
 		"s   |   ", app.Connection, "   |   Requests ", llc::str(app.Requests), "   Active ", llc::str(active), "   Queued ", llc::str(queued),
 		"   Done ", llc::str(completed), "   Failed ", llc::str(failed), "   History status ", llc::str(app.HistoryError)));
-	if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Statistics, ui.Stats));
+	if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Statistics, ui.Stats));
 	if(!ui.Dirty && ui.Revision == app.Revision && (ui.Tab == 0 || ui.Tab == 3 || ui.Tab == 8)) rtrn 0;
 	if(ui.SessionId != app.SessionId) {
 		ui.SessionId = app.SessionId;
@@ -898,12 +868,12 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 			for(llc::u2_t i = 0; i < ui.CommandTemplateText.size(); ++i) { if_fail_fe(ui.Matches.push_back(i)); }
 			if(ui.ListOffset >= ui.Matches.size()) ui.ListOffset = 0;
 			for(llc::u2_t i = 0; i < ui.Rows.size(); ++i) {
-				if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], {}));
+				if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], {}));
 				if_fail_fe(ui.RowText[i].clear());
 				if(i + ui.ListOffset >= ui.Matches.size()) continue;
 				cnst llc::u2_t command = ui.Matches[i + ui.ListOffset];
 				if_fail_fe(ui.RowText[i].append(ui.CommandTemplateText[command]));
-				if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], ui.RowText[i]));
+				if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], ui.RowText[i]));
 			}
 			if(app.CommandResponse.size()) { if_fail_fe(llc::append_strings(ui.Detail, "MCP RESPONSE JSON\n\n", app.CommandResponse)); }
 			else { if_fail_fe(::llc::append_string(ui.Detail, "LCP CONSOLE\n\nChoose a template to load its JSON into the edit box. Edit it if needed, then press Enter or Send JSON.")); }
@@ -936,9 +906,9 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 		if(app.ServiceResponse.size()) { if_fail_fe(llc::append_strings(ui.Detail, "\n\nSERVICE CONTROL\n", app.ServiceResponse)); }
 		if(ui.ListOffset >= ui.Matches.size()) ui.ListOffset = 0;
 		for(llc::u2_t i = 0; i < ui.Rows.size() && i + ui.ListOffset < ui.Matches.size(); ++i) {
-			if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], {}));
+			if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], {}));
 			if_fail_fe(llsExplorerLabel(ui.Explorer, i + ui.ListOffset, ui.RowText[i]));
-			if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], ui.RowText[i]));
+			if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], ui.RowText[i]));
 		}
 		ui.Dirty = false;
 		rtrn llsLines(ui);
@@ -949,7 +919,7 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 		ui.Selected = (llc::u2_t)-1;
 		if_fail_fe(llsDetailClear(ui));
 		if_fail_fe(lcpToolsAvailable(ui.Query, ui.Detail));
-		for(llc::cid_t row : ui.Rows) { if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, row, {})); }
+		for(llc::cid_t row : ui.Rows) { if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, row, {})); }
 		ui.Dirty = false;
 		rtrn llsLines(ui);
 	}
@@ -994,7 +964,7 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 	cnst llc::u2_t rows = ui.Rows.size();
 	if(ui.ListOffset >= ui.Matches.size()) ui.ListOffset = 0;
 	for(llc::u2_t i = 0; i < rows; ++i) {
-		if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], {}));
+		if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], {}));
 		if_fail_fe(ui.RowText[i].clear());
 		if(i + ui.ListOffset >= ui.Matches.size()) continue;
 		cnst llc::u2_t selected = ui.Matches[i + ui.ListOffset];
@@ -1010,7 +980,7 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 				if_fail_fe(llc::append_strings(ui.RowText[i], job.Id, "  ", job.State, "  PID ", llc::str(job.PID)));
 			}
 		}
-		if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], ui.RowText[i]));
+		if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], ui.RowText[i]));
 	}
 	ui.Dirty = false;
 	rtrn llsLines(ui);
@@ -1130,7 +1100,7 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 	}
 	bool doubleClick = false;
 	if_fail_fe(llsDoubleClick(window.EventQueue, doubleClick));
-	if_fail_fe(llsViewportsUpdate(ui, doubleClick));
+	if_fail_fe(llsViewportsUpdate(ui));
 	if_fail_fe(llsToolbarUpdate(app));
 	if_fail_fe(llsRootUpdate(ui, ui.Processes, {320, 240}, llsProcessLayout));
 	if_fail_fe(llsRootUpdate(ui, ui.Services, {320, 240}, llsServiceLayout));
@@ -1205,7 +1175,7 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 			break;
 		}
 	if_fail_fe(ui.Processable.clear());
-	if_fail_fe(llc::guiGetProcessableControls(gui, ui.Processable));
+	if_fail_fe(llc::controlActions(gui.Controls, ui.Processable));
 	if(gui.Controls.IsAction(ui.Input.IdText)) ui.ConsoleFocused = false;
 	if(gui.Controls.IsAction(ui.ConsoleInput.IdText)) ui.ConsoleFocused = true;
 	cnst llc::err_t input = ui.ConsoleFocused
