@@ -17,7 +17,7 @@ llc::err_t llsControl(llc::SGUI & gui, llc::cid_t & id, llc::vcst_t text, cnst S
 	auto & draw = gui.Controls.Draw[id];
 	draw.NoBorder = draw.NoClient = label;
 	if_fail_fe(llsControlPalette(gui, id));
-	rtrn llc::controlTextSet(gui, id, text);
+	rtrn llc::controlTextSet(gui.Controls, id, text);
 }
 
 llc::err_t llsControlPool(llc::SGUI & gui, llc::acid & ids, llc::u2_t count, cnst SGUIFamily & family, bool label, llc::cid_t parent) {

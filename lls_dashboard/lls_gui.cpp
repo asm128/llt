@@ -36,7 +36,7 @@ sttc llc::err_t llsControl(llc::SGUI & gui, llc::cid_t & id, llc::vcst_t text, b
 
 sttc llc::err_t llsPlace(llc::SGUI & gui, llc::cid_t id, llc::s1_t x, llc::s1_t y, llc::s1_t w, llc::s1_t h) {
 	gui.Controls.Placement[id].Area = {{x, y}, {w, h}};
-	rtrn llc::controlMetricsInvalidate(gui, id);
+	rtrn llc::controlMetricsInvalidate(gui.Controls,  id);
 }
 
 tplt<tpnm TEnum>
@@ -53,7 +53,7 @@ sttc llc::err_t llsToolbarListCreate(SLLSGUI & ui, llc::cid_t & root, cnst llc::
 		gui.Controls.Placement[id].Border = {2, 2, 2, 2};
 		gui.Controls.Placement[id].Margin = {1, 1, 1, 1};
 		gui.Controls.Text[id].FontSelected = font;
-		if_fail_fe(llc::controlTextSet(gui, id, llc::get_value_descv((TEnum)i)));
+		if_fail_fe(llc::controlTextSet(gui.Controls, id, llc::get_value_descv((TEnum)i)));
 	}
 	rtrn 0;
 }
@@ -82,10 +82,10 @@ sttc llc::err_t llsRootCreate(SLLSGUI & ui, llc::cid_t & root, llc::vcst_t title
 	cnst llc::cid_t closeId = llsChild(gui, root, LLS_VIEWPORT_Close);
 	cnst llc::cid_t targetId = llsChild(gui, root, LLS_VIEWPORT_Target);
 	cnst llc::cid_t resizeId = llsChild(gui, root, LLS_VIEWPORT_Resize);
-	if_fail_fe(llc::controlTextSet(gui, titleId, title));
-	if_fail_fe(llc::controlTextSet(gui, closeId, "X"));
-	if_fail_fe(llc::controlTextSet(gui, targetId, {}));
-	if_fail_fe(llc::controlTextSet(gui, resizeId, "+"));
+	if_fail_fe(llc::controlTextSet(gui.Controls, titleId, title));
+	if_fail_fe(llc::controlTextSet(gui.Controls, closeId, "X"));
+	if_fail_fe(llc::controlTextSet(gui.Controls, targetId, {}));
+	if_fail_fe(llc::controlTextSet(gui.Controls, resizeId, "+"));
 	gui.Controls.Text[titleId].FontSelected = 7;
 	gui.Controls.Text[closeId].FontSelected = 7;
 	gui.Controls.Text[resizeId].FontSelected = 7;
@@ -153,7 +153,7 @@ sttc llc::err_t llsConsoleRowsRefresh(SLLSGUI & ui) {
 		llc::vcst_t text = ui.ConsoleLines[first + row];
 		cnst llc::u2_t columns = llc::guiViewportTextColumns(gui, id);
 		if_fail_fe(text.slice(text, 0, llc::min(text.size(), columns)));
-		if_fail_fe(llc::controlTextSet(gui, id, text));
+		if_fail_fe(llc::controlTextSet(gui.Controls, id, text));
 	}
 	rtrn 0;
 }
@@ -333,10 +333,10 @@ sttc llc::err_t llsRootArrange(SLLSGUI & ui) {
 	cnst llc::s1_t processWidth = (llc::s1_t)(available * 3 / 5);
 	gui.Controls.Placement[ui.Processes].Area = {{18, contentTop}, {processWidth, contentHeight}};
 	gui.Controls.Placement[ui.Services].Area = {{(llc::s1_t)(30 + processWidth), contentTop}, {(llc::s1_t)(available - processWidth), contentHeight}};
-	if_fail_fe(llc::controlMetricsInvalidate(gui, ui.Toolbar));
-	if_fail_fe(llc::controlMetricsInvalidate(gui, ui.SessionToolbar));
-	if_fail_fe(llc::controlMetricsInvalidate(gui, ui.Processes));
-	if_fail_fe(llc::controlMetricsInvalidate(gui, ui.Services));
+	if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  ui.Toolbar));
+	if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  ui.SessionToolbar));
+	if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  ui.Processes));
+	if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  ui.Services));
 	if_fail_fe(llsProcessLayout(gui, ui.Processes));
 	rtrn llsServiceLayout(gui, ui.Services);
 }
@@ -344,8 +344,8 @@ sttc llc::err_t llsRootArrange(SLLSGUI & ui) {
 sttc llc::err_t llsRootActivate(SLLSGUI & ui, llc::cid_t root) {
 	auto & gui = *ui.Framework.GUI;
 	gui.Controls.SetHidden(root, false);
-	if_fail_fe(llc::controlSetParent(gui, root, llc::CID_INVALID));
-	rtrn llc::controlSetParent(gui, root, ui.Host);
+	if_fail_fe(llc::controlSetParent(gui.Controls,  root, llc::CID_INVALID));
+	rtrn llc::controlSetParent(gui.Controls,  root, ui.Host);
 }
 
 using TLLSRootLayout = llc::err_t (*)(llc::SGUI &, llc::cid_t);
@@ -362,14 +362,14 @@ sttc llc::err_t llsRootUpdate(SLLSGUI & ui, llc::cid_t root, cnst llc::n2s1_t & 
 	if(gui.Controls.IsAction(close)) { gui.Controls.SetHidden(root, true); rtrn 0; }
 	if(gui.Controls.IsPressed(title) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
 		gui.Controls.Placement[root].Area.Offset += {(llc::s1_t)input.MouseCurrent.Deltas.x, (llc::s1_t)input.MouseCurrent.Deltas.y};
-		if_fail_fe(llc::controlMetricsInvalidate(gui, root));
+		if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  root));
 	}
 	if(gui.Controls.IsPressed(resize) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
 		auto & size = gui.Controls.Placement[root].Area.Size;
 		size.x = llc::max(minimum.x, (llc::s1_t)(size.x + input.MouseCurrent.Deltas.x));
 		size.y = llc::max(minimum.y, (llc::s1_t)(size.y + input.MouseCurrent.Deltas.y));
 		if_fail_fe(layout(gui, root));
-		if_fail_fe(llc::controlMetricsInvalidate(gui, root));
+		if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  root));
 	}
 	rtrn 0;
 }
@@ -416,7 +416,7 @@ sttc llc::err_t llsViewportCreate(SLLSGUI & ui, LLS_GUI_VIEWPORT index, llc::vcs
 	};
 	gui.Controls.Placement[idClient].Border = {1, 1, 1, 1};
 	viewport.UnfoldedSize = area.Size;
-	rtrn llc::controlMetricsInvalidate(gui, viewport.IdControl);
+	rtrn llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl);
 }
 
 sttc llc::err_t llsViewportPlace(SLLSGUI & ui, LLS_GUI_VIEWPORT index, cnst llc::rect2s1_t & area) {
@@ -428,7 +428,7 @@ sttc llc::err_t llsViewportPlace(SLLSGUI & ui, LLS_GUI_VIEWPORT index, cnst llc:
 		(llc::s1_t)(area.Size.y > 32 ? area.Size.y - 32 : 1),
 	};
 	viewport.UnfoldedSize = area.Size;
-	rtrn llc::controlMetricsInvalidate(gui, viewport.IdControl);
+	rtrn llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl);
 }
 
 sttc llc::err_t llsViewportArrange(SLLSGUI & ui) {
@@ -515,7 +515,7 @@ sttc llc::err_t llsLayout(SLLSGUI & ui) {
 	auto & keyboard = gui.Controls.Placement[ui.Input.VirtualKeyboard.IdRoot];
 	keyboard.Align = llc::ALIGN_TOP_LEFT;
 	keyboard.Area.Offset = {0, 34};
-	if_fail_fe(llc::controlMetricsInvalidate(gui, ui.Input.VirtualKeyboard.IdRoot));
+	if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  ui.Input.VirtualKeyboard.IdRoot));
 	gui.Controls.SetHidden(ui.Input.VirtualKeyboard.IdRoot, !ui.ShowKeyboard);
 	cnst llc::s1_t workspaceTop = ui.Tab == 4 ? 204 : 174;
 	cnst llc::s1_t workspaceBottom = (llc::s1_t)(workspaceSize.y - 36 - (ui.ShowKeyboard ? 230 : 0));
@@ -551,7 +551,7 @@ sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui, bool doubleClick) {
 		if(gui.Controls.IsAction(close)) gui.Controls.SetHidden(viewport.IdControl, true);
 		if(gui.Controls.IsPressed(title) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
 			gui.Controls.Placement[viewport.IdControl].Area.Offset += {(llc::s1_t)input.MouseCurrent.Deltas.x, (llc::s1_t)input.MouseCurrent.Deltas.y};
-			if_fail_fe(llc::controlMetricsInvalidate(gui, viewport.IdControl));
+			if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl));
 		}
 		if(!viewport.Folded && gui.Controls.IsPressed(resize) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
 			auto & root = gui.Controls.Placement[viewport.IdControl];
@@ -563,7 +563,7 @@ sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui, bool doubleClick) {
 			client.Area.Size.y += root.Area.Size.y - previous.y;
 			viewport.UnfoldedSize = root.Area.Size;
 			resized = true;
-			if_fail_fe(llc::controlMetricsInvalidate(gui, viewport.IdControl));
+			if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl));
 		}
 		if(gui.Controls.IsHovered(title)) hovered = i;
 	}
@@ -594,11 +594,11 @@ sttc llc::err_t llsExplorerCreate(SLLSGUI & ui, llc::vcst_t path) {
 	gui.Controls.Draw[summaryId].NoBorder = gui.Controls.Draw[summaryId].NoClient = true;
 	gui.Controls.Text[pathId].Align = llc::ALIGN_CENTER_LEFT;
 	gui.Controls.Text[summaryId].Align = llc::ALIGN_TOP_LEFT;
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, target, EXPLORER_VIEWPORT_Previous), "< Page"));
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, target, EXPLORER_VIEWPORT_Next), "Page >"));
-	if_fail_fe(llc::controlTextSet(gui, summaryId, "Click: expand. Double-click: new Explorer / launch."));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, target, EXPLORER_VIEWPORT_Previous), "< Page"));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, target, EXPLORER_VIEWPORT_Next), "Page >"));
+	if_fail_fe(llc::controlTextSet(gui.Controls, summaryId, "Click: expand. Double-click: new Explorer / launch."));
 	if_fail_fe(llsExplorerLayout(gui, root));
-	if_fail_fe(llc::controlMetricsInvalidate(gui, root));
+	if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  root));
 	rtrn llsRootActivate(ui, root);
 }
 
@@ -668,13 +668,13 @@ sttc llc::err_t llsHelpCreate(SLLSGUI & ui) {
 		gui.Controls.Draw[id].NoBorder = gui.Controls.Draw[id].NoClient = true;
 		gui.Controls.Text[id].Align = llc::ALIGN_CENTER_LEFT;
 	}
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, target, HELP_VIEWPORT_TopicPrevious), "< Topics"));
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, target, HELP_VIEWPORT_TopicNext), "Topics >"));
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, target, HELP_VIEWPORT_PagePrevious), "< Page"));
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, target, HELP_VIEWPORT_PageNext), "Page >"));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, target, HELP_VIEWPORT_TopicPrevious), "< Topics"));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, target, HELP_VIEWPORT_TopicNext), "Topics >"));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, target, HELP_VIEWPORT_PagePrevious), "< Page"));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, target, HELP_VIEWPORT_PageNext), "Page >"));
 	if_fail_fe(llsHelpLayout(gui, ui.Help));
 	if(ui.Paths.size()) { if_fail_fe(llsHelpSelect(ui, 0)); }
-	if_fail_fe(llc::controlMetricsInvalidate(gui, ui.Help));
+	if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  ui.Help));
 	rtrn llsRootActivate(ui, ui.Help);
 }
 
@@ -751,7 +751,7 @@ sttc llc::err_t llsExplorerTextAttach(SLLSGUI & ui) {
 		SExplorer & explorer = ui.ExplorerState[root];
 		llc::u2_t & offset = ui.ExplorerOffset[root];
 		if(offset >= explorer.Rows.size()) offset = 0;
-		if_fail_fe(llc::controlTextSet(gui, llsChild(gui, target, EXPLORER_VIEWPORT_Path), explorer.SelectedPath));
+		if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, target, EXPLORER_VIEWPORT_Path), explorer.SelectedPath));
 		for(llc::u2_t row = 0; row < LLS_EXPLORER_ROWS; ++row) {
 			cnst llc::cid_t rowId = llsExplorerRow(gui, root, row);
 			cnst llc::u2_t entry = offset + row;
@@ -761,7 +761,7 @@ sttc llc::err_t llsExplorerTextAttach(SLLSGUI & ui) {
 			if_fail_fe(ui.ExplorerText[root][row].clear());
 			if(!visible) continue;
 			if_fail_fe(llsExplorerLabel(explorer, entry, ui.ExplorerText[root][row]));
-			if_fail_fe(llc::controlTextSet(gui, rowId, ui.ExplorerText[root][row]));
+			if_fail_fe(llc::controlTextSet(gui.Controls, rowId, ui.ExplorerText[root][row]));
 		}
 		gui.Controls.SetDisabled(llsChild(gui, target, EXPLORER_VIEWPORT_Previous), offset == 0);
 		gui.Controls.SetDisabled(llsChild(gui, target, EXPLORER_VIEWPORT_Next), offset + LLS_EXPLORER_ROWS >= explorer.Rows.size());
@@ -773,9 +773,9 @@ sttc llc::err_t llsExplorerTextDetach(SLLSGUI & ui) {
 	auto & gui = *ui.Framework.GUI;
 	for(cnst llc::cid_t root : ui.Explorers) {
 		cnst llc::cid_t target = llsChild(gui, root, LLS_VIEWPORT_Target);
-		if_fail_fe(llc::controlTextSet(gui, llsChild(gui, target, EXPLORER_VIEWPORT_Path), {}));
+		if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, target, EXPLORER_VIEWPORT_Path), {}));
 		for(llc::u2_t row = 0; row < LLS_EXPLORER_ROWS; ++row)
-			if_fail_fe(llc::controlTextSet(gui, llsExplorerRow(gui, root, row), {}));
+			if_fail_fe(llc::controlTextSet(gui.Controls, llsExplorerRow(gui, root, row), {}));
 	}
 	rtrn 0;
 }
@@ -792,14 +792,14 @@ sttc llc::err_t llsHelpTextAttach(SLLSGUI & ui) {
 		cnst bool visible = topic < ui.Paths.size();
 		gui.Controls.SetHidden(id, !visible);
 		gui.Controls.SetSelected(id, visible && topic == ui.HelpSelected);
-		if(visible) { if_fail_fe(llc::controlTextSet(gui, id, ui.Paths[topic].size() ? ui.Paths[topic] : llc::vcst_t{"Help / index"})); }
+		if(visible) { if_fail_fe(llc::controlTextSet(gui.Controls, id, ui.Paths[topic].size() ? ui.Paths[topic] : llc::vcst_t{"Help / index"})); }
 	}
 	for(llc::u2_t row = 0; row < LLS_HELP_LINES; ++row) {
 		cnst llc::cid_t id = llsHelpLine(gui, ui.Help, row);
 		cnst llc::u2_t line = ui.HelpLineOffset + row;
 		cnst bool visible = line < ui.HelpLines.size();
 		gui.Controls.SetHidden(id, !visible);
-		if(visible) { if_fail_fe(llc::controlTextSet(gui, id, ui.HelpLines[line])); }
+		if(visible) { if_fail_fe(llc::controlTextSet(gui.Controls, id, ui.HelpLines[line])); }
 	}
 	gui.Controls.SetDisabled(llsChild(gui, target, HELP_VIEWPORT_TopicPrevious), ui.HelpTopicOffset == 0);
 	gui.Controls.SetDisabled(llsChild(gui, target, HELP_VIEWPORT_TopicNext), ui.HelpTopicOffset + LLS_HELP_TOPICS >= ui.Paths.size());
@@ -812,9 +812,9 @@ sttc llc::err_t llsHelpTextDetach(SLLSGUI & ui) {
 	if(ui.Help == llc::CID_INVALID) rtrn 0;
 	auto & gui = *ui.Framework.GUI;
 	for(llc::u2_t row = 0; row < LLS_HELP_TOPICS; ++row)
-		if_fail_fe(llc::controlTextSet(gui, llsHelpTopic(gui, ui.Help, row), {}));
+		if_fail_fe(llc::controlTextSet(gui.Controls, llsHelpTopic(gui, ui.Help, row), {}));
 	for(llc::u2_t row = 0; row < LLS_HELP_LINES; ++row)
-		if_fail_fe(llc::controlTextSet(gui, llsHelpLine(gui, ui.Help, row), {}));
+		if_fail_fe(llc::controlTextSet(gui.Controls, llsHelpLine(gui, ui.Help, row), {}));
 	rtrn 0;
 }
 
@@ -831,26 +831,26 @@ sttc llc::err_t llsFeatureTextAttach(SApplication & app) {
 		gui.Controls.SetHidden(id, false);
 		llc::vcst_t text = job.Id;
 		if(!text.size()) text = job.Summary;
-		if_fail_fe(llc::controlTextSet(gui, id, text));
+		if_fail_fe(llc::controlTextSet(gui.Controls, id, text));
 	}
 	if(!row) {
 		cnst llc::cid_t id = gui.Controls.Children[processTarget][row++];
 		gui.Controls.SetHidden(id, false);
-		if_fail_fe(llc::controlTextSet(gui, id, "No active broker processes"));
+		if_fail_fe(llc::controlTextSet(gui.Controls, id, "No active broker processes"));
 	}
 	for(; row < llc::get_value_count<PROCESS_VIEWPORT>(); ++row) {
 		cnst llc::cid_t id = gui.Controls.Children[processTarget][row];
 		gui.Controls.SetHidden(id, true);
-		if_fail_fe(llc::controlTextSet(gui, id, {}));
+		if_fail_fe(llc::controlTextSet(gui.Controls, id, {}));
 	}
 	cnst llc::cid_t serviceTarget = llsChild(gui, ui.Services, LLS_VIEWPORT_Target);
 	llc::vcst_t identity = app.ServiceIdentity, response = app.ServiceResponse;
 	if(!identity.size()) identity = "Not reported";
 	if(!response.size()) response = "No pending service operation";
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ServiceValue   ), app.Service));
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ConnectionValue), app.Connection));
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_IdentityValue  ), identity));
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ResponseValue  ), response));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ServiceValue   ), app.Service));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ConnectionValue), app.Connection));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_IdentityValue  ), identity));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ResponseValue  ), response));
 	if_fail_fe(llsExplorerTextAttach(ui));
 	rtrn llsHelpTextAttach(ui);
 }
@@ -860,12 +860,12 @@ sttc llc::err_t llsFeatureTextDetach(SLLSGUI & ui) {
 	if_fail_fe(llsHelpTextDetach(ui));
 	if_fail_fe(llsExplorerTextDetach(ui));
 	cnst llc::cid_t processTarget = llsChild(gui, ui.Processes, LLS_VIEWPORT_Target);
-	for(llc::cid_t id : gui.Controls.Children[processTarget]) if_fail_fe(llc::controlTextSet(gui, id, {}));
+	for(llc::cid_t id : gui.Controls.Children[processTarget]) if_fail_fe(llc::controlTextSet(gui.Controls, id, {}));
 	cnst llc::cid_t serviceTarget = llsChild(gui, ui.Services, LLS_VIEWPORT_Target);
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ServiceValue   ), {}));
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ConnectionValue), {}));
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_IdentityValue  ), {}));
-	rtrn llc::controlTextSet(gui, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ResponseValue), {});
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ServiceValue   ), {}));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ConnectionValue), {}));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_IdentityValue  ), {}));
+	rtrn llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_ResponseValue), {});
 }
 
 sttc llc::err_t llsSessionView(SApplication & app) {
@@ -1081,8 +1081,8 @@ llc::err_t llsGUISetup(SApplication & app) {
 	if_fail_fe(llsConsoleLayout(gui, ui.Console));
 	if_fail_fe(llsConsoleWrite(ui, "Console ready. Commands: cd PATH, help, pwd, clear."));
 	cnst llc::cid_t serviceTarget = llsChild(gui, ui.Services, LLS_VIEWPORT_Target);
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_Stop), "Stop service"));
-	if_fail_fe(llc::controlTextSet(gui, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_Restart), "Restart service"));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_Stop), "Stop service"));
+	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_Restart), "Restart service"));
 	cnst llc::cid_t sessionClient = ui.Viewports[LLS_GUI_VIEWPORT_SESSION].IdControls[llc::VIEWPORT_CONTROL_TARGET];
 	cnst llc::cid_t workspaceClient = ui.Viewports[LLS_GUI_VIEWPORT_WORKSPACE].IdControls[llc::VIEWPORT_CONTROL_TARGET];
 	cnst llc::cid_t inspectorClient = ui.Viewports[LLS_GUI_VIEWPORT_INSPECTOR].IdControls[llc::VIEWPORT_CONTROL_TARGET];
@@ -1090,7 +1090,7 @@ llc::err_t llsGUISetup(SApplication & app) {
 	if_fail_fe(llsControl(gui, ui.Statistics, "", true, sessionClient));
 	if_fail_fe(llsControl(gui, ui.Hint, "Type to filter. Select a result to inspect. Enter opens the first match. Mouse wheel scrolls details.", true));
 	if_fail_fe(llsControlPool(gui, ui.Tabs, ui.TabText.size(), ui.Family, false, workspaceClient));
-	for(llc::u2_t i = 0; i < ui.Tabs.size(); ++i) { if_fail_fe(llc::controlTextSet(gui, ui.Tabs[i], ui.TabText[i])); }
+	for(llc::u2_t i = 0; i < ui.Tabs.size(); ++i) { if_fail_fe(llc::controlTextSet(gui.Controls, ui.Tabs[i], ui.TabText[i])); }
 	if_fail_fe(llsControl(gui, ui.Benchmark, "Benchmark", false, inspectorClient));
 	if_fail_fe(llsControl(gui, ui.Keyboard, "Keyboard", false, workspaceClient));
 	if_fail_fe(llsControl(gui, ui.OpenPath, "Open path", false, workspaceClient));
@@ -1181,7 +1181,7 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 	gui.Controls.SetHidden(ui.Benchmark, ui.Tab != 7);
 	if(gui.Controls.IsAction(ui.Benchmark)) ui.BenchmarkLeft = 100;
 	if(gui.Controls.IsAction(ui.Keyboard)) { ui.ShowKeyboard = !ui.ShowKeyboard; ui.LastSize = {}; }
-	if_fail_fe(llc::controlTextSet(gui, ui.OpenPath, ui.Tab == 8 ? llc::vcst_t{"Send JSON"} : llc::vcst_t{"Open path"}));
+	if_fail_fe(llc::controlTextSet(gui.Controls, ui.OpenPath, ui.Tab == 8 ? llc::vcst_t{"Send JSON"} : llc::vcst_t{"Open path"}));
 	for(llc::u2_t tab = 0; tab < ui.Tabs.size(); ++tab) {
 		if(gui.Controls.IsAction(ui.Tabs[tab])) {
 			ui.Tab = ui.TabValues[tab];
@@ -1290,7 +1290,7 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 	if(gui.Controls.IsAction(ui.PageNext) || window.Input->MouseCurrent.Deltas.z < 0)
 		if(ui.LineOffset + ui.VisibleLines < ui.DetailLines.size()) ui.LineOffset += ui.VisibleLines;
 	if(ui.LastSize != window.Size) { if_fail_fe(llsLayout(ui)); ui.Dirty = true; }
-	if_fail_fe(llc::controlTextSet(gui, ui.Hint, ui.Tab == 8
+	if_fail_fe(llc::controlTextSet(gui.Controls, ui.Hint, ui.Tab == 8
 		? llc::vcst_t{"Choose a template to load it. Edit the JSON if needed; Enter or Send JSON sends it."}
 		: ui.Tab == 4
 		? llc::vcst_t{"PATH (not search): click folders to expand; double-click lls.exe or lrt.exe to start LLS."}
@@ -1310,7 +1310,7 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 		if(i) { if_fail_fe(llc::pathFilename(name, name)); }
 		cnst llc::s1_t width = (llc::s1_t)llc::min(220U, 20U + name.size() * 8);
 		gui.Controls.SetHidden(ui.Breadcrumbs[i], crumbX + width > workspaceWidth - 10);
-		if_fail_fe(llc::controlTextSet(gui, ui.Breadcrumbs[i], name));
+		if_fail_fe(llc::controlTextSet(gui.Controls, ui.Breadcrumbs[i], name));
 		if_fail_fe(llsPlace(gui, ui.Breadcrumbs[i], crumbX, 174, width, 26));
 		crumbX += width + 6;
 	}
@@ -1327,7 +1327,7 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 			for(llc::vcst_t path : ui.DetailPaths) linked |= line.begin() < path.end() && path.begin() < line.end();
 			for(llc::u2_t state = 0; state < llc::GUI_CONTROL_PALETTE_COUNT; ++state)
 				gui.Controls.Draw[ui.Lines[i]].Palettes[state] = (llc::s1_t)(state + (linked ? llc::GUI_CONTROL_PALETTE_COUNT : 0));
-			if_fail_fe(llc::controlTextSet(gui, ui.Lines[i], line));
+			if_fail_fe(llc::controlTextSet(gui.Controls, ui.Lines[i], line));
 		}
 	}
 	{
