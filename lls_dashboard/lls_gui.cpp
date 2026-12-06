@@ -6,7 +6,7 @@
 #include <limits.h>
 #include "llc_chrono.h"
 #include "llc_event_input.h"
-#include "llc_runtime_module.h"
+#include "llc_framework_module.h"
 #include "llc_gui_control_list.h"
 #include "llc_args.h"
 #include "llc_path.h"
@@ -384,7 +384,7 @@ sttc llc::err_t llsDoubleClick(cnst llc::TQueueSystemEvent & events, bool & doub
 	doubleClick = false;
 	for(llc::u2_t iEvent = 0; iEvent < events.size(); ++iEvent) {
 		cnst llc::pobj<llc::SEventSystem> & eventSystem = events[iEvent];
-		if(!eventSystem.get_ref() || eventSystem->Type != llc::SYSTEM_EVENT_Mouse) continue;
+		if(!eventSystem.get_ref() || eventSystem->Type != llc::EVENT_SYSTEM_Mouse) continue;
 		llc::SEView<llc::EVENT_MOUSE> eventMouse = {};
 		if_fail_fe(eventSystem->ExtractChild(eventMouse));
 		if(eventMouse.Type != llc::EVENT_MOUSE_DoubleClick) continue;
