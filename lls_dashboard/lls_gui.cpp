@@ -26,7 +26,7 @@ sttc llc::err_t llsEnumCreate(llc::SGUI & gui, llc::cid_t root, cnst llc::n2u1_t
 	if_fail_fe(llc::guiCreateControlList<TEnum>(gui, root, size, {}, controlAlign, textAlign, created));
 	if_true_fef(created.size() != llc::get_value_count<TEnum>(), "Created:%u. Reflected:%u.", created.size(), llc::get_value_count<TEnum>());
 	if_true_fef(gui.Controls.Children[root].size() != llc::get_value_count<TEnum>(), "Root:%i. Children:%u. Reflected:%u.", root, gui.Controls.Children[root].size(), llc::get_value_count<TEnum>());
-	for(cnst llc::cid_t id : created) if_fail_fe(llsControlPalette(gui, id));
+	for(cnst llc::cid_t id : created) llc::controlColorsSampleApply(gui.Controls, id, 0);
 	rtrn 0;
 }
 
@@ -43,7 +43,7 @@ tplt<tpnm TEnum>
 sttc llc::err_t llsToolbarListCreate(SLLSGUI & ui, llc::cid_t & root, cnst llc::n2u1_t & buttonSize, llc::u0_t font) {
 	auto & gui = *ui.Framework.GUI;
 	if_fail_fe(root = llc::controlCreateChild(gui, ui.Host));
-	if_fail_fe(llsControlPalette(gui, root));
+	llc::controlColorsSampleApply(gui.Controls, root, 0);
 	gui.Controls.Draw[root].NoBorder = true;
 	gui.Controls.Draw[root].NoClient = true;
 	if_fail_fe(llsEnumCreate<TEnum>(gui, root, buttonSize, llc::ALIGN_TOP_LEFT, llc::ALIGN_CENTER));
@@ -73,7 +73,7 @@ tplt<tpnm TContent>
 sttc llc::err_t llsRootCreate(SLLSGUI & ui, llc::cid_t & root, llc::vcst_t title, cnst llc::rect2s1_t & area, cnst llc::n2s1_t & minimum) {
 	auto & gui = *ui.Framework.GUI;
 	if_fail_fe(root = llc::controlCreateChild(gui, ui.Host));
-	if_fail_fe(llsControlPalette(gui, root));
+	llc::controlColorsSampleApply(gui.Controls, root, 0);
 	gui.Controls.Placement[root].Area = area;
 	gui.Controls.Placement[root].Border = {3, 3, 3, 3};
 	gui.Controls.Placement[root].Margin = {1, 1, 1, 1};
@@ -1292,8 +1292,7 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 			cnst auto line = ui.DetailLines[i + ui.LineOffset];
 			bool linked = false;
 			for(llc::vcst_t path : ui.DetailPaths) linked |= line.begin() < path.end() && path.begin() < line.end();
-			for(llc::u2_t state = 0; state < llc::GUI_CONTROL_PALETTE_COUNT; ++state)
-				gui.Controls.Draw[ui.Lines[i]].Palettes[state] = (llc::s1_t)(state + (linked ? llc::GUI_CONTROL_PALETTE_COUNT : 0));
+			llc::controlColorsSampleApply(gui.Controls, ui.Lines[i], linked ? 1 : 0);
 			if_fail_fe(llc::controlTextSet(gui.Controls, ui.Lines[i], line));
 		}
 	}
