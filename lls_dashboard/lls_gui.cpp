@@ -570,7 +570,6 @@ sttc llc::err_t llsExplorerUpdate(SApplication & app, bool doubleClick) {
 			cnst llc::cid_t rowId = llsExplorerRow(gui, target, row);
 			cnst bool activated = gui.Controls.IsAction(rowId) || (doubleClick && gui.Controls.IsHovered(rowId));
 			if(!activated || offset + row >= explorer.Rows.size()) continue;
-			if_fail_fe(llsRootActivate(ui, viewport));
 			if_fail_fe(llsExplorerSelect(explorer, offset + row));
 			if(offset >= explorer.Rows.size()) offset = 0;
 			if(doubleClick && gui.Controls.IsHovered(rowId) && explorer.SelectedPath.size()) {
@@ -648,7 +647,6 @@ sttc llc::err_t llsHelpUpdate(SLLSGUI & ui) {
 		cnst llc::u2_t topic = ui.HelpTopicOffset + row;
 		cnst llc::cid_t id = llsHelpTopic(gui, target, row);
 		if(topic >= ui.Paths.size() || !gui.Controls.IsAction(id)) continue;
-		if_fail_fe(llsRootActivate(ui, ui.Help));
 		if_fail_fe(llsHelpSelect(ui, topic));
 		break;
 	}
