@@ -29,7 +29,7 @@ llc::err_t llsSurfaceDraw(SLLSGUISurface & surface, llc::SGUI & parent, llc::cid
 	if(llc::controlHidden(parent, client)) rtrn 0;
 	if_fail_fe(surface.Target.View.fill(llc::bgra{25, 20, 17, 255}));
 	if_fail_fe(llc::guiDraw(surface.GUI, surface.Target.View));
-	parent.Controls.Images[client].Image = surface.Target.View;
+	parent.Controls.Views[client] = surface.Target.View;
 	parent.Controls.Images[client].ImageAlign = llc::ALIGN_TOP_LEFT;
 	rtrn 0;
 }

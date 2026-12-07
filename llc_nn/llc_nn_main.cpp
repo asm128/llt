@@ -256,29 +256,6 @@ sttc llc::err_t sampleSliderUpdate(SSampleSlider & slider, ::llc::SGUI & gui, cn
 }
 
 
-sttc llc::err_t sampleGUIViewportDoubleClick(cnst ::llc::TQueueSystemEvent & events, bool & doubleClick) {
-	doubleClick = false;
-	for(::llc::u2_t iEvent = 0; iEvent < events.size(); ++iEvent) {
-		cnst ::llc::pobj<::llc::SEventSystem> & eventSystem = events[iEvent];
-		if(0 == eventSystem.get_ref() || eventSystem->Type != ::llc::EVENT_SYSTEM_Mouse)
-			continue;
-		::llc::SEView<::llc::EVENT_MOUSE> eventMouse = {};
-		if_fail_fe(eventSystem->ExtractChild(eventMouse));
-		if(eventMouse.Type != ::llc::EVENT_MOUSE_DoubleClick)
-			continue;
-		::llc::vcu0_t input = eventMouse.Data;
-		::llc::u0_t button = 0;
-		if_fail_fe(::llc::loadPOD(input, button));
-		if_true_fef(input.size(), "Unexpected mouse double-click payload tail:%u.", input.size());
-		if(0 == button)
-			doubleClick = true;
-	}
-	rtrn 0;
-}
-
-
-
-
 stxp ::llc::u2_t NN_PANES = 8; // Network window followed by its seven inspectors.
 stct SNNSession {
 	::llc::SNN Network;
@@ -350,11 +327,10 @@ sttc llc::err_t nnPlace(::llc::SGUI & gui, ::llc::cid_t id, int x, int y, int wi
 sttc llc::err_t nnViewportSize(SApplication & app, ::llc::u2_t index, int x, int y, int width, int height) {
 	auto & gui = *app.Framework.GUI;
 	auto & viewport = app.Viewports[index];
-	if_fail_fe(nnPlace(gui, viewport.IdControl, x, y, width, viewport.Folded ? 30 : height));
-	if(!viewport.Folded) {
-		if_fail_fe(nnPlace(gui, viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET], 0, 0, width - 8, height - 32));
-		viewport.UnfoldedSize = {(::llc::s1_t)width, (::llc::s1_t)height};
-	}
+	cnst auto target = viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET];
+	cnst bool folded = gui.Controls.IsHidden(target);
+	if_fail_fe(nnPlace(gui, viewport.IdControl, x, y, width, folded ? gui.Controls.Placement[viewport.IdControl].Area.Size.y : height));
+	if(!folded) if_fail_fe(nnPlace(gui, target, 0, 0, width - 8, height - 32));
 	rtrn 0;
 }
 
@@ -420,12 +396,15 @@ sttc llc::err_t nnWorkspaceLayout(SApplication & app, bool arrange) {
 	for(::llc::u2_t i = 0; i < app.Viewports.size(); ++i) {
 		auto & v = app.Viewports[i];
 		auto area = gui.Controls.Placement[v.IdControl].Area;
+		cnst auto target = v.IdControls[::llc::VIEWPORT_CONTROL_TARGET];
+		cnst bool folded = gui.Controls.IsHidden(target);
+		cnst int currentHeight = folded ? gui.Controls.Placement[target].Area.Size.y + ::llc::controlNCSpacing(gui.Controls.Placement[v.IdControl]).y + ::llc::controlNCSpacing(gui.Controls.Placement[target]).y : area.Size.y;
 		cnst int availableHeight = ::llc::max(120, height - app.WorkspaceTop - 12);
 		cnst int w = ::llc::min(width - 24, arrange ? (i % NN_PANES ? 530 : 740) : int(area.Size.x));
-		cnst int h = ::llc::min(availableHeight, arrange ? (i % NN_PANES ? 340 : 560) : int(v.UnfoldedSize.y));
+		cnst int h = ::llc::min(availableHeight, arrange ? (i % NN_PANES ? 340 : 560) : currentHeight);
 		cnst int x = arrange ? 12 + (i / NN_PANES) * 26 : area.Offset.x;
 		cnst int y = arrange ? app.WorkspaceTop + (i / NN_PANES) * 22 : area.Offset.y;
-		if_fail_fe(nnViewportSize(app, i, ::llc::max(12, ::llc::min(x, width - w - 12)), ::llc::max(int(app.WorkspaceTop), ::llc::min(y, height - (v.Folded ? 30 : h) - 12)), w, h));
+		if_fail_fe(nnViewportSize(app, i, ::llc::max(12, ::llc::min(x, width - w - 12)), ::llc::max(int(app.WorkspaceTop), ::llc::min(y, height - (folded ? area.Size.y : h) - 12)), w, h));
 	}
 	for(::llc::u2_t n = 0; n < ::llc::NN_COUNT; ++n) if_fail_fe(nnSessionLayout(app, n));
 	app.LastSize = app.Framework.RootWindow.Size;
@@ -443,7 +422,7 @@ sttc llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 	for(::llc::u2_t p = 0; p < NN_PANES; ++p)
 		gui.Controls.SetHidden(app.Viewports[n * NN_PANES + p].IdControl, !show || (p && !session.Open[p - 1]));
 	gui.Controls.SetSelected(app.Choices[n], show);
-	if(show) if_fail_fe(::llc::viewportActivate(gui, app.Desktop, app.Viewports, (::llc::u0_t)(n * NN_PANES)));
+	if(show) if_fail_fe(::llc::controlToFront(gui.Controls, app.Viewports[n * NN_PANES].IdControl));
 	rtrn 0;
 }
 
@@ -498,6 +477,7 @@ llc::err_t setup(SApplication & app) {
 			auto & viewport = app.Viewports[index];
 			if_fail_fe(::llc::viewportInitialize(gui, viewport));
 			if_fail_fe(::llc::controlSetParent(gui.Controls,  viewport.IdControl, app.Desktop));
+			gui.Controls.Constraints[viewport.IdControl].SizeMinMax.Min = p ? ::llc::n2s1_t{240, 200} : ::llc::n2s1_t{520, 460};
 			cnst auto name = ::llc::nnName(n);
 			cnst auto label = p ? (n == ::llc::NN_IMAGE ? imageTitles[p - 1] : p == 1 ? signals[n] : titles[p - 1]) : ::llc::vcst_t{"NETWORK"};
 			cnst auto length = ::llc::sprintf_s(app.Captions[index].Storage, "%.*s / %.*s", (int)name.size(), name.begin(), (int)label.size(), label.begin());
@@ -554,6 +534,7 @@ llc::err_t setup(SApplication & app) {
 	auto & logViewport = app.Viewports[NN_LOG_VIEW];
 	if_fail_fe(::llc::viewportInitialize(gui, logViewport));
 	if_fail_fe(::llc::controlSetParent(gui.Controls,  logViewport.IdControl, app.Desktop));
+	gui.Controls.Constraints[logViewport.IdControl].SizeMinMax.Min = {520, 460};
 	if_fail_fe(::llc::controlTextSet(gui.Controls, logViewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE], "DIAGNOSTICS / LOG - errors open here automatically"));
 	::sampleGUIControlThemeApply(gui, logViewport.IdControl, 1);
 	for(auto id : logViewport.IdControls) ::sampleGUIControlThemeApply(gui, id, 1);
@@ -649,7 +630,7 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 		auto & run = session.Network;
 		cnst auto root = app.Viewports[n * NN_PANES].IdControl;
 		if(gui.Controls.IsAction(app.Choices[n])) if_fail_fe(nnShowNetwork(app, n, gui.Controls.IsHidden(root)));
-		cnst bool visible = !gui.Controls.IsHidden(root) && !app.Viewports[n * NN_PANES].Folded;
+		cnst bool visible = !gui.Controls.IsHidden(root) && !gui.Controls.IsHidden(app.Viewports[n * NN_PANES].IdControls[::llc::VIEWPORT_CONTROL_TARGET]);
 		bool step = false;
 		if(visible) {
 			if_fail_fe(::sampleSliderUpdate(session.Speed, gui, *window.Input));
@@ -698,10 +679,7 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 				auto & viewport = app.Viewports[index];
 				gui.Controls.SetHidden(viewport.IdControl, !session.Open[p]);
 				gui.Controls.SetSelected(session.Inspectors[p], session.Open[p]);
-				if(session.Open[p]) {
-					if(viewport.Folded) if_fail_fe(::llc::viewportFold(gui, viewport));
-					if_fail_fe(::llc::viewportActivate(gui, app.Desktop, app.Viewports, (::llc::u0_t)index));
-				}
+				if(session.Open[p]) if_fail_fe(::llc::controlToFront(gui.Controls, viewport.IdControl));
 			}
 		}
 		if((session.Running || step) && run.Model.State && !run.Complete && !run.Error) {
@@ -736,16 +714,9 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 		if_fail_fe(length);
 		if_fail_fe(::llc::controlTextSet(gui.Controls, session.Status, {session.StatusText.Storage, (::llc::u2_t)length}));
 	}
-	bool doubleClick = false;
-	if_fail_fe(::sampleGUIViewportDoubleClick(window.EventQueue, doubleClick));
-	cnst auto scale = gui.Zoom.DPI * gui.Zoom.ZoomLevel;
-	cnst auto workspaceSize = window.Size.f3().GetScaled(1.0 / scale.x, 1.0 / scale.y).s2();
-	cnst auto delta = window.Input->MouseCurrent.Deltas.xy().f3().GetScaled(1.0 / scale.x, 1.0 / scale.y).s1();
 	for(::llc::u2_t i = 0; i < app.Viewports.size(); ++i) {
 		auto & v = app.Viewports[i];
 		if(gui.Controls.IsHidden(v.IdControl)) continue;
-		cnst auto title = v.IdControls[::llc::VIEWPORT_CONTROL_TITLE];
-		if(::llc::viewportIsPressed(gui, v)) if_fail_fe(::llc::viewportActivate(gui, app.Desktop, app.Viewports, (::llc::u0_t)i));
 		if(gui.Controls.IsAction(v.IdControls[::llc::VIEWPORT_CONTROL_CLOSE])) {
 			if(i == NN_LOG_VIEW) gui.Controls.SetHidden(v.IdControl, true);
 			else if(i % NN_PANES) {
@@ -754,21 +725,6 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 				gui.Controls.SetHidden(v.IdControl, true);
 			} else if_fail_fe(nnShowNetwork(app, i / NN_PANES, false));
 		}
-		auto area = gui.Controls.Placement[v.IdControl].Area;
-		if(gui.Controls.IsPressed(title) && (delta.x || delta.y)) {
-			area.Offset.x += delta.x;
-			area.Offset.y += delta.y;
-			area.Offset.x = (::llc::s1_t)::llc::max(0, ::llc::min(int(area.Offset.x), workspaceSize.x - 80));
-			area.Offset.y = (::llc::s1_t)::llc::max(int(app.WorkspaceTop), ::llc::min(int(area.Offset.y), workspaceSize.y - 30));
-			if_fail_fe(nnViewportSize(app, i, area.Offset.x, area.Offset.y, area.Size.x, v.UnfoldedSize.y));
-		}
-		if(!v.Folded && gui.Controls.IsPressed(v.IdControls[::llc::VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT]) && (delta.x || delta.y)) {
-			cnst int minWidth = i % NN_PANES ? 240 : 520, minHeight = i % NN_PANES ? 200 : 460;
-			cnst int width = ::llc::min(::llc::max(minWidth, int(area.Size.x) + delta.x), workspaceSize.x - area.Offset.x - 4);
-			cnst int height = ::llc::min(::llc::max(minHeight, int(area.Size.y) + delta.y), workspaceSize.y - area.Offset.y - 4);
-			if_fail_fe(nnViewportSize(app, i, area.Offset.x, area.Offset.y, width, height));
-		}
-		if(doubleClick && gui.Controls.IsHovered(title)) if_fail_fe(::llc::viewportFold(gui, v));
 	}
 	for(::llc::u2_t n = 0; n < ::llc::NN_COUNT; ++n) if_fail_fe(nnSessionLayout(app, n));
 	if_fail_fe(::llc::guiUpdateMetrics(gui, window.Size, false));
@@ -801,7 +757,7 @@ sttc llc::err_t nnHistory(SNNSession & session, ::llc::g8bgra target) {
 
 
 sttc llc::err_t nnImageSet(::llc::SGUI & gui, ::llc::cid_t id, ::llc::img8bgra & image) {
-	gui.Controls.Images[id].Image = image.View;
+	gui.Controls.Views[id] = image.View;
 	gui.Controls.Images[id].ImageAlign = ::llc::ALIGN_CENTER;
 	rtrn 0;
 }
@@ -831,7 +787,7 @@ llc::err_t draw(SApplication & app) {
 		for(::llc::u2_t p = 0; p < NN_PANES; ++p) {
 			cnst auto index = n * NN_PANES + p;
 			cnst auto & viewport = app.Viewports[index];
-			if(viewport.Folded || gui.Controls.IsHidden(viewport.IdControl)) continue;
+			if(gui.Controls.IsHidden(viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET]) || gui.Controls.IsHidden(viewport.IdControl)) continue;
 			cnst auto client = p ? viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET] : session.Preview;
 			cnst auto size = gui.Controls.Placement[client].Area.Size.u2();
 			auto & image = app.Images[index];
