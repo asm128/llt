@@ -801,7 +801,7 @@ sttc llc::err_t nnHistory(SNNSession & session, ::llc::g8bgra target) {
 
 
 sttc llc::err_t nnImageSet(::llc::SGUI & gui, ::llc::cid_t id, ::llc::img8bgra & image) {
-	gui.Controls.Images[id].Image = image.View;
+	gui.Controls.Views[id] = image.View;
 	gui.Controls.Images[id].ImageAlign = ::llc::ALIGN_CENTER;
 	rtrn 0;
 }
