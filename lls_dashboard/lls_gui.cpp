@@ -405,7 +405,7 @@ sttc llc::err_t llsViewportCreate(SLLSGUI & ui, LLS_GUI_VIEWPORT index, llc::vcs
 		(llc::s1_t)(area.Size.y > 32 ? area.Size.y - 32 : 1),
 	};
 	gui.Controls.Placement[idClient].Border = {1, 1, 1, 1};
-	gui.Controls.Constraints[viewport.IdControl].SizeMinMax.Min = index == LLS_GUI_VIEWPORT_SESSION ? llc::n2s1_t{620, 90} : index == LLS_GUI_VIEWPORT_WORKSPACE ? llc::n2s1_t{300, 300} : llc::n2s1_t{360, 300};
+	viewport.UnfoldedSize = area.Size;
 	rtrn llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl);
 }
 
@@ -417,6 +417,7 @@ sttc llc::err_t llsViewportPlace(SLLSGUI & ui, LLS_GUI_VIEWPORT index, cnst llc:
 		(llc::s1_t)(area.Size.x > 8 ? area.Size.x - 8 : 1),
 		(llc::s1_t)(area.Size.y > 32 ? area.Size.y - 32 : 1),
 	};
+	viewport.UnfoldedSize = area.Size;
 	rtrn llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl);
 }
 
@@ -525,16 +526,38 @@ sttc llc::err_t llsLayout(SLLSGUI & ui) {
 	rtrn llsLines(ui);
 }
 
-sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui) {
+sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui, bool doubleClick) {
 	auto & gui = *ui.Framework.GUI;
+	auto & input = *ui.Framework.RootWindow.Input;
+	llc::u2_t hovered = ui.Viewports.size();
 	bool resized = false;
+	cnst llc::n2s1_t minimums[LLS_GUI_VIEWPORT_COUNT] = {{620, 90}, {300, 300}, {360, 300}};
 	for(llc::u0_t i = 0; i < ui.Viewports.size(); ++i) {
 		auto & viewport = ui.Viewports[i];
+		cnst llc::cid_t title = viewport.IdControls[llc::VIEWPORT_CONTROL_TITLE];
 		cnst llc::cid_t close = viewport.IdControls[llc::VIEWPORT_CONTROL_CLOSE];
 		cnst llc::cid_t resize = viewport.IdControls[llc::VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT];
+		if(llc::viewportIsPressed(gui, viewport)) if_fail_fe(llc::viewportActivate(gui, ui.Host, ui.Viewports, i));
 		if(gui.Controls.IsAction(close)) gui.Controls.SetHidden(viewport.IdControl, true);
-		resized |= gui.Controls.IsDragging(resize);
+		if(gui.Controls.IsPressed(title) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
+			gui.Controls.Placement[viewport.IdControl].Area.Offset += {(llc::s1_t)input.MouseCurrent.Deltas.x, (llc::s1_t)input.MouseCurrent.Deltas.y};
+			if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl));
+		}
+		if(!viewport.Folded && gui.Controls.IsPressed(resize) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
+			auto & root = gui.Controls.Placement[viewport.IdControl];
+			auto & client = gui.Controls.Placement[viewport.IdControls[llc::VIEWPORT_CONTROL_TARGET]];
+			cnst llc::n2s1_t previous = root.Area.Size;
+			root.Area.Size.x = llc::max(minimums[i].x, (llc::s1_t)(root.Area.Size.x + input.MouseCurrent.Deltas.x));
+			root.Area.Size.y = llc::max(minimums[i].y, (llc::s1_t)(root.Area.Size.y + input.MouseCurrent.Deltas.y));
+			client.Area.Size.x += root.Area.Size.x - previous.x;
+			client.Area.Size.y += root.Area.Size.y - previous.y;
+			viewport.UnfoldedSize = root.Area.Size;
+			resized = true;
+			if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl));
+		}
+		if(gui.Controls.IsHovered(title)) hovered = i;
 	}
+	if(doubleClick && hovered < ui.Viewports.size()) if_fail_fe(llc::viewportFold(gui, ui.Viewports[hovered]));
 	if(resized) { if_fail_fe(llsLayout(ui)); ui.Dirty = true; }
 	rtrn 0;
 }
@@ -1097,7 +1120,7 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 	}
 	bool doubleClick = false;
 	if_fail_fe(llsDoubleClick(window.EventQueue, doubleClick));
-	if_fail_fe(llsViewportsUpdate(ui));
+	if_fail_fe(llsViewportsUpdate(ui, doubleClick));
 	if_fail_fe(llsToolbarUpdate(app));
 	if_fail_fe(llsRootUpdate(ui, ui.Processes, llsProcessLayout));
 	if_fail_fe(llsRootUpdate(ui, ui.Services, llsServiceLayout));
@@ -1172,7 +1195,7 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 			break;
 		}
 	if_fail_fe(ui.Processable.clear());
-	if_fail_fe(llc::controlActions(gui.Controls, ui.Processable));
+	if_fail_fe(llc::guiGetProcessableControls(gui, ui.Processable));
 	if(gui.Controls.IsAction(ui.Input.IdText)) ui.ConsoleFocused = false;
 	if(gui.Controls.IsAction(ui.ConsoleInput.IdText)) ui.ConsoleFocused = true;
 	cnst llc::err_t input = ui.ConsoleFocused
