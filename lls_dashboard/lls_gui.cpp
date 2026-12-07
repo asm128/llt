@@ -476,7 +476,8 @@ sttc llc::err_t llsExplore(SLLSGUI & ui, llc::vcst_t path) {
 
 sttc llc::err_t llsLayout(SLLSGUI & ui) {
 	auto & gui = *ui.Framework.GUI;
-	if_fail_fe(llsRootArrange(ui));
+	if(ui.LastSize != ui.Framework.RootWindow.Size)
+		if_fail_fe(llsRootArrange(ui));
 	cnst auto size = ui.Framework.RootWindow.Size;
 	cnst llc::s1_t width = (llc::s1_t)llc::max(900U, (llc::u2_t)size.x);
 	cnst llc::s1_t height = (llc::s1_t)llc::max(620U, (llc::u2_t)size.y);
