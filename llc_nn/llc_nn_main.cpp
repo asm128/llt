@@ -209,6 +209,7 @@ llc::err_t setup(SApplication & app) {
 	if_fail_fe(window.BackBuffer->resize(window.Size.u2()));
 	if_fail_fe(::llc::mainWindowCreate(window, app.Framework.RuntimeValues.PlatformDetail, window.Input));
 	if_true_fe(0 == gui.Colors.create());
+	if_fail_fe(::llc::paletteSetupDefaultColors(gui.Colors->Palette, gui.Colors->ControlThemes));
 	if_fail_fe(gui.Colors->Palettes.resize(SAMPLE_GUI_THEME_COUNT * ::llc::GUI_CONTROL_PALETTE_COUNT));
 	// Palette from the existing LLS workspace, applied to the sample controls.
 	for(::llc::u2_t p = 0; p < gui.Colors->Palettes.size(); ++p) {

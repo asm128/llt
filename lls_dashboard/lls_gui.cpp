@@ -1009,6 +1009,7 @@ llc::err_t llsGUISetup(SApplication & app) {
 	}
 	gui.ColorModeDefault = llc::GUI_COLOR_MODE_Flat;
 	if_null_fe(gui.Colors.create());
+	if_fail_fe(llc::paletteSetupDefaultColors(gui.Colors->Palette, gui.Colors->ControlThemes));
 	if_fail_fe(gui.Colors->Palettes.resize(llc::GUI_CONTROL_PALETTE_COUNT * 2));
 	for(llc::u2_t state = 0; state < llc::GUI_CONTROL_PALETTE_COUNT; ++state) {
 		auto & palette = gui.Colors->Palettes[state];
