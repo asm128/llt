@@ -25,14 +25,9 @@ sttc llc::err_t	requestEnvironment
 	( cnst ::llc::SRuntimeValues						& runtimeValues
 	, ::llc::aobj<::llc::keyval<::llc::vcst_t>>	& environment
 	) {
-	::llc::aobj<::llc::vcst_t> environmentText = runtimeValues.EntryPointArgs.Environment;
-	if(0 == environmentText.size())
-		if_fail_fe(::llc::viewsFromEnvp(environmentText, environ));
-	for(cnst ::llc::vcst_t entryText : environmentText) {
-		::llc::keyval<::llc::vcst_t> entry = {};
-		if(0 <= ::llc::keyval_split(entryText, entry))
-			if_fail_fe(environment.push_back(entry));
-	}
+	environment = runtimeValues.EntryPointArgs.Environment;
+	if(0 == environment.size())
+		if_fail_fe(::llc::viewsFromEnvp(environment, environ));
 	return 0;
 }
 

@@ -104,11 +104,11 @@ llc::err_t InitializeApplication(SNet* /*Net*/)
     for (n2=0; n2<NUM_CITIES; n2++) {
       Alpha1 = ((llc::f3_t) n1 / NUM_CITIES) * 2 * PI;
       Alpha2 = ((llc::f3_t) n2 / NUM_CITIES) * 2 * PI;
-      x1 = cos(Alpha1);
-      y1 = sin(Alpha1);
-      x2 = cos(Alpha2);
-      y2 = sin(Alpha2);
-      Distance[n1][n2] = sqrt(sqr(x1-x2) + sqr(y1-y2));
+      x1 = llc::cos(Alpha1);
+      y1 = llc::sin(Alpha1);
+      x2 = llc::cos(Alpha2);
+      y2 = llc::sin(Alpha2);
+      Distance[n1][n2] = llc::sqrt(sqr(x1-x2) + sqr(y1-y2));
     }
   }
   if_true_fe(fopen_s(&f, "BOLTZMAN.txt", "w"));

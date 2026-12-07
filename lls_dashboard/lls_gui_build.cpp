@@ -24,7 +24,7 @@ llc::err_t llsControlPool(llc::SGUI & gui, llc::acid & ids, llc::u2_t count, cns
 	while(ids.size() < count) {
 		llc::cid_t id;
 		if_fail_fe(llsControl(gui, id, {}, family, label, parent));
-		if_true_block_log(error_printf, llc::failed(ids.push_back(id)), { if_fail_e(llc::controlDelete(gui, id)); rtrn -1; });
+		if_true_block_log(error_printf, llc::failed(ids.push_back(id)), { if_fail_e(llc::controlDelete(gui.Controls, id)); rtrn -1; });
 	}
 	rtrn 0;
 }
