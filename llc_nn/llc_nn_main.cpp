@@ -81,9 +81,6 @@ sttc llc::err_t sampleGUIResourcesCreate(::llc::SGUI & gui) {
 		palette[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND] = ::sampleGUIShade(tone, (::llc::u0_t)::llc::min((::llc::u2_t)shade + 2, (::llc::u2_t)PALETTE_SHADE_COUNT - 1));
 		palette[::llc::UI_CONTROL_AREA_TEXT_FACE] = ::sampleGUITextColor(base);
 	}
-	::llc::SRasterFontManager fonts = {};
-	if_fail_fe(::llc::rasterFontDefaults(fonts));
-	gui.Fonts = fonts.Fonts;
 	rtrn 0;
 }
 

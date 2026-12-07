@@ -997,9 +997,6 @@ llc::err_t llsGUISetup(SApplication & app) {
 #ifdef LLC_WINDOWS
 	SetWindowTextA(window.PlatformDetail.WindowHandle, "LLS - Session workspace");
 #endif
-	llc::SRasterFontManager fonts;
-	if_fail_fe(llc::rasterFontDefaults(fonts));
-	gui.Fonts = fonts.Fonts;
 	gui.SelectedFont = 7; // Existing 8x16 font; readable without scaling the entire dashboard.
 	if_fail_fe(llc::fileToMemory("lls_gui.json", ui.Layout.Bytes));
 	if_fail_fe(llc::jsonParse(ui.Layout.Reader, ui.Layout.Bytes, llc::JSON_PARSE_STRICT));
