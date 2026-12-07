@@ -24,12 +24,6 @@ GDEFINE_ENUM_VALUED(LLS_SESSION_ACTION, RestartService  , 1, "\x1D");
 GDEFINE_ENUM_VALUED(LLS_SESSION_ACTION, RestartDashboard, 2, "\x12");
 GDEFINE_ENUM_VALUED(LLS_SESSION_ACTION, ExitDashboard   , 3, "X");
 
-GDEFINE_ENUM_TYPE(LLS_VIEWPORT, llc::u0_t);
-GDEFINE_ENUM_VALUE(LLS_VIEWPORT, Title , 0);
-GDEFINE_ENUM_VALUE(LLS_VIEWPORT, Close , 1);
-GDEFINE_ENUM_VALUE(LLS_VIEWPORT, Target, 2);
-GDEFINE_ENUM_VALUE(LLS_VIEWPORT, Resize, 3);
-
 GDEFINE_ENUM_TYPE(PROCESS_VIEWPORT, llc::u0_t);
 GDEFINE_ENUM_VALUE(PROCESS_VIEWPORT, Row00,  0);
 GDEFINE_ENUM_VALUE(PROCESS_VIEWPORT, Row01,  1);
@@ -138,8 +132,9 @@ stct SLLSGUI {
 	llc::SFramework		Framework;
 	llc::SProcessBroker ProcessBroker;
 	SLLSGUISurface Surface;
-	llc::cid_t Host = -1, Toolbar = -1, SessionToolbar = -1, Processes = -1, Services = -1, Console = -1, Help = -1;
-	llc::acid Explorers;
+	llc::cid_t Host = -1, Toolbar = -1, SessionToolbar = -1;
+	llc::SViewport Processes = {}, Services = {}, Console = {}, Help = {};
+	llc::aobj<llc::SViewport> Explorers;
 	llc::aobj<SExplorer> ExplorerState;
 	llc::aobj<llc::aobj<llc::string>> ExplorerText;
 	llc::au2_t ExplorerOffset;
