@@ -231,9 +231,7 @@ llc::err_t cleanup(SApplication & app) {
 		if_true_fe(!length || length >= llc::size(executable));
 		llc::string command = llc::vcst_t{GetCommandLineA(), (llc::u2_t)-1};
 		llc::as0_t environment;
-		llc::aobj<llc::vcst_t> environmentViews;
-		if_fail_fe(llc::viewsFromEnvp(environmentViews, environ));
-		if_fail_fe(llc::environmentBlock(environment, environmentViews));
+		if_fail_fe(llc::environmentBlock(environment));
 		llc::SProcess process;
 		cnst llc::err_t result = llc::createChildProcess(process, {(llc::u0_t*)environment.begin(), environment.size()}, {executable, length}, command);
 		if(llc::failed(result)) { if_fail_e(llc::closeProcess(process)); rtrn result; }
