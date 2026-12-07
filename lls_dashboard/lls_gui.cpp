@@ -537,7 +537,6 @@ sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui, bool doubleClick) {
 		cnst llc::cid_t title = viewport.IdControls[llc::VIEWPORT_CONTROL_TITLE];
 		cnst llc::cid_t close = viewport.IdControls[llc::VIEWPORT_CONTROL_CLOSE];
 		cnst llc::cid_t resize = viewport.IdControls[llc::VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT];
-		if(llc::viewportIsPressed(gui, viewport)) if_fail_fe(llc::viewportActivate(gui, ui.Host, ui.Viewports, i));
 		if(gui.Controls.IsAction(close)) gui.Controls.SetHidden(viewport.IdControl, true);
 		if(gui.Controls.IsPressed(title) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
 			gui.Controls.Placement[viewport.IdControl].Area.Offset += {(llc::s1_t)input.MouseCurrent.Deltas.x, (llc::s1_t)input.MouseCurrent.Deltas.y};
@@ -1195,7 +1194,7 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 			break;
 		}
 	if_fail_fe(ui.Processable.clear());
-	if_fail_fe(llc::guiGetProcessableControls(gui, ui.Processable));
+	if_fail_fe(llc::controlActions(gui.Controls, ui.Processable));
 	if(gui.Controls.IsAction(ui.Input.IdText)) ui.ConsoleFocused = false;
 	if(gui.Controls.IsAction(ui.ConsoleInput.IdText)) ui.ConsoleFocused = true;
 	cnst llc::err_t input = ui.ConsoleFocused

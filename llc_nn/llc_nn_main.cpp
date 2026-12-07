@@ -283,7 +283,7 @@ sttc llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 	for(::llc::u2_t p = 0; p < NN_PANES; ++p)
 		gui.Controls.SetHidden(app.Viewports[n * NN_PANES + p].IdControl, !show || (p && !session.Open[p - 1]));
 	gui.Controls.SetSelected(app.Choices[n], show);
-	if(show) if_fail_fe(::llc::viewportActivate(gui, app.Desktop, app.Viewports, (::llc::u0_t)(n * NN_PANES)));
+	if(show) if_fail_fe(::llc::controlToFront(gui.Controls, app.Viewports[n * NN_PANES].IdControl));
 	rtrn 0;
 }
 
@@ -540,7 +540,7 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 				gui.Controls.SetSelected(session.Inspectors[p], session.Open[p]);
 				if(session.Open[p]) {
 					if(viewport.Folded) if_fail_fe(::llc::viewportFold(gui, viewport));
-					if_fail_fe(::llc::viewportActivate(gui, app.Desktop, app.Viewports, (::llc::u0_t)index));
+					if_fail_fe(::llc::controlToFront(gui.Controls, viewport.IdControl));
 				}
 			}
 		}
@@ -585,7 +585,6 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 		auto & v = app.Viewports[i];
 		if(gui.Controls.IsHidden(v.IdControl)) continue;
 		cnst auto title = v.IdControls[::llc::VIEWPORT_CONTROL_TITLE];
-		if(::llc::viewportIsPressed(gui, v)) if_fail_fe(::llc::viewportActivate(gui, app.Desktop, app.Viewports, (::llc::u0_t)i));
 		if(gui.Controls.IsAction(v.IdControls[::llc::VIEWPORT_CONTROL_CLOSE])) {
 			if(i == NN_LOG_VIEW) gui.Controls.SetHidden(v.IdControl, true);
 			else if(i % NN_PANES) {
