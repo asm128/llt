@@ -1,6 +1,6 @@
 #include "llc_framework.h"
 #include "llc_gui_composite.h"
-#include "llc_gui_inputbox.h"
+#include "llc_gui_widgets.h"
 #include "llc_process_broker.h"
 #include "lls_gui_build.h"
 #include "lls_explorer.h"
@@ -144,7 +144,7 @@ stct SLLSGUI {
 	llc::aobj<llc::aobj<llc::string>> ExplorerText;
 	llc::au2_t ExplorerOffset;
 	llc::cid_t Exit = -1, Restart = -1, StopService = -1, RestartService = -1, Benchmark = -1;
-	llc::astatic<llc::SViewport, LLS_GUI_VIEWPORT_COUNT> Viewports = {};
+	llc::astcid<LLS_GUI_VIEWPORT_COUNT> Viewports = {{llc::CID_INVALID, llc::CID_INVALID, llc::CID_INVALID}};
 	llc::astatic<llc::astcid<llc::GUI_VIEWPORT_ACTION_COUNT>, LLS_GUI_VIEWPORT_COUNT> ViewportActions = {};
 	llc::u3_t SessionId = 0, RenderUs = 0, RenderCount = 0, RenderTotalUs = 0, RenderPeakUs = 0, BenchmarkUs = 0, BenchmarkTotalUs = 0;
 	llc::u2_t BenchmarkLeft = 0;

@@ -3,279 +3,15 @@
 #include "llc_app_impl.h"
 #include "llc_framework.h"
 #include "llc_gui_viewport.h"
+#include "llc_gui_widgets.h"
 #include "llc_system_key.h"
 #include "llc_bitmap_target.h"
-#include "llc_minmax.h"
 #include "llc_png.h"
 #include "llc_file.h"
 #include "llc_event_input.h"
 
 
 	usns llc;
-stct SSampleCheckBox {
-	::llc::cid_t		IdControl	= ::llc::CID_INVALID;
-	bool			Checked		= false;
-};
-
-stct SSampleSlider {
-	::llc::cid_t		IdRoot		= ::llc::CID_INVALID;
-	::llc::cid_t		IdThumb		= ::llc::CID_INVALID;
-	::llc::minmaxs3_t	ValueLimits	= {0, 100};
-	::llc::s3_t		ValueCurrent	= 0;
-	::llc::s3_t		ValueStep	= 1;
-	::llc::s3_t		ValuePage	= 10;
-	bool			Vertical	= false;
-	::llc::astsc_t<64>	ValueText	= {};
-};
-
-
-stxp ::llc::u0_t SAMPLE_GUI_THEME_COUNT = 3;
-stxp ::llc::u0_t PALETTE_SHADE_COUNT = 16;
-
-sttc ::llc::SColorBGRA sampleGUIThemeColor(::llc::u0_t theme) nxpt {
-	stxp ::llc::SColorBGRA colors[SAMPLE_GUI_THEME_COUNT] =
-		{ {248, 208,  72}
-		, { 32, 176, 248}
-		, {232, 232, 232}
-		};
-	rtrn colors[theme % SAMPLE_GUI_THEME_COUNT];
-}
-
-sttc ::llc::SColorBGRA sampleGUIShade(::llc::SColorBGRA color, ::llc::u0_t shade) nxpt {
-	shade = ::llc::min(shade, (::llc::u0_t)(PALETTE_SHADE_COUNT - 1));
-	rtrn color * ((PALETTE_SHADE_COUNT - (::llc::f2_t)shade) / PALETTE_SHADE_COUNT);
-}
-
-sttc ::llc::SColorBGRA sampleGUIDesaturate(::llc::SColorBGRA color) nxpt {
-	cnst ::llc::u0_t gray = (::llc::u0_t)(((::llc::u2_t)color.r + color.g + color.b) / 3);
-	rtrn
-		{ (::llc::u0_t)((color.b + (::llc::u1_t)gray * 2) / 3)
-		, (::llc::u0_t)((color.g + (::llc::u1_t)gray * 2) / 3)
-		, (::llc::u0_t)((color.r + (::llc::u1_t)gray * 2) / 3)
-		};
-}
-
-sttc ::llc::u0_t sampleGUIStateShade(::llc::u0_t state) nxpt {
-	stxp ::llc::u0_t shades[::llc::GUI_CONTROL_PALETTE_COUNT] = {8, 10, 5, 11, 4, 7, 2, 7, 1, 13};
-	rtrn shades[state % ::llc::GUI_CONTROL_PALETTE_COUNT];
-}
-
-sttc ::llc::u0_t sampleGUIStateBorderOffset(::llc::u0_t state) nxpt {
-	stxp ::llc::u0_t offsets[::llc::GUI_CONTROL_PALETTE_COUNT] = {5, 1, 7, 3, 0, 1, 7, 3, 5, 5};
-	rtrn offsets[state % ::llc::GUI_CONTROL_PALETTE_COUNT];
-}
-
-sttc ::llc::SColorBGRA sampleGUITextColor(::llc::SColorBGRA background) nxpt {
-	cnst ::llc::u2_t luminance = (::llc::u2_t)background.r * 299 + (::llc::u2_t)background.g * 587 + (::llc::u2_t)background.b * 114;
-	rtrn ::sampleGUIShade({255, 255, 255}, luminance > 150000 ? 15 : 1);
-}
-
-sttc llc::err_t sampleGUIResourcesCreate(::llc::SGUI & gui) {
-	if_true_fe(0 == gui.Colors.create());
-	if_fail_fe(gui.Colors->Palettes.resize(SAMPLE_GUI_THEME_COUNT * ::llc::GUI_CONTROL_PALETTE_COUNT));
-	for(::llc::u0_t iTheme = 0; iTheme < SAMPLE_GUI_THEME_COUNT; ++iTheme)
-	for(::llc::u0_t iState = 0; iState < ::llc::GUI_CONTROL_PALETTE_COUNT; ++iState) {
-		::llc::astatic<::llc::bgra, ::llc::UI_CONTROL_AREA_COUNT> & palette = gui.Colors->Palettes[iTheme * ::llc::GUI_CONTROL_PALETTE_COUNT + iState];
-		::llc::SColorBGRA tone = ::sampleGUIThemeColor(iTheme);
-		if(iState == ::llc::GUI_CONTROL_PALETTE_DISABLED || iState == ::llc::GUI_CONTROL_PALETTE_SELECTED_DISABLED)
-			tone = ::sampleGUIDesaturate(tone);
-		cnst ::llc::u0_t shade = ::sampleGUIStateShade(iState);
-		cnst ::llc::SColorBGRA base = ::sampleGUIShade(tone, shade);
-		cnst ::llc::u0_t borderOffset = ::sampleGUIStateBorderOffset(iState);
-		cnst ::llc::u0_t borderShade = shade > 7
-			? (::llc::u0_t)(shade > borderOffset ? shade - borderOffset : 0)
-			: (::llc::u0_t)::llc::min((::llc::u2_t)shade + borderOffset, (::llc::u2_t)PALETTE_SHADE_COUNT - 1);
-		cnst ::llc::SColorBGRA borderColor = ::sampleGUIShade(tone, borderShade);
-		for(::llc::u2_t iArea = 0; iArea < palette.size(); ++iArea)
-			palette[iArea] = ::sampleGUIShade(tone, (::llc::u0_t)::llc::min((::llc::u2_t)shade + 5, (::llc::u2_t)PALETTE_SHADE_COUNT - 1));
-		palette[::llc::UI_CONTROL_AREA_BACKGROUND] = ::sampleGUIShade(tone, (::llc::u0_t)::llc::min((::llc::u2_t)shade + 6, (::llc::u2_t)PALETTE_SHADE_COUNT - 1));
-		palette[::llc::UI_CONTROL_AREA_CLIENT] = base;
-		palette[::llc::UI_CONTROL_AREA_BORDER_LEFT] = borderColor;
-		palette[::llc::UI_CONTROL_AREA_BORDER_TOP] = borderColor;
-		palette[::llc::UI_CONTROL_AREA_BORDER_RIGHT] = borderColor;
-		palette[::llc::UI_CONTROL_AREA_BORDER_BOTTOM] = borderColor;
-		palette[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND] = ::sampleGUIShade(tone, (::llc::u0_t)::llc::min((::llc::u2_t)shade + 2, (::llc::u2_t)PALETTE_SHADE_COUNT - 1));
-		palette[::llc::UI_CONTROL_AREA_TEXT_FACE] = ::sampleGUITextColor(base);
-	}
-	::llc::SRasterFontManager fonts = {};
-	if_fail_fe(::llc::rasterFontDefaults(fonts));
-	gui.Fonts = fonts.Fonts;
-	rtrn 0;
-}
-
-sttc void sampleGUIControlThemeApply(::llc::SGUI & gui, ::llc::cid_t idControl, ::llc::u0_t theme) nxpt {
-	if(::llc::controlInvalid(gui.Controls,  idControl))
-		rtrn;
-	::llc::SControlDraw & draw = gui.Controls.Draw[idControl];
-	draw.UseNewPalettes = true;
-	for(::llc::u0_t iState = 0; iState < ::llc::GUI_CONTROL_PALETTE_COUNT; ++iState)
-		draw.Palettes[iState] = (::llc::s1_t)((theme % SAMPLE_GUI_THEME_COUNT) * ::llc::GUI_CONTROL_PALETTE_COUNT + iState);
-}
-
-sttc llc::err_t sampleCheckBoxSetChecked(SSampleCheckBox & checkBox, ::llc::SGUI & gui, bool checked) {
-	if_true_fe(::llc::controlInvalid(gui.Controls,  checkBox.IdControl));
-	if(checkBox.Checked == checked)
-		rtrn 0;
-	if_fail_fe(::llc::controlTextSet(gui.Controls, checkBox.IdControl, checked ? ::llc::vcst_t{"X"} : ::llc::vcst_t{}));
-	checkBox.Checked = checked;
-	gui.Controls.SetSelected(checkBox.IdControl, checked);
-	rtrn 1;
-}
-
-sttc llc::err_t sampleCheckBoxCreate(SSampleCheckBox & checkBox, ::llc::SGUI & gui, ::llc::cid_t idParent, cnst ::llc::rect2s1_t & area) {
-	if_true_fe(checkBox.IdControl != ::llc::CID_INVALID);
-	checkBox.IdControl = ::llc::controlCreateChild(gui, idParent);
-	if_true_fe(checkBox.IdControl < 0);
-	::llc::SControlPlacement & placement = gui.Controls.Placement[checkBox.IdControl];
-	placement.Area = area;
-	placement.Margin = {1, 1, 1, 1};
-	placement.Border = {2, 2, 2, 2};
-	gui.Controls.Text[checkBox.IdControl].Align = ::llc::ALIGN_CENTER;
-	rtrn 0;
-}
-
-sttc llc::err_t sampleCheckBoxUpdate(SSampleCheckBox & checkBox, ::llc::SGUI & gui) {
-	if_true_fe(::llc::controlInvalid(gui.Controls,  checkBox.IdControl));
-	if(false == gui.Controls.IsAction(checkBox.IdControl))
-		rtrn 0;
-	rtrn ::sampleCheckBoxSetChecked(checkBox, gui, false == checkBox.Checked);
-}
-
-sttc ::llc::s3_t sampleSliderValueOffset(cnst SSampleSlider & slider, bool increase, ::llc::s3_t amount) nxpt {
-	if(increase) {
-		cnst ::llc::u3_t available = (::llc::u3_t)slider.ValueLimits.Max - (::llc::u3_t)slider.ValueCurrent;
-		rtrn (::llc::u3_t)amount < available ? slider.ValueCurrent + amount : slider.ValueLimits.Max;
-	}
-	cnst ::llc::u3_t available = (::llc::u3_t)slider.ValueCurrent - (::llc::u3_t)slider.ValueLimits.Min;
-	rtrn (::llc::u3_t)amount < available ? slider.ValueCurrent - amount : slider.ValueLimits.Min;
-}
-
-sttc llc::err_t sampleSliderTextUpdate(SSampleSlider & slider, ::llc::SGUI & gui) {
-	cnst llc::err_t length = ::llc::sprintf_s(slider.ValueText.Storage, "%" LLC_FMT_S3, slider.ValueCurrent);
-	if_fail_fe(length);
-	if_true_fe((::llc::u2_t)length >= slider.ValueText.size());
-	rtrn ::llc::controlTextSet(gui.Controls, slider.IdThumb, {slider.ValueText.Storage, (::llc::u2_t)length});
-}
-
-sttc llc::err_t sampleSliderSetValue(SSampleSlider & slider, ::llc::SGUI & gui, ::llc::s3_t value) {
-	if_true_fe(::llc::controlInvalid(gui.Controls,  slider.IdRoot));
-	if_true_fe(::llc::controlInvalid(gui.Controls,  slider.IdThumb));
-	cnst ::llc::s3_t valueNext = ::llc::max(slider.ValueLimits.Min, ::llc::min(slider.ValueLimits.Max, value));
-	slider.ValueCurrent = valueNext;
-
-	cnst ::llc::SControlPlacement & rootPlacement = gui.Controls.Placement[slider.IdRoot];
-	::llc::SControlPlacement & thumbPlacement = gui.Controls.Placement[slider.IdThumb];
-	cnst ::llc::n2u1_t ncSpacing = ::llc::controlNCSpacing(rootPlacement);
-	cnst ::llc::s2_t rootLength = slider.Vertical ? rootPlacement.Area.Size.y : rootPlacement.Area.Size.x;
-	cnst ::llc::s2_t nonClientLength = slider.Vertical ? ncSpacing.y : ncSpacing.x;
-	cnst ::llc::s2_t thumbLength = slider.Vertical ? thumbPlacement.Area.Size.y : thumbPlacement.Area.Size.x;
-	cnst ::llc::s2_t trackLength = ::llc::max((::llc::s2_t)0, rootLength - nonClientLength - thumbLength);
-	cnst long double range = (long double)slider.ValueLimits.Max - (long double)slider.ValueLimits.Min;
-	cnst long double proportion = range ? ((long double)slider.ValueCurrent - (long double)slider.ValueLimits.Min) / range : 0;
-	cnst ::llc::s1_t offsetNext = (::llc::s1_t)(trackLength * (slider.Vertical ? 1.0L - proportion : proportion));
-	if(slider.Vertical)
-		thumbPlacement.Area.Offset.y = offsetNext;
-	else
-		thumbPlacement.Area.Offset.x = offsetNext;
-	if_fail_fe(::sampleSliderTextUpdate(slider, gui));
-	rtrn ::llc::controlMetricsInvalidate(gui.Controls,  slider.IdRoot);
-}
-
-sttc llc::err_t sampleSliderCreate(SSampleSlider & slider, ::llc::SGUI & gui, ::llc::cid_t idParent, cnst ::llc::rect2s1_t & area, bool vertical, ::llc::s3_t value) {
-	if_true_fe(slider.IdRoot != ::llc::CID_INVALID || slider.IdThumb != ::llc::CID_INVALID);
-	slider.IdRoot = ::llc::controlCreateChild(gui, idParent);
-	if_true_fe(slider.IdRoot < 0);
-	slider.IdThumb = ::llc::controlCreateChild(gui, slider.IdRoot);
-	if_true_fe(slider.IdThumb < 0);
-	slider.Vertical = vertical;
-	::llc::SControlPlacement & rootPlacement = gui.Controls.Placement[slider.IdRoot];
-	rootPlacement.Area = area;
-	rootPlacement.Margin = {1, 1, 1, 1};
-	rootPlacement.Border = {2, 2, 2, 2};
-	gui.Controls.Text[slider.IdRoot].Align = ::llc::ALIGN_CENTER;
-	::llc::SControlPlacement & thumbPlacement = gui.Controls.Placement[slider.IdThumb];
-	thumbPlacement.Margin = {};
-	thumbPlacement.Border = {1, 1, 1, 1};
-	thumbPlacement.Area.Size = {16, 16};
-	::llc::SControlConstraints & thumbConstraints = gui.Controls.Constraints[slider.IdThumb];
-	if(vertical)
-		thumbConstraints.AttachSizeToControl.x = slider.IdThumb;
-	else
-		thumbConstraints.AttachSizeToControl.y = slider.IdThumb;
-	rtrn ::sampleSliderSetValue(slider, gui, value);
-}
-
-sttc llc::err_t sampleSliderUpdate(SSampleSlider & slider, ::llc::SGUI & gui, cnst ::llc::SInput & input) {
-	::llc::s3_t valueNext = slider.ValueCurrent;
-	cnst bool focused = gui.Controls.IsFocused(slider.IdRoot) || gui.Controls.IsFocused(slider.IdThumb);
-	cnst bool hovered = gui.Controls.IsHovered(slider.IdRoot) || gui.Controls.IsHovered(slider.IdThumb);
-	if(focused) {
-		if(input.KeyDown(::llc::SYSTEM_KEY_Home))
-			valueNext = slider.ValueLimits.Min;
-		else if(input.KeyDown(::llc::SYSTEM_KEY_End))
-			valueNext = slider.ValueLimits.Max;
-		else if(input.KeyDown(::llc::SYSTEM_KEY_Prior))
-			valueNext = ::sampleSliderValueOffset(slider, true, slider.ValuePage);
-		else if(input.KeyDown(::llc::SYSTEM_KEY_Next))
-			valueNext = ::sampleSliderValueOffset(slider, false, slider.ValuePage);
-		else if(input.KeyDown(slider.Vertical ? ::llc::SYSTEM_KEY_Up : ::llc::SYSTEM_KEY_Right))
-			valueNext = ::sampleSliderValueOffset(slider, true, slider.ValueStep);
-		else if(input.KeyDown(slider.Vertical ? ::llc::SYSTEM_KEY_Down : ::llc::SYSTEM_KEY_Left))
-			valueNext = ::sampleSliderValueOffset(slider, false, slider.ValueStep);
-	}
-	if((focused || hovered) && input.MouseCurrent.Deltas.z)
-		valueNext = ::sampleSliderValueOffset(slider, 0 < input.MouseCurrent.Deltas.z, slider.ValueStep);
-
-	cnst ::llc::SControlState & thumbState = gui.Controls.States[slider.IdThumb];
-	if(thumbState.IsPressed() && input.MouseCurrent.Position != input.MousePrevious.Position) {
-		cnst ::llc::SControlArea & rootArea = gui.Controls.Area[slider.IdRoot];
-		cnst ::llc::SControlArea & thumbArea = gui.Controls.Area[slider.IdThumb];
-		cnst ::llc::s2_t rootLength = slider.Vertical ? rootArea.Client.Global.Size.y : rootArea.Client.Global.Size.x;
-		cnst ::llc::s2_t thumbSize = slider.Vertical ? thumbArea.Total.Global.Size.y : thumbArea.Total.Global.Size.x;
-		cnst ::llc::s2_t trackLength = ::llc::max((::llc::s2_t)0, rootLength - thumbSize);
-		if(trackLength) {
-			cnst ::llc::s2_t cursorPosition = slider.Vertical ? input.MouseCurrent.Position.y : input.MouseCurrent.Position.x;
-			cnst ::llc::s2_t rootOffset = slider.Vertical ? rootArea.Client.Global.Offset.y : rootArea.Client.Global.Offset.x;
-			cnst ::llc::s2_t cursor = cursorPosition - rootOffset - thumbSize / 2;
-			long double proportion = (long double)::llc::max<::llc::s2_t>(0, ::llc::min(trackLength, cursor)) / trackLength;
-			if(slider.Vertical)
-				proportion = 1.0L - proportion;
-			cnst long double range = (long double)slider.ValueLimits.Max - (long double)slider.ValueLimits.Min;
-			valueNext = (::llc::s3_t)((long double)slider.ValueLimits.Min + range * proportion);
-		}
-	}
-	else if(input.ButtonDown(0) && gui.Controls.IsPressed(slider.IdRoot)) {
-		cnst ::llc::SControlArea & thumbArea = gui.Controls.Area[slider.IdThumb];
-		cnst ::llc::s2_t thumbOffset = slider.Vertical ? thumbArea.Total.Global.Offset.y : thumbArea.Total.Global.Offset.x;
-		cnst ::llc::s2_t thumbSize = slider.Vertical ? thumbArea.Total.Global.Size.y : thumbArea.Total.Global.Size.x;
-		cnst ::llc::s2_t cursorPosition = slider.Vertical ? input.MouseCurrent.Position.y : input.MouseCurrent.Position.x;
-		cnst bool increase = slider.Vertical ? cursorPosition < thumbOffset + thumbSize / 2 : cursorPosition > thumbOffset + thumbSize / 2;
-		valueNext = ::sampleSliderValueOffset(slider, increase, slider.ValuePage);
-	}
-	rtrn valueNext != slider.ValueCurrent ? ::sampleSliderSetValue(slider, gui, valueNext) : 0;
-}
-
-
-sttc llc::err_t sampleGUIViewportDoubleClick(cnst ::llc::TQueueSystemEvent & events, bool & doubleClick) {
-	doubleClick = false;
-	for(::llc::u2_t iEvent = 0; iEvent < events.size(); ++iEvent) {
-		cnst ::llc::pobj<::llc::SEventSystem> & eventSystem = events[iEvent];
-		if(0 == eventSystem.get_ref() || eventSystem->Type != ::llc::EVENT_SYSTEM_Mouse)
-			continue;
-		::llc::SEView<::llc::EVENT_MOUSE> eventMouse = {};
-		if_fail_fe(eventSystem->ExtractChild(eventMouse));
-		if(eventMouse.Type != ::llc::EVENT_MOUSE_DoubleClick)
-			continue;
-		::llc::vcu0_t input = eventMouse.Data;
-		::llc::u0_t button = 0;
-		if_fail_fe(::llc::loadPOD(input, button));
-		if_true_fef(input.size(), "Unexpected mouse double-click payload tail:%u.", input.size());
-		if(0 == button)
-			doubleClick = true;
-	}
-	rtrn 0;
-}
-
 
 
 
@@ -287,11 +23,11 @@ stct SNNSession {
 	::llc::cid_t Run = -1, Step = -1, Reset = -1, Description = -1, Status = -1, Preview = -1, Trace = -1, SpeedLabel = -1, ScaleLabel = -1;
 	::llc::astatic<::llc::cid_t, 7> Inspectors = {};
 	::llc::astatic<bool, 7> Open = {};
-	SSampleSlider Speed = {};
-	SSampleSlider CellSize = {}, UnitsX = {}, UnitsY = {};
+	::llc::SSlider Speed = {};
+	::llc::SSlider CellSize = {}, UnitsX = {}, UnitsY = {};
 	::llc::cid_t Layout = -1, CellLabel = -1, UnitsLabelX = -1, UnitsLabelY = -1, ApplySize = -1;
 	::llc::u2_t DisplayLayout = 0; // Native, strip, square: presentation only, never connectivity.
-	SSampleCheckBox AutoScale = {};
+	::llc::SCheckBox AutoScale = {};
 	::llc::img8bgra TraceImage = {};
 	::llc::astsc_t<256> StatusText = {};
 	::llc::n2s1_t LastSize = {};
@@ -303,7 +39,7 @@ stct SNNSession {
 stct SApplication {
 	::llc::SFramework Framework;
 	::llc::astatic<SNNSession, ::llc::NN_COUNT> Sessions = {};
-	::llc::astatic<::llc::SViewport, ::llc::NN_COUNT * NN_PANES + 1> Viewports = {};
+	::llc::astcid<::llc::NN_COUNT * NN_PANES + 1> Viewports = {};
 	::llc::astatic<::llc::img8bgra, ::llc::NN_COUNT * NN_PANES> Images = {};
 	::llc::astatic<::llc::astsc_t<256>, ::llc::NN_COUNT * NN_PANES> Details = {}, Captions = {};
 	::llc::astatic<::llc::cid_t, ::llc::NN_COUNT> Choices = {};
@@ -322,7 +58,7 @@ stct SApplication {
 	::llc::u3_t LogRevision = ~::llc::u3_t(0);
 	::llc::n2s1_t LogSize = {};
 	bool LogFollowing = true;
-	SApplication(::llc::SRuntimeValues & runtime) : Framework(runtime, {}) {}
+	SApplication(::llc::SRuntimeValues & runtime) : Framework(runtime, {}) { if_fail_e((::llc::view<::llc::cid_t>{Viewports}).fill(::llc::CID_INVALID)); }
 };
 
 stxp ::llc::u2_t NN_LOG_VIEW = ::llc::NN_COUNT * NN_PANES;
@@ -335,7 +71,7 @@ sttc llc::err_t nnControl(SApplication & app, ::llc::cid_t parent, ::llc::cid_t 
 	gui.Controls.Placement[id].Margin = {4, 4, 2, 2};
 	gui.Controls.Text[id].Align = ::llc::ALIGN_CENTER_LEFT;
 	gui.Controls.Text[id].FontSelected = 7;
-	::sampleGUIControlThemeApply(gui, id, 0);
+	::llc::controlColorsSampleApply(gui.Controls, id, 0);
 	rtrn ::llc::controlTextSet(gui.Controls, id, text);
 }
 
@@ -349,19 +85,22 @@ sttc llc::err_t nnPlace(::llc::SGUI & gui, ::llc::cid_t id, int x, int y, int wi
 
 sttc llc::err_t nnViewportSize(SApplication & app, ::llc::u2_t index, int x, int y, int width, int height) {
 	auto & gui = *app.Framework.GUI;
-	auto & viewport = app.Viewports[index];
-	if_fail_fe(nnPlace(gui, viewport.IdControl, x, y, width, viewport.Folded ? 30 : height));
-	if(!viewport.Folded) {
-		if_fail_fe(nnPlace(gui, viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET], 0, 0, width - 8, height - 32));
-		viewport.UnfoldedSize = {(::llc::s1_t)width, (::llc::s1_t)height};
-	}
+	cnst auto viewport = app.Viewports[index];
+	cnst auto target = ::llc::viewportControl(gui, viewport, ::llc::VIEWPORT_CONTROL_TARGET);
+	cnst bool folded = gui.Controls.IsHidden(target);
+	if_fail_fe(nnPlace(gui, viewport, x, y, width, folded ? gui.Controls.Placement[viewport].Area.Size.y : height));
+	if(!folded)
+		if_fail_fe(nnPlace(gui, target, 0, 0, width - 8, height - 32));
+	else
+		gui.Controls.Placement[target].Area.Size.y = (::llc::s1_t)::llc::max(0, height - (int)::llc::controlNCSpacing(gui.Controls.Placement[viewport]).y);
 	rtrn 0;
 }
-
 sttc llc::err_t nnSessionLayout(SApplication & app, ::llc::u2_t n) {
 	auto & gui = *app.Framework.GUI;
 	auto & session = app.Sessions[n];
-	cnst auto size = gui.Controls.Placement[app.Viewports[n * NN_PANES].IdControls[::llc::VIEWPORT_CONTROL_TARGET]].Area.Size;
+	cnst auto target = ::llc::viewportControl(gui, app.Viewports[n * NN_PANES], ::llc::VIEWPORT_CONTROL_TARGET);
+	cnst auto scale = gui.Zoom.DPI * gui.Zoom.ZoomLevel;
+	cnst auto size = gui.Controls.Area[target].Client.Global.Size.f3().GetScaled(1.0 / scale.x, 1.0 / scale.y).s1();
 	if(size == session.LastSize) rtrn 0;
 	session.LastSize = size;
 	cnst int width = size.x - 12, half = (width - 8) / 2;
@@ -371,23 +110,23 @@ sttc llc::err_t nnSessionLayout(SApplication & app, ::llc::u2_t n) {
 	if_fail_fe(nnPlace(gui, session.Reset, 164, 30, 76, 28));
 	if_fail_fe(nnPlace(gui, session.SpeedLabel, 248, 30, 108, 28));
 	if_fail_fe(nnPlace(gui, session.Speed.IdRoot, 360, 30, width - 360, 28));
-	if_fail_fe(::sampleSliderSetValue(session.Speed, gui, session.Speed.ValueCurrent));
+	if_fail_fe(::llc::sliderSetValue(session.Speed, gui, session.Speed.ValueCurrent));
 	if_fail_fe(nnPlace(gui, session.AutoScale.IdControl, 4, 64, 24, 24));
 	if_fail_fe(nnPlace(gui, session.ScaleLabel, n == ::llc::NN_IMAGE ? 4 : 36, 64, width - (n == ::llc::NN_IMAGE ? 4 : 36), 24));
 	if_fail_fe(nnPlace(gui, session.Layout, 4, 94, 200, 26));
 	if_fail_fe(nnPlace(gui, session.CellLabel, 212, 94, 120, 26));
 	if_fail_fe(nnPlace(gui, session.CellSize.IdRoot, 336, 94, width - 336, 26));
-	if_fail_fe(::sampleSliderSetValue(session.CellSize, gui, session.CellSize.ValueCurrent));
+	if_fail_fe(::llc::sliderSetValue(session.CellSize, gui, session.CellSize.ValueCurrent));
 	cnst bool configurable = n == ::llc::NN_BACKPROPAGATION || n == ::llc::NN_SOM || n == ::llc::NN_IMAGE;
 	if(configurable) {
 		cnst int controlWidth = (width - 140) / 2;
 		if_fail_fe(nnPlace(gui, session.UnitsLabelX, 4, 124, controlWidth, 22));
 		if_fail_fe(nnPlace(gui, session.UnitsX.IdRoot, 4, 148, controlWidth, 26));
-		if_fail_fe(::sampleSliderSetValue(session.UnitsX, gui, session.UnitsX.ValueCurrent));
+		if_fail_fe(::llc::sliderSetValue(session.UnitsX, gui, session.UnitsX.ValueCurrent));
 		if(n == ::llc::NN_SOM) {
 			if_fail_fe(nnPlace(gui, session.UnitsLabelY, 12 + controlWidth, 124, controlWidth, 22));
 			if_fail_fe(nnPlace(gui, session.UnitsY.IdRoot, 12 + controlWidth, 148, controlWidth, 26));
-			if_fail_fe(::sampleSliderSetValue(session.UnitsY, gui, session.UnitsY.ValueCurrent));
+			if_fail_fe(::llc::sliderSetValue(session.UnitsY, gui, session.UnitsY.ValueCurrent));
 		}
 		if_fail_fe(nnPlace(gui, session.ApplySize, width - 124, 148, 124, 26));
 	}
@@ -419,14 +158,18 @@ sttc llc::err_t nnWorkspaceLayout(SApplication & app, bool arrange) {
 		if_fail_fe(nnPlace(gui, app.Choices[n], 12 + (n % columns) * buttonWidth, 52 + (n / columns) * 34, buttonWidth - 6, 28));
 	for(::llc::u2_t i = 0; i < app.Viewports.size(); ++i) {
 		auto & v = app.Viewports[i];
-		auto area = gui.Controls.Placement[v.IdControl].Area;
+		auto area = gui.Controls.Placement[v].Area;
 		cnst int availableHeight = ::llc::max(120, height - app.WorkspaceTop - 12);
 		cnst int w = ::llc::min(width - 24, arrange ? (i % NN_PANES ? 530 : 740) : int(area.Size.x));
-		cnst int h = ::llc::min(availableHeight, arrange ? (i % NN_PANES ? 340 : 560) : int(v.UnfoldedSize.y));
+		cnst auto target = ::llc::viewportControl(gui, v, ::llc::VIEWPORT_CONTROL_TARGET);
+		cnst bool folded = gui.Controls.IsHidden(target);
+		cnst int unfoldedHeight = folded ? gui.Controls.Placement[target].Area.Size.y + ::llc::controlNCSpacing(gui.Controls.Placement[v]).y : area.Size.y;
+		cnst int h = ::llc::min(availableHeight, arrange ? (i % NN_PANES ? 340 : 560) : unfoldedHeight);
 		cnst int x = arrange ? 12 + (i / NN_PANES) * 26 : area.Offset.x;
 		cnst int y = arrange ? app.WorkspaceTop + (i / NN_PANES) * 22 : area.Offset.y;
-		if_fail_fe(nnViewportSize(app, i, ::llc::max(12, ::llc::min(x, width - w - 12)), ::llc::max(int(app.WorkspaceTop), ::llc::min(y, height - (v.Folded ? 30 : h) - 12)), w, h));
+		if_fail_fe(nnViewportSize(app, i, ::llc::max(12, ::llc::min(x, width - w - 12)), ::llc::max(int(app.WorkspaceTop), ::llc::min(y, height - (folded ? area.Size.y : h) - 12)), w, h));
 	}
+	if_fail_fe(::llc::guiUpdateMetrics(gui, app.Framework.RootWindow.Size, false));
 	for(::llc::u2_t n = 0; n < ::llc::NN_COUNT; ++n) if_fail_fe(nnSessionLayout(app, n));
 	app.LastSize = app.Framework.RootWindow.Size;
 	app.LastZoom = gui.Zoom;
@@ -441,9 +184,9 @@ sttc llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 		if_fail_fe(::llc::nnStep(session.Network));
 	}
 	for(::llc::u2_t p = 0; p < NN_PANES; ++p)
-		gui.Controls.SetHidden(app.Viewports[n * NN_PANES + p].IdControl, !show || (p && !session.Open[p - 1]));
+		gui.Controls.SetHidden(app.Viewports[n * NN_PANES + p], !show || (p && !session.Open[p - 1]));
 	gui.Controls.SetSelected(app.Choices[n], show);
-	if(show) if_fail_fe(::llc::viewportActivate(gui, app.Desktop, app.Viewports, (::llc::u0_t)(n * NN_PANES)));
+	if(show) if_fail_fe(::llc::controlToFront(gui.Controls, app.Viewports[n * NN_PANES]));
 	rtrn 0;
 }
 
@@ -457,7 +200,9 @@ llc::err_t setup(SApplication & app) {
 	if_null_ve(-1, window.BackBuffer.create());
 	if_fail_fe(window.BackBuffer->resize(window.Size.u2()));
 	if_fail_fe(::llc::mainWindowCreate(window, app.Framework.RuntimeValues.PlatformDetail, window.Input));
-	if_fail_fe(::sampleGUIResourcesCreate(gui));
+	if_true_fe(0 == gui.Colors.create());
+	if_fail_fe(::llc::paletteSetupDefaultColors(gui.Colors->Palette, gui.Colors->ControlThemes));
+	if_fail_fe(gui.Colors->Palettes.resize(::llc::SAMPLE_GUI_THEME_COUNT * ::llc::GUI_CONTROL_PALETTE_COUNT));
 	// Palette from the existing LLS workspace, applied to the sample controls.
 	for(::llc::u2_t p = 0; p < gui.Colors->Palettes.size(); ++p) {
 		auto & palette = gui.Colors->Palettes[p];
@@ -478,7 +223,7 @@ llc::err_t setup(SApplication & app) {
 	app.Desktop = ::llc::controlCreate(gui); if_fail_fe(app.Desktop);
 	gui.Controls.Draw[app.Desktop].NoBorder = true; gui.Controls.Draw[app.Desktop].NoClient = true;
 	gui.Controls.Constraints[app.Desktop].AttachSizeToControl = {app.Desktop, app.Desktop};
-	::sampleGUIControlThemeApply(gui, app.Desktop, 0);
+	::llc::controlColorsSampleApply(gui.Controls, app.Desktop, 0);
 	if_fail_fe(nnControl(app, app.Desktop, app.Title, "NEURAL LAB / NETWORK WORKSPACE"));
 	if_fail_fe(nnControl(app, app.Desktop, app.Restore, "ARRANGE"));
 	if_fail_fe(nnControl(app, app.Desktop, app.Save, "SAVE VIEW"));
@@ -496,50 +241,50 @@ llc::err_t setup(SApplication & app) {
 		for(::llc::u2_t p = 0; p < NN_PANES; ++p) {
 			cnst auto index = n * NN_PANES + p;
 			auto & viewport = app.Viewports[index];
-			if_fail_fe(::llc::viewportInitialize(gui, viewport));
-			if_fail_fe(::llc::controlSetParent(gui.Controls,  viewport.IdControl, app.Desktop));
+			if_fail_fe(viewport = ::llc::viewportCreate(gui, app.Desktop));
+			gui.Controls.Constraints[viewport].SizeMinMax.Min.x = p ? 240 : 520;
 			cnst auto name = ::llc::nnName(n);
 			cnst auto label = p ? (n == ::llc::NN_IMAGE ? imageTitles[p - 1] : p == 1 ? signals[n] : titles[p - 1]) : ::llc::vcst_t{"NETWORK"};
 			cnst auto length = ::llc::sprintf_s(app.Captions[index].Storage, "%.*s / %.*s", (int)name.size(), name.begin(), (int)label.size(), label.begin());
 			if_fail_fe(length);
-			if_fail_fe(::llc::controlTextSet(gui.Controls, viewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE], {app.Captions[index].Storage, (::llc::u2_t)length}));
-			::sampleGUIControlThemeApply(gui, viewport.IdControl, 0);
-			for(auto id : viewport.IdControls) ::sampleGUIControlThemeApply(gui, id, 0);
-			gui.Controls.SetHidden(viewport.IdControl, true);
+			if_fail_fe(::llc::controlTextSet(gui.Controls, ::llc::viewportControl(gui, viewport, ::llc::VIEWPORT_CONTROL_TITLE), {app.Captions[index].Storage, (::llc::u2_t)length}));
+			::llc::controlColorsSampleApply(gui.Controls, viewport, 0);
+			if_fail_fe(gui.Controls.Children[viewport].for_each([&](cnst ::llc::cid_t & id) { ::llc::controlColorsSampleApply(gui.Controls, id, 0); rtrn 0; }));
+			gui.Controls.SetHidden(viewport, true);
 		}
-		cnst auto parent = app.Viewports[n * NN_PANES].IdControls[::llc::VIEWPORT_CONTROL_TARGET];
+		cnst auto parent = ::llc::viewportControl(gui, app.Viewports[n * NN_PANES], ::llc::VIEWPORT_CONTROL_TARGET);
 		if_fail_fe(nnControl(app, parent, session.Description, ::llc::nnDescription(n)));
 		if_fail_fe(nnControl(app, parent, session.Run, "RUN"));
 		if_fail_fe(nnControl(app, parent, session.Step, "STEP"));
 		if_fail_fe(nnControl(app, parent, session.Reset, "RESET"));
 		if_fail_fe(nnControl(app, parent, session.SpeedLabel, "Steps/update"));
 		session.Speed.ValueLimits = {1, 256}; session.Speed.ValuePage = 8;
-		if_fail_fe(::sampleSliderCreate(session.Speed, gui, parent, {{360, 30}, {180, 28}}, false, 8));
+		if_fail_fe(::llc::sliderCreate(session.Speed, gui, parent, {{360, 30}, {180, 28}}, false, 8));
 		gui.Controls.Placement[session.Speed.IdThumb].Area.Size.x = 42;
-		::sampleGUIControlThemeApply(gui, session.Speed.IdRoot, 0); ::sampleGUIControlThemeApply(gui, session.Speed.IdThumb, 0);
-		if_fail_fe(::sampleCheckBoxCreate(session.AutoScale, gui, parent, {{4, 64}, {24, 24}}));
-		::sampleGUIControlThemeApply(gui, session.AutoScale.IdControl, 0);
-		if_fail_fe(::sampleCheckBoxSetChecked(session.AutoScale, gui, true));
+		::llc::controlColorsSampleApply(gui.Controls, session.Speed.IdRoot, 0); ::llc::controlColorsSampleApply(gui.Controls, session.Speed.IdThumb, 0);
+		if_fail_fe(::llc::checkBoxCreate(session.AutoScale, gui, parent, {{4, 64}, {24, 24}}));
+		::llc::controlColorsSampleApply(gui.Controls, session.AutoScale.IdControl, 0);
+		if_fail_fe(::llc::checkBoxSetChecked(session.AutoScale, gui, true));
 		if_fail_fe(nnControl(app, parent, session.ScaleLabel, n == ::llc::NN_IMAGE ? ::llc::vcst_t{"RGB | fixed-weight previews | error/removal amplified x4"} : ::llc::vcst_t{"Auto scale | cyan positive / amber negative"}));
 		if(n == ::llc::NN_IMAGE) gui.Controls.SetHidden(session.AutoScale.IdControl, true);
 		if_fail_fe(nnControl(app, parent, session.Layout, n == ::llc::NN_IMAGE ? ::llc::vcst_t{"LOAD PNG"} : ::llc::vcst_t{"State grid: native"}));
 		if_fail_fe(nnControl(app, parent, session.CellLabel, n == ::llc::NN_IMAGE ? ::llc::vcst_t{"Neuron index"} : ::llc::vcst_t{"Cell px: 0=fit"}));
 		session.CellSize.ValueLimits = {0, n == ::llc::NN_IMAGE ? 9 : 32}; session.CellSize.ValuePage = 4;
-		if_fail_fe(::sampleSliderCreate(session.CellSize, gui, parent, {{336, 94}, {180, 26}}, false, 0));
+		if_fail_fe(::llc::sliderCreate(session.CellSize, gui, parent, {{336, 94}, {180, 26}}, false, 0));
 		gui.Controls.Placement[session.CellSize.IdThumb].Area.Size.x = 42;
-		::sampleGUIControlThemeApply(gui, session.CellSize.IdRoot, 0); ::sampleGUIControlThemeApply(gui, session.CellSize.IdThumb, 0);
+		::llc::controlColorsSampleApply(gui.Controls, session.CellSize.IdRoot, 0); ::llc::controlColorsSampleApply(gui.Controls, session.CellSize.IdThumb, 0);
 		if(n == ::llc::NN_BACKPROPAGATION || n == ::llc::NN_SOM || n == ::llc::NN_IMAGE) {
 			if_fail_fe(nnControl(app, parent, session.UnitsLabelX, n != ::llc::NN_SOM ? ::llc::vcst_t{"Hidden neurons"} : ::llc::vcst_t{"Map columns"}));
 			session.UnitsX.ValueLimits = {1, n != ::llc::NN_SOM ? 32 : 25}; session.UnitsX.ValuePage = 4;
-			if_fail_fe(::sampleSliderCreate(session.UnitsX, gui, parent, {{4, 148}, {180, 26}}, false, n != ::llc::NN_SOM ? 10 : 25));
+			if_fail_fe(::llc::sliderCreate(session.UnitsX, gui, parent, {{4, 148}, {180, 26}}, false, n != ::llc::NN_SOM ? 10 : 25));
 			gui.Controls.Placement[session.UnitsX.IdThumb].Area.Size.x = 42;
-			::sampleGUIControlThemeApply(gui, session.UnitsX.IdRoot, 0); ::sampleGUIControlThemeApply(gui, session.UnitsX.IdThumb, 0);
+			::llc::controlColorsSampleApply(gui.Controls, session.UnitsX.IdRoot, 0); ::llc::controlColorsSampleApply(gui.Controls, session.UnitsX.IdThumb, 0);
 			if(n == ::llc::NN_SOM) {
 				if_fail_fe(nnControl(app, parent, session.UnitsLabelY, "Map rows"));
 				session.UnitsY.ValueLimits = {1, 25}; session.UnitsY.ValuePage = 4;
-				if_fail_fe(::sampleSliderCreate(session.UnitsY, gui, parent, {{200, 148}, {180, 26}}, false, 25));
+				if_fail_fe(::llc::sliderCreate(session.UnitsY, gui, parent, {{200, 148}, {180, 26}}, false, 25));
 				gui.Controls.Placement[session.UnitsY.IdThumb].Area.Size.x = 42;
-				::sampleGUIControlThemeApply(gui, session.UnitsY.IdRoot, 0); ::sampleGUIControlThemeApply(gui, session.UnitsY.IdThumb, 0);
+				::llc::controlColorsSampleApply(gui.Controls, session.UnitsY.IdRoot, 0); ::llc::controlColorsSampleApply(gui.Controls, session.UnitsY.IdThumb, 0);
 			}
 			if_fail_fe(nnControl(app, parent, session.ApplySize, "APPLY + RESET"));
 		}
@@ -552,16 +297,16 @@ llc::err_t setup(SApplication & app) {
 		gui.Controls.Text[session.Preview].Align = gui.Controls.Text[session.Trace].Align = ::llc::ALIGN_TOP_LEFT;
 	}
 	auto & logViewport = app.Viewports[NN_LOG_VIEW];
-	if_fail_fe(::llc::viewportInitialize(gui, logViewport));
-	if_fail_fe(::llc::controlSetParent(gui.Controls,  logViewport.IdControl, app.Desktop));
-	if_fail_fe(::llc::controlTextSet(gui.Controls, logViewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE], "DIAGNOSTICS / LOG - errors open here automatically"));
-	::sampleGUIControlThemeApply(gui, logViewport.IdControl, 1);
-	for(auto id : logViewport.IdControls) ::sampleGUIControlThemeApply(gui, id, 1);
-	cnst auto logParent = logViewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET];
+	if_fail_fe(logViewport = ::llc::viewportCreate(gui, app.Desktop));
+	gui.Controls.Constraints[logViewport].SizeMinMax.Min.x = 520;
+	if_fail_fe(::llc::controlTextSet(gui.Controls, ::llc::viewportControl(gui, logViewport, ::llc::VIEWPORT_CONTROL_TITLE), "DIAGNOSTICS / LOG - errors open here automatically"));
+	::llc::controlColorsSampleApply(gui.Controls, logViewport, 1);
+	if_fail_fe(gui.Controls.Children[logViewport].for_each([&](cnst ::llc::cid_t & id) { ::llc::controlColorsSampleApply(gui.Controls, id, 1); rtrn 0; }));
+	cnst auto logParent = ::llc::viewportControl(gui, logViewport, ::llc::VIEWPORT_CONTROL_TARGET);
 	if_fail_fe(nnControl(app, logParent, app.LogHeader, ""));
 	for(auto & row : app.LogErrorRows) {
 		if_fail_fe(nnControl(app, logParent, row, ""));
-		::sampleGUIControlThemeApply(gui, row, 1);
+		::llc::controlColorsSampleApply(gui.Controls, row, 1);
 		gui.Controls.Draw[row].NoBorder = true;
 		gui.Controls.Placement[row].Margin = {};
 	}
@@ -573,7 +318,7 @@ llc::err_t setup(SApplication & app) {
 	if_fail_fe(nnControl(app, logParent, app.LogPrevious, "< Earlier"));
 	if_fail_fe(nnControl(app, logParent, app.LogNext, "Later >"));
 	if_fail_fe(nnControl(app, logParent, app.LogLive, "LIVE"));
-	gui.Controls.SetHidden(logViewport.IdControl, true);
+	gui.Controls.SetHidden(logViewport, true);
 	if_fail_fe(nnWorkspaceLayout(app, true));
 	if_fail_fe(nnShowNetwork(app, ::llc::NN_IMAGE, true));
 	app.Sessions[::llc::NN_IMAGE].Running = ::llc::argsOptionIndex(app.Framework.RuntimeValues.EntryPointArgs, "learn") >= 0;
@@ -585,9 +330,10 @@ llc::err_t setup(SApplication & app) {
 		for(::llc::u2_t p = 1; p <= 4; ++p) {
 			if_fail_fe(nnViewportSize(app, n * NN_PANES + p, 724 + ((p - 1) % 2) * (paneWidth + 8), app.WorkspaceTop + ((p - 1) / 2) * (paneHeight + 8), paneWidth, paneHeight));
 			app.Sessions[n].Open[p - 1] = true;
-			gui.Controls.SetHidden(app.Viewports[n * NN_PANES + p].IdControl, false);
+			gui.Controls.SetHidden(app.Viewports[n * NN_PANES + p], false);
 			gui.Controls.SetSelected(app.Sessions[n].Inspectors[p - 1], true);
 		}
+		if_fail_fe(::llc::guiUpdateMetrics(gui, window.Size, false));
 		if_fail_fe(nnSessionLayout(app, n));
 	}
 	rtrn ::llc::guiUpdateMetrics(gui, window.Size, false);
@@ -628,7 +374,7 @@ sttc llc::err_t nnLoadImagePath(SApplication & app, SNNSession & session, cnst c
 	if_fail_fe(::llc::nnImageSource(session.Network, reduced.View));
 	session.Running = false; session.HistoryCount = session.HistoryCursor = 0; session.LastImagePass = 0;
 	if_fail_fe(::llc::sprintf_s(session.ImageMessage.Storage, "PNG %ux%u -> %ux%u; alpha over white", size.x, size.y, reduced.metrics().x, reduced.metrics().y));
-	if_fail_fe(::sampleSliderSetValue(session.CellSize, *app.Framework.GUI, 0));
+	if_fail_fe(::llc::sliderSetValue(session.CellSize, *app.Framework.GUI, 0));
 	rtrn 1;
 }
 
@@ -647,14 +393,14 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 	for(::llc::u2_t n = 0; n < ::llc::NN_COUNT; ++n) {
 		auto & session = app.Sessions[n];
 		auto & run = session.Network;
-		cnst auto root = app.Viewports[n * NN_PANES].IdControl;
+		cnst auto root = app.Viewports[n * NN_PANES];
 		if(gui.Controls.IsAction(app.Choices[n])) if_fail_fe(nnShowNetwork(app, n, gui.Controls.IsHidden(root)));
-		cnst bool visible = !gui.Controls.IsHidden(root) && !app.Viewports[n * NN_PANES].Folded;
+		cnst bool visible = !gui.Controls.IsHidden(root) && !gui.Controls.IsHidden(::llc::viewportControl(gui, app.Viewports[n * NN_PANES], ::llc::VIEWPORT_CONTROL_TARGET));
 		bool step = false;
 		if(visible) {
-			if_fail_fe(::sampleSliderUpdate(session.Speed, gui, *window.Input));
-			if_fail_fe(::sampleCheckBoxUpdate(session.AutoScale, gui));
-			if_fail_fe(::sampleSliderUpdate(session.CellSize, gui, *window.Input));
+			if_fail_fe(::llc::sliderUpdate(session.Speed, gui, *window.Input));
+			if_fail_fe(::llc::checkBoxUpdate(session.AutoScale, gui));
+			if_fail_fe(::llc::sliderUpdate(session.CellSize, gui, *window.Input));
 			if(n == ::llc::NN_IMAGE && gui.Controls.IsAction(session.Layout)) {
 				if_fail_e(nnLoadImage(app, session, "example.png"));
 			}
@@ -666,8 +412,8 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 				if_fail_fe(::llc::controlTextSet(gui.Controls, session.Layout, layouts[session.DisplayLayout]));
 			}
 			if(n == ::llc::NN_BACKPROPAGATION || n == ::llc::NN_SOM || n == ::llc::NN_IMAGE) {
-				if_fail_fe(::sampleSliderUpdate(session.UnitsX, gui, *window.Input));
-				if(n == ::llc::NN_SOM) if_fail_fe(::sampleSliderUpdate(session.UnitsY, gui, *window.Input));
+				if_fail_fe(::llc::sliderUpdate(session.UnitsX, gui, *window.Input));
+				if(n == ::llc::NN_SOM) if_fail_fe(::llc::sliderUpdate(session.UnitsY, gui, *window.Input));
 				cnst bool pending = n != ::llc::NN_SOM ? run.Config.HiddenUnits != (::llc::u2_t)session.UnitsX.ValueCurrent
 					: run.Config.MapSize.x != (::llc::u2_t)session.UnitsX.ValueCurrent || run.Config.MapSize.y != (::llc::u2_t)session.UnitsY.ValueCurrent;
 				gui.Controls.SetSelected(session.ApplySize, pending);
@@ -679,14 +425,14 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 					session.Running = false; session.HistoryCount = session.HistoryCursor = 0;
 					if(n == ::llc::NN_IMAGE) {
 						session.LastImagePass = 0; session.CellSize.ValueLimits.Max = config.HiddenUnits - 1;
-						if_fail_fe(::sampleSliderSetValue(session.CellSize, gui, 0));
+						if_fail_fe(::llc::sliderSetValue(session.CellSize, gui, 0));
 					}
 				}
 			}
 			if(gui.Controls.IsAction(session.Reset)) {
 				session.Running = false; session.HistoryCount = session.HistoryCursor = 0;
 				if_fail_fe(::llc::nnBegin(run, n, run.Config));
-				if(n == ::llc::NN_IMAGE) { session.LastImagePass = 0; if_fail_fe(::sampleSliderSetValue(session.CellSize, gui, 0)); }
+				if(n == ::llc::NN_IMAGE) { session.LastImagePass = 0; if_fail_fe(::llc::sliderSetValue(session.CellSize, gui, 0)); }
 			}
 			if(gui.Controls.IsAction(session.Run) && !run.Complete && !run.Error) session.Running = !session.Running;
 			step = gui.Controls.IsAction(session.Step);
@@ -696,11 +442,11 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 				session.Open[p] = !session.Open[p];
 				cnst auto index = n * NN_PANES + p + 1;
 				auto & viewport = app.Viewports[index];
-				gui.Controls.SetHidden(viewport.IdControl, !session.Open[p]);
+				gui.Controls.SetHidden(viewport, !session.Open[p]);
 				gui.Controls.SetSelected(session.Inspectors[p], session.Open[p]);
 				if(session.Open[p]) {
-					if(viewport.Folded) if_fail_fe(::llc::viewportFold(gui, viewport));
-					if_fail_fe(::llc::viewportActivate(gui, app.Desktop, app.Viewports, (::llc::u0_t)index));
+					if(gui.Controls.IsHidden(::llc::viewportControl(gui, viewport, ::llc::VIEWPORT_CONTROL_TARGET))) if_fail_fe(::llc::viewportFold(gui, viewport));
+					if_fail_fe(::llc::controlToFront(gui.Controls, viewport));
 				}
 			}
 		}
@@ -736,40 +482,19 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 		if_fail_fe(length);
 		if_fail_fe(::llc::controlTextSet(gui.Controls, session.Status, {session.StatusText.Storage, (::llc::u2_t)length}));
 	}
-	bool doubleClick = false;
-	if_fail_fe(::sampleGUIViewportDoubleClick(window.EventQueue, doubleClick));
-	cnst auto scale = gui.Zoom.DPI * gui.Zoom.ZoomLevel;
-	cnst auto workspaceSize = window.Size.f3().GetScaled(1.0 / scale.x, 1.0 / scale.y).s2();
-	cnst auto delta = window.Input->MouseCurrent.Deltas.xy().f3().GetScaled(1.0 / scale.x, 1.0 / scale.y).s1();
 	for(::llc::u2_t i = 0; i < app.Viewports.size(); ++i) {
-		auto & v = app.Viewports[i];
-		if(gui.Controls.IsHidden(v.IdControl)) continue;
-		cnst auto title = v.IdControls[::llc::VIEWPORT_CONTROL_TITLE];
-		if(::llc::viewportIsPressed(gui, v)) if_fail_fe(::llc::viewportActivate(gui, app.Desktop, app.Viewports, (::llc::u0_t)i));
-		if(gui.Controls.IsAction(v.IdControls[::llc::VIEWPORT_CONTROL_CLOSE])) {
-			if(i == NN_LOG_VIEW) gui.Controls.SetHidden(v.IdControl, true);
+		cnst auto v = app.Viewports[i];
+		if(gui.Controls.IsHidden(v)) continue;
+		if(gui.Controls.IsAction(::llc::viewportControl(gui, v, ::llc::VIEWPORT_CONTROL_CLOSE))) {
+			if(i == NN_LOG_VIEW) gui.Controls.SetHidden(v, true);
 			else if(i % NN_PANES) {
 				app.Sessions[i / NN_PANES].Open[i % NN_PANES - 1] = false;
 				gui.Controls.SetSelected(app.Sessions[i / NN_PANES].Inspectors[i % NN_PANES - 1], false);
-				gui.Controls.SetHidden(v.IdControl, true);
+				gui.Controls.SetHidden(v, true);
 			} else if_fail_fe(nnShowNetwork(app, i / NN_PANES, false));
 		}
-		auto area = gui.Controls.Placement[v.IdControl].Area;
-		if(gui.Controls.IsPressed(title) && (delta.x || delta.y)) {
-			area.Offset.x += delta.x;
-			area.Offset.y += delta.y;
-			area.Offset.x = (::llc::s1_t)::llc::max(0, ::llc::min(int(area.Offset.x), workspaceSize.x - 80));
-			area.Offset.y = (::llc::s1_t)::llc::max(int(app.WorkspaceTop), ::llc::min(int(area.Offset.y), workspaceSize.y - 30));
-			if_fail_fe(nnViewportSize(app, i, area.Offset.x, area.Offset.y, area.Size.x, v.UnfoldedSize.y));
-		}
-		if(!v.Folded && gui.Controls.IsPressed(v.IdControls[::llc::VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT]) && (delta.x || delta.y)) {
-			cnst int minWidth = i % NN_PANES ? 240 : 520, minHeight = i % NN_PANES ? 200 : 460;
-			cnst int width = ::llc::min(::llc::max(minWidth, int(area.Size.x) + delta.x), workspaceSize.x - area.Offset.x - 4);
-			cnst int height = ::llc::min(::llc::max(minHeight, int(area.Size.y) + delta.y), workspaceSize.y - area.Offset.y - 4);
-			if_fail_fe(nnViewportSize(app, i, area.Offset.x, area.Offset.y, width, height));
-		}
-		if(doubleClick && gui.Controls.IsHovered(title)) if_fail_fe(::llc::viewportFold(gui, v));
 	}
+	if_fail_fe(::llc::guiUpdateMetrics(gui, app.Framework.RootWindow.Size, false));
 	for(::llc::u2_t n = 0; n < ::llc::NN_COUNT; ++n) if_fail_fe(nnSessionLayout(app, n));
 	if_fail_fe(::llc::guiUpdateMetrics(gui, window.Size, false));
 	::llc::sleep(1);
@@ -801,7 +526,7 @@ sttc llc::err_t nnHistory(SNNSession & session, ::llc::g8bgra target) {
 
 
 sttc llc::err_t nnImageSet(::llc::SGUI & gui, ::llc::cid_t id, ::llc::img8bgra & image) {
-	gui.Controls.Images[id].Image = image.View;
+	gui.Controls.Views[id] = image.View;
 	gui.Controls.Images[id].ImageAlign = ::llc::ALIGN_CENTER;
 	rtrn 0;
 }
@@ -831,8 +556,8 @@ llc::err_t draw(SApplication & app) {
 		for(::llc::u2_t p = 0; p < NN_PANES; ++p) {
 			cnst auto index = n * NN_PANES + p;
 			cnst auto & viewport = app.Viewports[index];
-			if(viewport.Folded || gui.Controls.IsHidden(viewport.IdControl)) continue;
-			cnst auto client = p ? viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET] : session.Preview;
+			if(gui.Controls.IsHidden(::llc::viewportControl(gui, viewport, ::llc::VIEWPORT_CONTROL_TARGET)) || gui.Controls.IsHidden(viewport)) continue;
+			cnst auto client = p ? ::llc::viewportControl(gui, viewport, ::llc::VIEWPORT_CONTROL_TARGET) : session.Preview;
 			cnst auto size = gui.Controls.Placement[client].Area.Size.u2();
 			auto & image = app.Images[index];
 			if(image.metrics() != size) if_fail_fe(image.resize(size));

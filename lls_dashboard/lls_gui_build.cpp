@@ -1,13 +1,6 @@
 #include "lls_gui_build.h"
 #include "../lcp/lcp_text.h"
 
-llc::err_t llsControlPalette(llc::SGUI & gui, llc::cid_t id) {
-	auto & draw = gui.Controls.Draw[id];
-	draw.UseNewPalettes = true;
-	for(llc::u2_t i = 0; i < llc::GUI_CONTROL_PALETTE_COUNT; ++i) draw.Palettes[i] = (llc::s1_t)i;
-	rtrn 0;
-}
-
 llc::err_t llsControl(llc::SGUI & gui, llc::cid_t & id, llc::vcst_t text, cnst SGUIFamily & family, bool label, llc::cid_t parent) {
 	id = parent == llc::CID_INVALID ? llc::controlCreate(gui) : llc::controlCreateChild(gui, parent);
 	if_fail_fe(id);
@@ -16,7 +9,7 @@ llc::err_t llsControl(llc::SGUI & gui, llc::cid_t & id, llc::vcst_t text, cnst S
 	gui.Controls.Text[id].Align = llc::ALIGN_CENTER_LEFT;
 	auto & draw = gui.Controls.Draw[id];
 	draw.NoBorder = draw.NoClient = label;
-	if_fail_fe(llsControlPalette(gui, id));
+	llc::controlColorsSampleApply(gui.Controls, id, 0);
 	rtrn llc::controlTextSet(gui.Controls, id, text);
 }
 
@@ -24,7 +17,7 @@ llc::err_t llsControlPool(llc::SGUI & gui, llc::acid & ids, llc::u2_t count, cns
 	while(ids.size() < count) {
 		llc::cid_t id;
 		if_fail_fe(llsControl(gui, id, {}, family, label, parent));
-		if_true_block_log(error_printf, llc::failed(ids.push_back(id)), { if_fail_e(llc::controlDelete(gui, id)); rtrn -1; });
+		if_true_block_log(error_printf, llc::failed(ids.push_back(id)), { if_fail_e(llc::controlDelete(gui.Controls, id)); rtrn -1; });
 	}
 	rtrn 0;
 }
