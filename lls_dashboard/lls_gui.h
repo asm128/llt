@@ -1,6 +1,6 @@
 #include "llc_framework.h"
 #include "llc_gui_composite.h"
-#include "llc_gui_inputbox.h"
+#include "llc_gui_widgets.h"
 #include "llc_process_broker.h"
 #include "lls_gui_build.h"
 #include "lls_explorer.h"
