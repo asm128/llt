@@ -162,10 +162,10 @@ void SimulatePole(SPole* Pole)
   F    = Pole->F;
   for (s=0; s<STEPS; s++) {
 
-    wDotDot = (G*sin(w) + cos(w) * ((-F - Mp*L*sqr(wDot)*sin(w)) / (Mc+Mp))) / 
-              (L * ((llc::f3_t) 4/3 - (Mp*sqr(cos(w))) / (Mc+Mp)));
+    wDotDot = (G*llc::sin(w) + llc::cos(w) * ((-F - Mp*L*sqr(wDot)*llc::sin(w)) / (Mc+Mp))) / 
+		      (L * ((llc::f3_t) 4/3 - (Mp*sqr(llc::cos(w))) / (Mc+Mp)));
 
-    xDotDot = (F + Mp*L * (sqr(wDot)*sin(w) - wDotDot*cos(w))) / (Mc+Mp);
+    xDotDot = (F + Mp*L * (sqr(wDot)*llc::sin(w) - wDotDot*llc::cos(w))) / (Mc+Mp);
 
     x    += (T / STEPS) * xDot;
     xDot += (T / STEPS) * xDotDot;
@@ -273,7 +273,7 @@ void PropagateToKohonen(SNet* Net)
       Weight = Net->KohonenLayer->Weight[i][j];
       Sum += sqr(Out - Weight);
     }
-    Net->KohonenLayer->Output[i] = sqrt(Sum);
+    Net->KohonenLayer->Output[i] = llc::sqrt(Sum);
   }
   MinOut = MAX_REAL;
   for (i=0; i<Net->KohonenLayer->Units; i++) {
@@ -313,7 +313,7 @@ llc::f3_t Neighborhood(SNet* Net, llc::s2_t i)
   iRow = i / COLS; jRow = Net->Winner / COLS;
   iCol = i % COLS; jCol = Net->Winner % COLS;
 
-  Distance = sqrt(sqr(iRow-jRow) + sqr(iCol-jCol));
+  Distance = llc::sqrt(sqr(iRow-jRow) + sqr(iCol-jCol));
 
   return exp(-sqr(Distance) / (2*sqr(Net->Sigma)));
 }
@@ -411,7 +411,7 @@ llc::err_t Step(llc::SNN & run) {
   }
  } else if(Phase == 2) {
   cnst auto x = RandomEqualREAL(-30, 30);
-  cnst auto fx = (1 / (sqrt(2*PI)*10)) * exp(-sqr(x) / 200);
+  cnst auto fx = (1 / (llc::sqrt(2*PI)*10)) * exp(-sqr(x) / 200);
   if(fx >= RandomEqualREAL(0, 1)) { LivePole.F += Network.KohonenLayer->StepSize[Network.Winner] * x; Phase = 3; }
  } else if(Phase == 3) {
   fprintf(f, "%4.1fs    %5.1f\xB0    %5.1fN\n", Tick * T, LivePole.w, LivePole.F);

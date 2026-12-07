@@ -307,8 +307,8 @@ void NormalizeInput()
       Length  += sqr(Input [n][i]);
       Length_ += sqr(Input_[n][i]);
     }
-    Length  = sqrt(Length);
-    Length_ = sqrt(Length_);
+    Length  = llc::sqrt(Length);
+    Length_ = llc::sqrt(Length_);
     for (i=0; i<N; i++) {
       Input [n][i] /= Length;
       Input_[n][i] /= Length_;
@@ -331,8 +331,8 @@ llc::err_t InitializeApplication(SNet* /*Net*/)
   }
   NormalizeInput();
   for (n=0; n<NUM_DATA; n++) {
-    Output[n][0] = sin(n * 0.25 * PI);
-    Output[n][1] = cos(n * 0.25 * PI);
+    Output[n][0] = llc::sin(n * 0.25 * PI);
+    Output[n][1] = llc::cos(n * 0.25 * PI);
   }
   if_true_fe(fopen_s(&f, "CPN.txt", "w"));
   rtrn 0;

@@ -16,9 +16,9 @@ namespace llc {
  }
  template<typename T, typename... TArgs> err_t nnCreate(SNN & run, cnst TArgs &... args) {
   gref<T> * state = {};
-  if_null_fe(ref_create(&state, args...));
+  if_null_fe(ref_create(state, args...));
   run.Model.State = state;
-  run.Model.Destroy = [](void * p) -> err_t { gref<T> * reference = (gref<T>*)p; rtrn ref_release(&reference); };
+  run.Model.Destroy = [](void * p) -> err_t { gref<T> * reference = (gref<T>*)p; rtrn ref_release(reference); };
   run.Model.Advance = [](void * p, SNN & output) -> err_t {
    T & data = *((gref<T>*)p)->Instance;
    cnst err_t result = data.Step(output);
