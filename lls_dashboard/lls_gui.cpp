@@ -70,7 +70,7 @@ sttc llc::err_t llsToolbarsCreate(SLLSGUI & ui) {
 }
 
 tplt<tpnm TContent>
-sttc llc::err_t llsRootCreate(SLLSGUI & ui, llc::cid_t & root, llc::vcst_t title, cnst llc::rect2s1_t & area) {
+sttc llc::err_t llsRootCreate(SLLSGUI & ui, llc::cid_t & root, llc::vcst_t title, cnst llc::rect2s1_t & area, cnst llc::n2s1_t & minimum) {
 	auto & gui = *ui.Framework.GUI;
 	if_fail_fe(root = llc::controlCreateChild(gui, ui.Host));
 	if_fail_fe(llsControlPalette(gui, root));
@@ -90,6 +90,9 @@ sttc llc::err_t llsRootCreate(SLLSGUI & ui, llc::cid_t & root, llc::vcst_t title
 	gui.Controls.Text[closeId].FontSelected = 7;
 	gui.Controls.Text[resizeId].FontSelected = 7;
 	gui.Controls.Text[titleId].Align = llc::ALIGN_CENTER;
+	gui.Controls.Constraints[titleId].LockToControl = {root, root, root, root};
+	gui.Controls.Constraints[resizeId].LockToControl = {-1, -1, root, root};
+	gui.Controls.Constraints[root].SizeMinMax.Min = minimum;
 	if_fail_fe(llsEnumCreate<TContent>(gui, targetId, {1, 1}, llc::ALIGN_TOP_LEFT, llc::ALIGN_CENTER_LEFT));
 	for(llc::cid_t id : gui.Controls.Children[targetId]) gui.Controls.Text[id].FontSelected = 7;
 	rtrn 0;
@@ -344,32 +347,19 @@ sttc llc::err_t llsRootArrange(SLLSGUI & ui) {
 sttc llc::err_t llsRootActivate(SLLSGUI & ui, llc::cid_t root) {
 	auto & gui = *ui.Framework.GUI;
 	gui.Controls.SetHidden(root, false);
-	if_fail_fe(llc::controlSetParent(gui.Controls,  root, llc::CID_INVALID));
-	rtrn llc::controlSetParent(gui.Controls,  root, ui.Host);
+	rtrn llc::controlToFront(gui.Controls, root);
 }
 
 using TLLSRootLayout = llc::err_t (*)(llc::SGUI &, llc::cid_t);
 
-sttc llc::err_t llsRootUpdate(SLLSGUI & ui, llc::cid_t root, cnst llc::n2s1_t & minimum, TLLSRootLayout layout) {
+sttc llc::err_t llsRootUpdate(SLLSGUI & ui, llc::cid_t root, TLLSRootLayout layout) {
 	auto & gui = *ui.Framework.GUI;
 	if(gui.Controls.IsHidden(root)) rtrn 0;
-	auto & input = *ui.Framework.RootWindow.Input;
-	cnst llc::cid_t title = llsChild(gui, root, LLS_VIEWPORT_Title);
 	cnst llc::cid_t close = llsChild(gui, root, LLS_VIEWPORT_Close);
-	cnst llc::cid_t target = llsChild(gui, root, LLS_VIEWPORT_Target);
 	cnst llc::cid_t resize = llsChild(gui, root, LLS_VIEWPORT_Resize);
-	if(gui.Controls.IsPressed(root) || gui.Controls.IsPressed(title) || gui.Controls.IsPressed(target)) if_fail_fe(llsRootActivate(ui, root));
 	if(gui.Controls.IsAction(close)) { gui.Controls.SetHidden(root, true); rtrn 0; }
-	if(gui.Controls.IsPressed(title) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
-		gui.Controls.Placement[root].Area.Offset += {(llc::s1_t)input.MouseCurrent.Deltas.x, (llc::s1_t)input.MouseCurrent.Deltas.y};
-		if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  root));
-	}
-	if(gui.Controls.IsPressed(resize) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
-		auto & size = gui.Controls.Placement[root].Area.Size;
-		size.x = llc::max(minimum.x, (llc::s1_t)(size.x + input.MouseCurrent.Deltas.x));
-		size.y = llc::max(minimum.y, (llc::s1_t)(size.y + input.MouseCurrent.Deltas.y));
+	if(gui.Controls.IsDragging(resize)) {
 		if_fail_fe(layout(gui, root));
-		if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  root));
 	}
 	rtrn 0;
 }
@@ -553,7 +543,7 @@ sttc llc::err_t llsExplorerCreate(SLLSGUI & ui, llc::vcst_t path) {
 	auto & gui = *ui.Framework.GUI;
 	cnst llc::u2_t cascade = ui.Explorers.size();
 	llc::cid_t root = llc::CID_INVALID;
-	if_fail_fe(llsRootCreate<EXPLORER_VIEWPORT>(ui, root, "EXPLORER", {{(llc::s1_t)(72 + 28 * (cascade % 8)), (llc::s1_t)(86 + 24 * (cascade % 6))}, {590, 650}}));
+	if_fail_fe(llsRootCreate<EXPLORER_VIEWPORT>(ui, root, "EXPLORER", {{(llc::s1_t)(72 + 28 * (cascade % 8)), (llc::s1_t)(86 + 24 * (cascade % 6))}, {590, 650}}, {420, 600}));
 	cnst llc::u2_t properties = (llc::u2_t)root + 1;
 	if(root >= (llc::cid_t)ui.ExplorerState.size()) {
 		if_fail_fe(ui.ExplorerState.resize(properties));
@@ -585,7 +575,7 @@ sttc llc::err_t llsExplorerUpdate(SApplication & app, bool doubleClick) {
 	cnst llc::u2_t count = ui.Explorers.size();
 	for(llc::u2_t iRoot = 0; iRoot < count; ++iRoot) {
 		cnst llc::cid_t root = ui.Explorers[iRoot];
-		if_fail_fe(llsRootUpdate(ui, root, {420, 600}, llsExplorerLayout));
+		if_fail_fe(llsRootUpdate(ui, root, llsExplorerLayout));
 		if(gui.Controls.IsHidden(root)) continue;
 		cnst llc::cid_t target = llsChild(gui, root, LLS_VIEWPORT_Target);
 		SExplorer & explorer = ui.ExplorerState[root];
@@ -638,7 +628,7 @@ sttc llc::err_t llsHelpSelect(SLLSGUI & ui, llc::u2_t topic) {
 sttc llc::err_t llsHelpCreate(SLLSGUI & ui) {
 	auto & gui = *ui.Framework.GUI;
 	if(ui.Help != llc::CID_INVALID) rtrn llsRootActivate(ui, ui.Help);
-	if_fail_fe(llsRootCreate<HELP_VIEWPORT>(ui, ui.Help, "HELP", {{138, 92}, {920, 650}}));
+	if_fail_fe(llsRootCreate<HELP_VIEWPORT>(ui, ui.Help, "HELP", {{138, 92}, {920, 650}}, {660, 600}));
 	cnst llc::cid_t target = llsChild(gui, ui.Help, LLS_VIEWPORT_Target);
 	for(llc::u2_t line = 0; line < LLS_HELP_LINES; ++line) {
 		cnst llc::cid_t id = llsHelpLine(gui, ui.Help, line);
@@ -657,7 +647,7 @@ sttc llc::err_t llsHelpCreate(SLLSGUI & ui) {
 
 sttc llc::err_t llsHelpUpdate(SLLSGUI & ui) {
 	if(ui.Help == llc::CID_INVALID) rtrn 0;
-	if_fail_fe(llsRootUpdate(ui, ui.Help, {660, 600}, llsHelpLayout));
+	if_fail_fe(llsRootUpdate(ui, ui.Help, llsHelpLayout));
 	auto & gui = *ui.Framework.GUI;
 	if(gui.Controls.IsHidden(ui.Help)) rtrn 0;
 	cnst llc::cid_t target = llsChild(gui, ui.Help, LLS_VIEWPORT_Target);
@@ -1044,9 +1034,9 @@ llc::err_t llsGUISetup(SApplication & app) {
 	if_fail_fe(llsViewportCreate(ui, LLS_GUI_VIEWPORT_WORKSPACE, "LLS WORKSPACE", {{18, 144}, {390, 594}}));
 	if_fail_fe(llsViewportCreate(ui, LLS_GUI_VIEWPORT_INSPECTOR, "INSPECTOR", {{420, 144}, {742, 594}}));
 	if_fail_fe(llsViewportArrange(ui));
-	if_fail_fe(llsRootCreate<PROCESS_VIEWPORT>(ui, ui.Processes, "PROCESSES", {{18, 202}, {680, 536}}));
-	if_fail_fe(llsRootCreate<SERVICE_VIEWPORT>(ui, ui.Services, "SERVICES", {{710, 202}, {452, 536}}));
-	if_fail_fe(llsRootCreate<CONSOLE_VIEWPORT>(ui, ui.Console, "CONSOLE", {{86, 164}, {920, 244}}));
+	if_fail_fe(llsRootCreate<PROCESS_VIEWPORT>(ui, ui.Processes, "PROCESSES", {{18, 202}, {680, 536}}, {320, 240}));
+	if_fail_fe(llsRootCreate<SERVICE_VIEWPORT>(ui, ui.Services, "SERVICES", {{710, 202}, {452, 536}}, {320, 240}));
+	if_fail_fe(llsRootCreate<CONSOLE_VIEWPORT>(ui, ui.Console, "CONSOLE", {{86, 164}, {920, 244}}, {520, 190}));
 	cnst llc::cid_t consoleTarget = llsChild(gui, ui.Console, LLS_VIEWPORT_Target);
 	if_fail_fe(llc::inputBoxCreate(ui.ConsoleInput, gui, consoleTarget));
 	ui.ConsoleInput.MaxLength = 4096;
@@ -1109,9 +1099,9 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 	if_fail_fe(llsDoubleClick(window.EventQueue, doubleClick));
 	if_fail_fe(llsViewportsUpdate(ui));
 	if_fail_fe(llsToolbarUpdate(app));
-	if_fail_fe(llsRootUpdate(ui, ui.Processes, {320, 240}, llsProcessLayout));
-	if_fail_fe(llsRootUpdate(ui, ui.Services, {320, 240}, llsServiceLayout));
-	if_fail_fe(llsRootUpdate(ui, ui.Console, {520, 190}, llsConsoleLayout));
+	if_fail_fe(llsRootUpdate(ui, ui.Processes, llsProcessLayout));
+	if_fail_fe(llsRootUpdate(ui, ui.Services, llsServiceLayout));
+	if_fail_fe(llsRootUpdate(ui, ui.Console, llsConsoleLayout));
 	if(gui.Controls.IsHidden(ui.Console)) ui.ConsoleFocused = false;
 	if_fail_fe(llsConsolePoll(ui));
 	if_fail_fe(llsExplorerUpdate(app, doubleClick));
