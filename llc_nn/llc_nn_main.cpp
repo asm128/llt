@@ -103,7 +103,6 @@ stct SNNSession {
 	::llc::u2_t HistoryCount = 0, HistoryCursor = 0;
 	::llc::cid_t Run = -1, Step = -1, Reset = -1, Description = -1, Status = -1, Preview = -1, Trace = -1, SpeedLabel = -1, ScaleLabel = -1;
 	::llc::astatic<::llc::cid_t, 7> Inspectors = {};
-	::llc::astatic<bool, 7> Open = {};
 	::llc::SSlider Speed = {};
 	::llc::SSlider CellSize = {}, UnitsX = {}, UnitsY = {};
 	::llc::cid_t Layout = -1, CellLabel = -1, UnitsLabelX = -1, UnitsLabelY = -1, ApplySize = -1;
@@ -260,7 +259,7 @@ sttc llc::err_t nnShowNetwork(SApplication & app, ::llc::u2_t n, bool show) {
 		if_fail_fe(::llc::nnStep(session.Network));
 	}
 	for(::llc::u2_t p = 0; p < NN_PANES; ++p)
-		gui.Controls.SetHidden(app.Viewports[n * NN_PANES + p].IdControl, !show || (p && !session.Open[p - 1]));
+		gui.Controls.SetHidden(app.Viewports[n * NN_PANES + p].IdControl, !show || (p && !gui.Controls.IsSelected(session.Inspectors[p - 1])));
 	gui.Controls.SetSelected(app.Choices[n], show);
 	if(show) if_fail_fe(::llc::controlToFront(gui.Controls, app.Viewports[n * NN_PANES].IdControl));
 	rtrn 0;
@@ -405,7 +404,6 @@ llc::err_t setup(SApplication & app) {
 		cnst int paneWidth = (window.Size.x - 748) / 2, paneHeight = (window.Size.y - app.WorkspaceTop - 24) / 2;
 		for(::llc::u2_t p = 1; p <= 4; ++p) {
 			if_fail_fe(nnViewportSize(app, n * NN_PANES + p, 724 + ((p - 1) % 2) * (paneWidth + 8), app.WorkspaceTop + ((p - 1) / 2) * (paneHeight + 8), paneWidth, paneHeight));
-			app.Sessions[n].Open[p - 1] = true;
 			gui.Controls.SetHidden(app.Viewports[n * NN_PANES + p].IdControl, false);
 			gui.Controls.SetSelected(app.Sessions[n].Inspectors[p - 1], true);
 		}
@@ -514,12 +512,12 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 			if(step) session.Running = false;
 			for(::llc::u2_t p = 0; p < (n == ::llc::NN_BACKPROPAGATION || n == ::llc::NN_IMAGE ? 7U : 5U); ++p) {
 				if(!gui.Controls.IsAction(session.Inspectors[p])) continue;
-				session.Open[p] = !session.Open[p];
+				cnst bool open = !gui.Controls.IsSelected(session.Inspectors[p]);
 				cnst auto index = n * NN_PANES + p + 1;
 				auto & viewport = app.Viewports[index];
-				gui.Controls.SetHidden(viewport.IdControl, !session.Open[p]);
-				gui.Controls.SetSelected(session.Inspectors[p], session.Open[p]);
-				if(session.Open[p]) if_fail_fe(::llc::controlToFront(gui.Controls, viewport.IdControl));
+				gui.Controls.SetHidden(viewport.IdControl, !open);
+				gui.Controls.SetSelected(session.Inspectors[p], open);
+				if(open) if_fail_fe(::llc::controlToFront(gui.Controls, viewport.IdControl));
 			}
 		}
 		if((session.Running || step) && run.Model.State && !run.Complete && !run.Error) {
@@ -560,7 +558,6 @@ llc::err_t update(SApplication & app, bool systemRequestedExit) {
 		if(gui.Controls.IsAction(v.IdControls[::llc::VIEWPORT_CONTROL_CLOSE])) {
 			if(i == NN_LOG_VIEW) gui.Controls.SetHidden(v.IdControl, true);
 			else if(i % NN_PANES) {
-				app.Sessions[i / NN_PANES].Open[i % NN_PANES - 1] = false;
 				gui.Controls.SetSelected(app.Sessions[i / NN_PANES].Inspectors[i % NN_PANES - 1], false);
 				gui.Controls.SetHidden(v.IdControl, true);
 			} else if_fail_fe(nnShowNetwork(app, i / NN_PANES, false));
