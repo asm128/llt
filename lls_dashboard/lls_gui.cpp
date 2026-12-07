@@ -391,12 +391,12 @@ sttc llc::err_t llsViewportCreate(SLLSGUI & ui, LLS_GUI_VIEWPORT index, llc::vcs
 	auto & gui = *ui.Framework.GUI;
 	auto & viewport = ui.Viewports[index];
 	if_fail_fe(llc::guiCreateViewport(gui, viewport, ui.Host, ui.ViewportActions[index]));
-	auto & root = gui.Controls.Placement[viewport.IdControl];
+	auto & root = gui.Controls.Placement[viewport];
 	root.Area = area;
 	root.Border = {3, 3, 3, 3};
 	root.Margin = {1, 1, 1, 1};
-	cnst llc::cid_t idTitle = viewport.IdControls[llc::VIEWPORT_CONTROL_TITLE];
-	cnst llc::cid_t idClient = viewport.IdControls[llc::VIEWPORT_CONTROL_TARGET];
+	cnst llc::cid_t idTitle = llc::viewportControl(gui, viewport, llc::VIEWPORT_CONTROL_TITLE);
+	cnst llc::cid_t idClient = llc::viewportControl(gui, viewport, llc::VIEWPORT_CONTROL_TARGET);
 	gui.Controls.Text[idTitle].Text = title;
 	gui.Controls.Text[idTitle].FontSelected = 7;
 	gui.Controls.Placement[idTitle].Border = {2, 2, 2, 2};
@@ -405,20 +405,20 @@ sttc llc::err_t llsViewportCreate(SLLSGUI & ui, LLS_GUI_VIEWPORT index, llc::vcs
 		(llc::s1_t)(area.Size.y > 32 ? area.Size.y - 32 : 1),
 	};
 	gui.Controls.Placement[idClient].Border = {1, 1, 1, 1};
-	viewport.UnfoldedSize = area.Size;
-	rtrn llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl);
+	cnst llc::n2s1_t minimums[LLS_GUI_VIEWPORT_COUNT] = {{620, 90}, {300, 300}, {360, 300}};
+	gui.Controls.Constraints[viewport].SizeMinMax.Min.x = minimums[index].x;
+	rtrn llc::controlMetricsInvalidate(gui.Controls,  viewport);
 }
 
 sttc llc::err_t llsViewportPlace(SLLSGUI & ui, LLS_GUI_VIEWPORT index, cnst llc::rect2s1_t & area) {
 	auto & gui = *ui.Framework.GUI;
 	auto & viewport = ui.Viewports[index];
-	gui.Controls.Placement[viewport.IdControl].Area = area;
-	gui.Controls.Placement[viewport.IdControls[llc::VIEWPORT_CONTROL_TARGET]].Area.Size = {
+	gui.Controls.Placement[viewport].Area = area;
+	gui.Controls.Placement[llc::viewportControl(gui, viewport, llc::VIEWPORT_CONTROL_TARGET)].Area.Size = {
 		(llc::s1_t)(area.Size.x > 8 ? area.Size.x - 8 : 1),
 		(llc::s1_t)(area.Size.y > 32 ? area.Size.y - 32 : 1),
 	};
-	viewport.UnfoldedSize = area.Size;
-	rtrn llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl);
+	rtrn llc::controlMetricsInvalidate(gui.Controls,  viewport);
 }
 
 sttc llc::err_t llsViewportArrange(SLLSGUI & ui) {
@@ -480,12 +480,14 @@ sttc llc::err_t llsLayout(SLLSGUI & ui) {
 	cnst auto size = ui.Framework.RootWindow.Size;
 	cnst llc::s1_t width = (llc::s1_t)llc::max(900U, (llc::u2_t)size.x);
 	cnst llc::s1_t height = (llc::s1_t)llc::max(620U, (llc::u2_t)size.y);
-	cnst llc::cid_t sessionClient = ui.Viewports[LLS_GUI_VIEWPORT_SESSION].IdControls[llc::VIEWPORT_CONTROL_TARGET];
-	cnst llc::cid_t workspaceClient = ui.Viewports[LLS_GUI_VIEWPORT_WORKSPACE].IdControls[llc::VIEWPORT_CONTROL_TARGET];
-	cnst llc::cid_t inspectorClient = ui.Viewports[LLS_GUI_VIEWPORT_INSPECTOR].IdControls[llc::VIEWPORT_CONTROL_TARGET];
-	cnst llc::n2s1_t sessionSize = gui.Controls.Placement[sessionClient].Area.Size;
-	cnst llc::n2s1_t workspaceSize = gui.Controls.Placement[workspaceClient].Area.Size;
-	cnst llc::n2s1_t inspectorSize = gui.Controls.Placement[inspectorClient].Area.Size;
+	cnst llc::cid_t sessionClient = llc::viewportControl(gui, ui.Viewports[LLS_GUI_VIEWPORT_SESSION], llc::VIEWPORT_CONTROL_TARGET);
+	cnst llc::cid_t workspaceClient = llc::viewportControl(gui, ui.Viewports[LLS_GUI_VIEWPORT_WORKSPACE], llc::VIEWPORT_CONTROL_TARGET);
+	cnst llc::cid_t inspectorClient = llc::viewportControl(gui, ui.Viewports[LLS_GUI_VIEWPORT_INSPECTOR], llc::VIEWPORT_CONTROL_TARGET);
+	if_fail_fe(llc::guiUpdateMetrics(gui, size, false));
+	cnst llc::n2f3_t scale = gui.Zoom.DPI * gui.Zoom.ZoomLevel;
+	cnst llc::n2s1_t sessionSize = gui.Controls.Area[sessionClient].Client.Global.Size.f3().GetScaled(1.0 / scale.x, 1.0 / scale.y).s1();
+	cnst llc::n2s1_t workspaceSize = gui.Controls.Area[workspaceClient].Client.Global.Size.f3().GetScaled(1.0 / scale.x, 1.0 / scale.y).s1();
+	cnst llc::n2s1_t inspectorSize = gui.Controls.Area[inspectorClient].Client.Global.Size.f3().GetScaled(1.0 / scale.x, 1.0 / scale.y).s1();
 	if_fail_fe(llsPlace(gui, ui.Title, 10, 6, (llc::s1_t)(sessionSize.x - 20), 28));
 	if_fail_fe(llsPlace(gui, ui.Statistics, 10, 40, (llc::s1_t)(sessionSize.x - 20), 26));
 	cnst llc::s1_t tabColumns = 3;
@@ -526,41 +528,18 @@ sttc llc::err_t llsLayout(SLLSGUI & ui) {
 	rtrn llsLines(ui);
 }
 
-sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui, bool doubleClick) {
+sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui) {
 	auto & gui = *ui.Framework.GUI;
-	auto & input = *ui.Framework.RootWindow.Input;
-	llc::u2_t hovered = ui.Viewports.size();
 	bool resized = false;
-	cnst llc::n2s1_t minimums[LLS_GUI_VIEWPORT_COUNT] = {{620, 90}, {300, 300}, {360, 300}};
 	for(llc::u0_t i = 0; i < ui.Viewports.size(); ++i) {
-		auto & viewport = ui.Viewports[i];
-		cnst llc::cid_t title = viewport.IdControls[llc::VIEWPORT_CONTROL_TITLE];
-		cnst llc::cid_t close = viewport.IdControls[llc::VIEWPORT_CONTROL_CLOSE];
-		cnst llc::cid_t resize = viewport.IdControls[llc::VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT];
-		if(gui.Controls.IsAction(close)) gui.Controls.SetHidden(viewport.IdControl, true);
-		if(gui.Controls.IsPressed(title) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
-			gui.Controls.Placement[viewport.IdControl].Area.Offset += {(llc::s1_t)input.MouseCurrent.Deltas.x, (llc::s1_t)input.MouseCurrent.Deltas.y};
-			if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl));
-		}
-		if(!viewport.Folded && gui.Controls.IsPressed(resize) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
-			auto & root = gui.Controls.Placement[viewport.IdControl];
-			auto & client = gui.Controls.Placement[viewport.IdControls[llc::VIEWPORT_CONTROL_TARGET]];
-			cnst llc::n2s1_t previous = root.Area.Size;
-			root.Area.Size.x = llc::max(minimums[i].x, (llc::s1_t)(root.Area.Size.x + input.MouseCurrent.Deltas.x));
-			root.Area.Size.y = llc::max(minimums[i].y, (llc::s1_t)(root.Area.Size.y + input.MouseCurrent.Deltas.y));
-			client.Area.Size.x += root.Area.Size.x - previous.x;
-			client.Area.Size.y += root.Area.Size.y - previous.y;
-			viewport.UnfoldedSize = root.Area.Size;
-			resized = true;
-			if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl));
-		}
-		if(gui.Controls.IsHovered(title)) hovered = i;
+		cnst llc::cid_t viewport = ui.Viewports[i];
+		cnst llc::cid_t close = llc::viewportControl(gui, viewport, llc::VIEWPORT_CONTROL_CLOSE);
+		if(gui.Controls.IsAction(close)) gui.Controls.SetHidden(viewport, true);
+		resized |= gui.Controls.IsAction(viewport) || 0 <= gui.Controls.Children[viewport].find([&](cnst llc::cid_t & child) { rtrn gui.Controls.IsDragging(child); });
 	}
-	if(doubleClick && hovered < ui.Viewports.size()) if_fail_fe(llc::viewportFold(gui, ui.Viewports[hovered]));
 	if(resized) { if_fail_fe(llsLayout(ui)); ui.Dirty = true; }
 	rtrn 0;
 }
-
 sttc llc::err_t llsExplorerCreate(SLLSGUI & ui, llc::vcst_t path) {
 	auto & gui = *ui.Framework.GUI;
 	cnst llc::u2_t cascade = ui.Explorers.size();
@@ -1072,9 +1051,9 @@ llc::err_t llsGUISetup(SApplication & app) {
 	cnst llc::cid_t serviceTarget = llsChild(gui, ui.Services, LLS_VIEWPORT_Target);
 	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_Stop), "Stop service"));
 	if_fail_fe(llc::controlTextSet(gui.Controls, llsChild(gui, serviceTarget, SERVICE_VIEWPORT_Restart), "Restart service"));
-	cnst llc::cid_t sessionClient = ui.Viewports[LLS_GUI_VIEWPORT_SESSION].IdControls[llc::VIEWPORT_CONTROL_TARGET];
-	cnst llc::cid_t workspaceClient = ui.Viewports[LLS_GUI_VIEWPORT_WORKSPACE].IdControls[llc::VIEWPORT_CONTROL_TARGET];
-	cnst llc::cid_t inspectorClient = ui.Viewports[LLS_GUI_VIEWPORT_INSPECTOR].IdControls[llc::VIEWPORT_CONTROL_TARGET];
+	cnst llc::cid_t sessionClient = llc::viewportControl(gui, ui.Viewports[LLS_GUI_VIEWPORT_SESSION], llc::VIEWPORT_CONTROL_TARGET);
+	cnst llc::cid_t workspaceClient = llc::viewportControl(gui, ui.Viewports[LLS_GUI_VIEWPORT_WORKSPACE], llc::VIEWPORT_CONTROL_TARGET);
+	cnst llc::cid_t inspectorClient = llc::viewportControl(gui, ui.Viewports[LLS_GUI_VIEWPORT_INSPECTOR], llc::VIEWPORT_CONTROL_TARGET);
 	if_fail_fe(llsControl(gui, ui.Title, app.Title, true, sessionClient));
 	if_fail_fe(llsControl(gui, ui.Statistics, "", true, sessionClient));
 	if_fail_fe(llsControl(gui, ui.Hint, "Type to filter. Select a result to inspect. Enter opens the first match. Mouse wheel scrolls details.", true));
@@ -1100,8 +1079,8 @@ llc::err_t llsGUISetup(SApplication & app) {
 	if_fail_fe(helpPaths(ui.Paths, true));
 	if_fail_fe(llsLayout(ui));
 	if_fail_fe(llsSessionView(app));
-	gui.Controls.SetHidden(ui.Viewports[LLS_GUI_VIEWPORT_WORKSPACE].IdControl, true);
-	gui.Controls.SetHidden(ui.Viewports[LLS_GUI_VIEWPORT_INSPECTOR].IdControl, true);
+	gui.Controls.SetHidden(ui.Viewports[LLS_GUI_VIEWPORT_WORKSPACE], true);
+	gui.Controls.SetHidden(ui.Viewports[LLS_GUI_VIEWPORT_INSPECTOR], true);
 	gui.Controls.SetHidden(ui.Console, true);
 	gui.Controls.SetHidden(ui.Hint, true);
 	if_fail_fe(llsRootActivate(ui, ui.Processes));
@@ -1119,7 +1098,7 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 	}
 	bool doubleClick = false;
 	if_fail_fe(llsDoubleClick(window.EventQueue, doubleClick));
-	if_fail_fe(llsViewportsUpdate(ui, doubleClick));
+	if_fail_fe(llsViewportsUpdate(ui));
 	if_fail_fe(llsToolbarUpdate(app));
 	if_fail_fe(llsRootUpdate(ui, ui.Processes, llsProcessLayout));
 	if_fail_fe(llsRootUpdate(ui, ui.Services, llsServiceLayout));
@@ -1286,9 +1265,9 @@ llc::err_t llsGUIUpdate(SApplication & app) {
 		: llc::vcst_t{"Type to filter. Click paths in details to browse. Open path uses the text box. Mouse wheel scrolls."}));
 	ui.Refresh += ui.Framework.FrameInfo.Seconds.LastFrame;
 	if(ui.Dirty || ui.Refresh >= .2) { if_fail_fe(llsSessionView(app)); ui.Refresh = 0; }
-	cnst llc::cid_t workspaceClient = ui.Viewports[LLS_GUI_VIEWPORT_WORKSPACE].IdControls[llc::VIEWPORT_CONTROL_TARGET];
+	cnst llc::cid_t workspaceClient = llc::viewportControl(gui, ui.Viewports[LLS_GUI_VIEWPORT_WORKSPACE], llc::VIEWPORT_CONTROL_TARGET);
 	if_fail_fe(llsControlPool(gui, ui.Breadcrumbs, ui.Explorer.Crumbs.size(), ui.Family, false, workspaceClient));
-	cnst llc::s1_t workspaceWidth = gui.Controls.Placement[workspaceClient].Area.Size.x;
+	cnst llc::s1_t workspaceWidth = (llc::s1_t)(gui.Controls.Area[workspaceClient].Client.Global.Size.x / (gui.Zoom.DPI.x * gui.Zoom.ZoomLevel));
 	llc::s1_t crumbX = 10;
 	for(llc::u2_t i = 0; i < ui.Breadcrumbs.size(); ++i) {
 		cnst bool exists = ui.Tab == 4 && i < ui.Explorer.Crumbs.size();
