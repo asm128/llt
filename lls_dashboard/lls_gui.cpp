@@ -53,7 +53,7 @@ sttc llc::err_t llsToolbarListCreate(SLLSGUI & ui, llc::cid_t & root, cnst llc::
 		gui.Controls.Placement[id].Border = {2, 2, 2, 2};
 		gui.Controls.Placement[id].Margin = {1, 1, 1, 1};
 		gui.Controls.Text[id].FontSelected = font;
-		if_fail_fe(llc::controlTextSet(gui.Controls, id, llc::get_value_descv((TEnum)i)));
+		if_fail_fe(llc::controlTextSet(gui.Controls, id, llc::get_value_desc((TEnum)i)));
 	}
 	rtrn 0;
 }
@@ -376,7 +376,7 @@ sttc llc::err_t llsRootUpdate(SLLSGUI & ui, llc::cid_t root, cnst llc::n2s1_t & 
 
 sttc llc::err_t llsTextRelease(SLLSGUI & ui, cnst llc::acid & controls) {
 	// controlTextSet borrows storage and compares the old view. Detach before its owner changes.
-	for(cnst auto id : controls) { if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, id, {})); }
+	for(cnst auto id : controls) { if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, id, {})); }
 	rtrn 0;
 }
 
@@ -878,12 +878,12 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 		completed += job.State == "completed";
 		failed += job.State == "completed" && (job.Result.Status < 0 || (job.Result.ExitKnown && job.Result.ExitCode));
 	}
-	if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Statistics, {}));
+	if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Statistics, {}));
 	if_fail_fe(ui.Stats.clear());
 	if_fail_fe(llc::append_strings(ui.Stats, "SESSION ", llc::str(app.ElapsedMs / 1000),
 		"s   |   ", app.Connection, "   |   Requests ", llc::str(app.Requests), "   Active ", llc::str(active), "   Queued ", llc::str(queued),
 		"   Done ", llc::str(completed), "   Failed ", llc::str(failed), "   History status ", llc::str(app.HistoryError)));
-	if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Statistics, ui.Stats));
+	if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Statistics, ui.Stats));
 	if(!ui.Dirty && ui.Revision == app.Revision && (ui.Tab == 0 || ui.Tab == 3 || ui.Tab == 8)) rtrn 0;
 	if(ui.SessionId != app.SessionId) {
 		ui.SessionId = app.SessionId;
@@ -898,12 +898,12 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 			for(llc::u2_t i = 0; i < ui.CommandTemplateText.size(); ++i) { if_fail_fe(ui.Matches.push_back(i)); }
 			if(ui.ListOffset >= ui.Matches.size()) ui.ListOffset = 0;
 			for(llc::u2_t i = 0; i < ui.Rows.size(); ++i) {
-				if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], {}));
+				if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], {}));
 				if_fail_fe(ui.RowText[i].clear());
 				if(i + ui.ListOffset >= ui.Matches.size()) continue;
 				cnst llc::u2_t command = ui.Matches[i + ui.ListOffset];
 				if_fail_fe(ui.RowText[i].append(ui.CommandTemplateText[command]));
-				if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], ui.RowText[i]));
+				if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], ui.RowText[i]));
 			}
 			if(app.CommandResponse.size()) { if_fail_fe(llc::append_strings(ui.Detail, "MCP RESPONSE JSON\n\n", app.CommandResponse)); }
 			else { if_fail_fe(::llc::append_string(ui.Detail, "LCP CONSOLE\n\nChoose a template to load its JSON into the edit box. Edit it if needed, then press Enter or Send JSON.")); }
@@ -936,9 +936,9 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 		if(app.ServiceResponse.size()) { if_fail_fe(llc::append_strings(ui.Detail, "\n\nSERVICE CONTROL\n", app.ServiceResponse)); }
 		if(ui.ListOffset >= ui.Matches.size()) ui.ListOffset = 0;
 		for(llc::u2_t i = 0; i < ui.Rows.size() && i + ui.ListOffset < ui.Matches.size(); ++i) {
-			if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], {}));
+			if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], {}));
 			if_fail_fe(llsExplorerLabel(ui.Explorer, i + ui.ListOffset, ui.RowText[i]));
-			if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], ui.RowText[i]));
+			if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], ui.RowText[i]));
 		}
 		ui.Dirty = false;
 		rtrn llsLines(ui);
@@ -949,7 +949,7 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 		ui.Selected = (llc::u2_t)-1;
 		if_fail_fe(llsDetailClear(ui));
 		if_fail_fe(lcpToolsAvailable(ui.Query, ui.Detail));
-		for(llc::cid_t row : ui.Rows) { if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, row, {})); }
+		for(llc::cid_t row : ui.Rows) { if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, row, {})); }
 		ui.Dirty = false;
 		rtrn llsLines(ui);
 	}
@@ -994,7 +994,7 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 	cnst llc::u2_t rows = ui.Rows.size();
 	if(ui.ListOffset >= ui.Matches.size()) ui.ListOffset = 0;
 	for(llc::u2_t i = 0; i < rows; ++i) {
-		if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], {}));
+		if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], {}));
 		if_fail_fe(ui.RowText[i].clear());
 		if(i + ui.ListOffset >= ui.Matches.size()) continue;
 		cnst llc::u2_t selected = ui.Matches[i + ui.ListOffset];
@@ -1010,7 +1010,7 @@ sttc llc::err_t llsSessionView(SApplication & app) {
 				if_fail_fe(llc::append_strings(ui.RowText[i], job.Id, "  ", job.State, "  PID ", llc::str(job.PID)));
 			}
 		}
-		if_fail_fe(llc::controlTextSet(*ui.Framework.GUI, ui.Rows[i], ui.RowText[i]));
+		if_fail_fe(llc::controlTextSet(ui.Framework.GUI->Controls, ui.Rows[i], ui.RowText[i]));
 	}
 	ui.Dirty = false;
 	rtrn llsLines(ui);
