@@ -13,15 +13,7 @@
 
 	usns llc;
 
-stxp ::llc::u0_t SAMPLE_GUI_THEME_COUNT = 3;
-sttc void sampleGUIControlThemeApply(::llc::SGUI & gui, ::llc::cid_t idControl, ::llc::u0_t theme) nxpt {
-	if(::llc::controlInvalid(gui.Controls,  idControl))
-		rtrn;
-	::llc::SControlDraw & draw = gui.Controls.Draw[idControl];
-	draw.UseNewPalettes = true;
-	for(::llc::u0_t iState = 0; iState < ::llc::GUI_CONTROL_PALETTE_COUNT; ++iState)
-		draw.Palettes[iState] = (::llc::s1_t)((theme % SAMPLE_GUI_THEME_COUNT) * ::llc::GUI_CONTROL_PALETTE_COUNT + iState);
-}
+
 
 stxp ::llc::u2_t NN_PANES = 8; // Network window followed by its seven inspectors.
 stct SNNSession {
@@ -79,7 +71,7 @@ sttc llc::err_t nnControl(SApplication & app, ::llc::cid_t parent, ::llc::cid_t 
 	gui.Controls.Placement[id].Margin = {4, 4, 2, 2};
 	gui.Controls.Text[id].Align = ::llc::ALIGN_CENTER_LEFT;
 	gui.Controls.Text[id].FontSelected = 7;
-	::sampleGUIControlThemeApply(gui, id, 0);
+	::llc::controlColorsSampleApply(gui.Controls, id, 0);
 	rtrn ::llc::controlTextSet(gui.Controls, id, text);
 }
 
@@ -210,7 +202,7 @@ llc::err_t setup(SApplication & app) {
 	if_fail_fe(::llc::mainWindowCreate(window, app.Framework.RuntimeValues.PlatformDetail, window.Input));
 	if_true_fe(0 == gui.Colors.create());
 	if_fail_fe(::llc::paletteSetupDefaultColors(gui.Colors->Palette, gui.Colors->ControlThemes));
-	if_fail_fe(gui.Colors->Palettes.resize(SAMPLE_GUI_THEME_COUNT * ::llc::GUI_CONTROL_PALETTE_COUNT));
+	if_fail_fe(gui.Colors->Palettes.resize(::llc::SAMPLE_GUI_THEME_COUNT * ::llc::GUI_CONTROL_PALETTE_COUNT));
 	// Palette from the existing LLS workspace, applied to the sample controls.
 	for(::llc::u2_t p = 0; p < gui.Colors->Palettes.size(); ++p) {
 		auto & palette = gui.Colors->Palettes[p];
@@ -231,7 +223,7 @@ llc::err_t setup(SApplication & app) {
 	app.Desktop = ::llc::controlCreate(gui); if_fail_fe(app.Desktop);
 	gui.Controls.Draw[app.Desktop].NoBorder = true; gui.Controls.Draw[app.Desktop].NoClient = true;
 	gui.Controls.Constraints[app.Desktop].AttachSizeToControl = {app.Desktop, app.Desktop};
-	::sampleGUIControlThemeApply(gui, app.Desktop, 0);
+	::llc::controlColorsSampleApply(gui.Controls, app.Desktop, 0);
 	if_fail_fe(nnControl(app, app.Desktop, app.Title, "NEURAL LAB / NETWORK WORKSPACE"));
 	if_fail_fe(nnControl(app, app.Desktop, app.Restore, "ARRANGE"));
 	if_fail_fe(nnControl(app, app.Desktop, app.Save, "SAVE VIEW"));
@@ -256,8 +248,8 @@ llc::err_t setup(SApplication & app) {
 			cnst auto length = ::llc::sprintf_s(app.Captions[index].Storage, "%.*s / %.*s", (int)name.size(), name.begin(), (int)label.size(), label.begin());
 			if_fail_fe(length);
 			if_fail_fe(::llc::controlTextSet(gui.Controls, ::llc::viewportControl(gui, viewport, ::llc::VIEWPORT_CONTROL_TITLE), {app.Captions[index].Storage, (::llc::u2_t)length}));
-			::sampleGUIControlThemeApply(gui, viewport, 0);
-			if_fail_fe(gui.Controls.Children[viewport].for_each([&](cnst ::llc::cid_t & id) { ::sampleGUIControlThemeApply(gui, id, 0); rtrn 0; }));
+			::llc::controlColorsSampleApply(gui.Controls, viewport, 0);
+			if_fail_fe(gui.Controls.Children[viewport].for_each([&](cnst ::llc::cid_t & id) { ::llc::controlColorsSampleApply(gui.Controls, id, 0); rtrn 0; }));
 			gui.Controls.SetHidden(viewport, true);
 		}
 		cnst auto parent = ::llc::viewportControl(gui, app.Viewports[n * NN_PANES], ::llc::VIEWPORT_CONTROL_TARGET);
@@ -269,9 +261,9 @@ llc::err_t setup(SApplication & app) {
 		session.Speed.ValueLimits = {1, 256}; session.Speed.ValuePage = 8;
 		if_fail_fe(::llc::sliderCreate(session.Speed, gui, parent, {{360, 30}, {180, 28}}, false, 8));
 		gui.Controls.Placement[session.Speed.IdThumb].Area.Size.x = 42;
-		::sampleGUIControlThemeApply(gui, session.Speed.IdRoot, 0); ::sampleGUIControlThemeApply(gui, session.Speed.IdThumb, 0);
+		::llc::controlColorsSampleApply(gui.Controls, session.Speed.IdRoot, 0); ::llc::controlColorsSampleApply(gui.Controls, session.Speed.IdThumb, 0);
 		if_fail_fe(::llc::checkBoxCreate(session.AutoScale, gui, parent, {{4, 64}, {24, 24}}));
-		::sampleGUIControlThemeApply(gui, session.AutoScale.IdControl, 0);
+		::llc::controlColorsSampleApply(gui.Controls, session.AutoScale.IdControl, 0);
 		if_fail_fe(::llc::checkBoxSetChecked(session.AutoScale, gui, true));
 		if_fail_fe(nnControl(app, parent, session.ScaleLabel, n == ::llc::NN_IMAGE ? ::llc::vcst_t{"RGB | fixed-weight previews | error/removal amplified x4"} : ::llc::vcst_t{"Auto scale | cyan positive / amber negative"}));
 		if(n == ::llc::NN_IMAGE) gui.Controls.SetHidden(session.AutoScale.IdControl, true);
@@ -280,19 +272,19 @@ llc::err_t setup(SApplication & app) {
 		session.CellSize.ValueLimits = {0, n == ::llc::NN_IMAGE ? 9 : 32}; session.CellSize.ValuePage = 4;
 		if_fail_fe(::llc::sliderCreate(session.CellSize, gui, parent, {{336, 94}, {180, 26}}, false, 0));
 		gui.Controls.Placement[session.CellSize.IdThumb].Area.Size.x = 42;
-		::sampleGUIControlThemeApply(gui, session.CellSize.IdRoot, 0); ::sampleGUIControlThemeApply(gui, session.CellSize.IdThumb, 0);
+		::llc::controlColorsSampleApply(gui.Controls, session.CellSize.IdRoot, 0); ::llc::controlColorsSampleApply(gui.Controls, session.CellSize.IdThumb, 0);
 		if(n == ::llc::NN_BACKPROPAGATION || n == ::llc::NN_SOM || n == ::llc::NN_IMAGE) {
 			if_fail_fe(nnControl(app, parent, session.UnitsLabelX, n != ::llc::NN_SOM ? ::llc::vcst_t{"Hidden neurons"} : ::llc::vcst_t{"Map columns"}));
 			session.UnitsX.ValueLimits = {1, n != ::llc::NN_SOM ? 32 : 25}; session.UnitsX.ValuePage = 4;
 			if_fail_fe(::llc::sliderCreate(session.UnitsX, gui, parent, {{4, 148}, {180, 26}}, false, n != ::llc::NN_SOM ? 10 : 25));
 			gui.Controls.Placement[session.UnitsX.IdThumb].Area.Size.x = 42;
-			::sampleGUIControlThemeApply(gui, session.UnitsX.IdRoot, 0); ::sampleGUIControlThemeApply(gui, session.UnitsX.IdThumb, 0);
+			::llc::controlColorsSampleApply(gui.Controls, session.UnitsX.IdRoot, 0); ::llc::controlColorsSampleApply(gui.Controls, session.UnitsX.IdThumb, 0);
 			if(n == ::llc::NN_SOM) {
 				if_fail_fe(nnControl(app, parent, session.UnitsLabelY, "Map rows"));
 				session.UnitsY.ValueLimits = {1, 25}; session.UnitsY.ValuePage = 4;
 				if_fail_fe(::llc::sliderCreate(session.UnitsY, gui, parent, {{200, 148}, {180, 26}}, false, 25));
 				gui.Controls.Placement[session.UnitsY.IdThumb].Area.Size.x = 42;
-				::sampleGUIControlThemeApply(gui, session.UnitsY.IdRoot, 0); ::sampleGUIControlThemeApply(gui, session.UnitsY.IdThumb, 0);
+				::llc::controlColorsSampleApply(gui.Controls, session.UnitsY.IdRoot, 0); ::llc::controlColorsSampleApply(gui.Controls, session.UnitsY.IdThumb, 0);
 			}
 			if_fail_fe(nnControl(app, parent, session.ApplySize, "APPLY + RESET"));
 		}
@@ -308,13 +300,13 @@ llc::err_t setup(SApplication & app) {
 	if_fail_fe(logViewport = ::llc::viewportCreate(gui, app.Desktop));
 	gui.Controls.Constraints[logViewport].SizeMinMax.Min.x = 520;
 	if_fail_fe(::llc::controlTextSet(gui.Controls, ::llc::viewportControl(gui, logViewport, ::llc::VIEWPORT_CONTROL_TITLE), "DIAGNOSTICS / LOG - errors open here automatically"));
-	::sampleGUIControlThemeApply(gui, logViewport, 1);
-	if_fail_fe(gui.Controls.Children[logViewport].for_each([&](cnst ::llc::cid_t & id) { ::sampleGUIControlThemeApply(gui, id, 1); rtrn 0; }));
+	::llc::controlColorsSampleApply(gui.Controls, logViewport, 1);
+	if_fail_fe(gui.Controls.Children[logViewport].for_each([&](cnst ::llc::cid_t & id) { ::llc::controlColorsSampleApply(gui.Controls, id, 1); rtrn 0; }));
 	cnst auto logParent = ::llc::viewportControl(gui, logViewport, ::llc::VIEWPORT_CONTROL_TARGET);
 	if_fail_fe(nnControl(app, logParent, app.LogHeader, ""));
 	for(auto & row : app.LogErrorRows) {
 		if_fail_fe(nnControl(app, logParent, row, ""));
-		::sampleGUIControlThemeApply(gui, row, 1);
+		::llc::controlColorsSampleApply(gui.Controls, row, 1);
 		gui.Controls.Draw[row].NoBorder = true;
 		gui.Controls.Placement[row].Margin = {};
 	}
