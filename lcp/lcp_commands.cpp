@@ -202,9 +202,7 @@ llc::err_t lcpShellCall(cnst llc::SJSONReader & reader, llc::string & body, llc:
 	else {
 		llc::SProcessBroker broker;
 		llc::as0_t environment;
-		llc::aobj<llc::vcst_t> environmentViews;
-		if_fail_fe(llc::viewsFromEnvp(environmentViews, environ));
-		if_fail_fe(llc::environmentBlock(environment, environmentViews));
+		if_fail_fe(llc::environmentBlock(environment));
 		llc::au0_t request;
 		if_fail_fe(request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
 		if_fail_fe(request.append(stdinBytes));

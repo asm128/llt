@@ -451,9 +451,7 @@ err_t startIDE(vcst_t executable, vcst_t solution, u2_t & pid) {
 	if_fail_fe(append_strings(command, '"', executable, '"'));
 	if(solution.size()) { if_fail_fe(append_strings(command, " \"", solution, '"')); }
 	as0_t environment;
-	aobj<vcst_t> environmentViews;
-	if_fail_fe(viewsFromEnvp(environmentViews, environ));
-	if_fail_fe(environmentBlock(environment, environmentViews));
+	if_fail_fe(environmentBlock(environment));
 	SProcess process;
 	cnst err_t result = createChildProcess(process, {(u0_t*)environment.begin(), environment.size()}, executable, command);
 	if(llc::failed(result)) { if_fail_e(closeProcess(process)); rtrn result; }
@@ -564,9 +562,7 @@ llc::err_t lcpVSCall(cnst llc::SJSONReader & reader, llc::string & body, llc::er
 		if(llc::succeeded(status)) {
 			llc::SProcessBroker broker;
 			llc::as0_t environment;
-			llc::aobj<llc::vcst_t> environmentViews;
-			if_fail_fe(llc::viewsFromEnvp(environmentViews, environ));
-			if_fail_fe(llc::environmentBlock(environment, environmentViews));
+			if_fail_fe(llc::environmentBlock(environment));
 			llc::au0_t request;
 			if_fail_fe(request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
 			llc::err_t process = llc::processBrokerCreate(broker, request, application, command);
