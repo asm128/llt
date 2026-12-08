@@ -1,5 +1,4 @@
 {
-    "project_type":  "Application",
     "depends":  [
                     "llc"
                 ],

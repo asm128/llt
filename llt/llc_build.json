@@ -1,5 +1,5 @@
 {
-    "project_type":  "StaticLibrary",
+    "interface": "static",
     "depends":  [
                     "llc"
                 ]
