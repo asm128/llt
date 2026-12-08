@@ -1,0 +1,11 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llc",
+                    "lls-l"
+                ],
+    "defines":  [
+                    "LLC_DISABLE_DEBUG_BREAK_ON_ERROR_LOG"
+                ],
+    "interface":  "console"
+}

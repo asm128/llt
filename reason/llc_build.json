@@ -1,0 +1,8 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llc",
+                    "blitter"
+                ],
+    "interface":  "console"
+}

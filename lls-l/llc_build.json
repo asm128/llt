@@ -1,0 +1,7 @@
+{
+    "project_type":  "StaticLibrary",
+    "depends":  [
+                    "llc",
+                    "llt"
+                ]
+}
