@@ -547,7 +547,7 @@ sttc llc::err_t llsViewportsUpdate(SLLSGUI & ui, bool doubleClick) {
 			gui.Controls.Placement[viewport.IdControl].Area.Offset += {(llc::s1_t)input.MouseCurrent.Deltas.x, (llc::s1_t)input.MouseCurrent.Deltas.y};
 			if_fail_fe(llc::controlMetricsInvalidate(gui, viewport.IdControl));
 		}
-		if(!viewport.Folded && gui.Controls.IsPressed(resize) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
+		if(!gui.Controls.IsHidden(viewport.IdControls[llc::VIEWPORT_CONTROL_TARGET]) && gui.Controls.IsPressed(resize) && (input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)) {
 			auto & root = gui.Controls.Placement[viewport.IdControl];
 			auto & client = gui.Controls.Placement[viewport.IdControls[llc::VIEWPORT_CONTROL_TARGET]];
 			cnst llc::n2s1_t previous = root.Area.Size;
