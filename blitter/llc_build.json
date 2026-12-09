@@ -1,6 +1,4 @@
 {
     "interface": "static",
-    "depends":  [
-                    "llc"
-                ]
+    "depends":  ["llc"]
 }

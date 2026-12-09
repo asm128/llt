@@ -1,6 +1,4 @@
 {
-    "depends":  [
-                    "llc"
-                ],
+    "depends":  ["llc"],
     "interface":  "console"
 }

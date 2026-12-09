@@ -1,8 +1,4 @@
 {
-    "depends":  [
-                    "llt",
-                    "llc",
-                    "llc_engine"
-                ],
+    "depends":  ["llt", "llc", "llc_engine"],
     "interface":  "window"
 }
