@@ -13,6 +13,8 @@ GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, FOLDER_INIT_RESULT	, 6, "tableFolderIni
 GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, FOLDER_INIT_VALUE	, 7, "tableFolderInit() produced the wrong database path.");
 GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, TREE_POLICY, 8, "Request parsing constructed an unused tree or omitted the push_back tree.");
 GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, APPEND, 9, "Incremental append changed cached records, views or tree children.");
+GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, RANGE, 10, "A range query rejected or changed the cached records.");
+GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, SELECTION, 11, "Database loading ignored or misread the selected table names.");
 
 ::llc::err_t test_blitter(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	struct SNameCase {
@@ -87,5 +89,31 @@ GDEFINE_ENUM_VALUED(TEST_BLITTER_RESULT, APPEND, 9, "Incremental append changed 
 		if_fail_fe(expected.resize(expected.size() - 1));
 		rtrn 0;
 	}));
+	if_fail_fe(expected.push_back(']'));
+	app.Query = {};
+	request.Path = "reader_policy/get";
+	request.ContentBody = {};
+	if_fail_fe(::blt::requestProcess(app.ExpressionReader, app.Query, request, app.ExpansionKeyStorage));
+	app.Query.Range = {0, 3};
+	::llc::string rangeOutput;
+	cnst ::llc::s3_t rangeResult = ::blt::queryProcess(app.LoadCache, app.Databases, app.ExpressionReader, app.Query, outputFolder, rangeOutput);
+	LLC_TEST_CHECKF(errors, TEST_BLITTER_RESULT_RANGE, rangeResult < 0 || rangeOutput != expected, "Result:%" LLC_FMT_S3 " actual:'%.*s' expected:'%.*s'.", rangeResult, LLC_VIEW_ARGS(rangeOutput), LLC_VIEW_ARGS(expected));
+
+	::llc::string tablePath;
+	if_fail_fe(::llc::pathNameCompose(outputFolder, "reader_policy.sson", tablePath));
+	if_fail_fe(::llc::fileFromMemorySecure(app.LoadCache, tablePath, {}, false, app.Databases[0].Val.Blocks[0]->Bytes.as<::llc::u0_c>()));
+	stxp ::llc::vcst_t configuration = "[{\"name\":\"reader_policy\",\"public\":true,\"source\":\"local\",\"block\":0,\"key\":\"\",\"deflate\":false,\"search_format\":\"\",\"fields\":{},\"bind\":[]}]";
+	if_fail_fe(::llc::readerRead(app.Config.Reader.Reader, configuration, ::llc::jsonReaderRulesSet(app.Config.Reader.Reader), (::llc::u1_t)::llc::JSON_PARSE_LLC));
+	stxp ::llc::vcst_t selectedNames[] = {"reader_policy"}, otherNames[] = {"other"};
+	::llc::aobj<::blt::TNamedBlitterDB> selected;
+	cnst ::llc::err_t selectedResult = ::blt::configDatabases(selected, app.Config.Reader, 0, selectedNames, outputFolder);
+	LLC_TEST_REQUIREF(errors, TEST_BLITTER_RESULT_SELECTION, selectedResult < 0 || selected.size() != 1 || selected[0].Val.Blocks.size() != 1, "Selected result:%i databases:%u.", selectedResult, selected.size());
+	::llc::string selectedJSON;
+	if_fail_fe(::llc::jsonWrite(selected[0].Val.Blocks[0]->Reader[0], selected[0].Val.Blocks[0]->Reader.Reader.View, selectedJSON));
+	LLC_TEST_CHECK(errors, TEST_BLITTER_RESULT_SELECTION, selectedJSON != expected);
+	::llc::aobj<::blt::TNamedBlitterDB> unselected;
+	cnst ::llc::err_t unselectedResult = ::blt::configDatabases(unselected, app.Config.Reader, 0, otherNames, outputFolder);
+	LLC_TEST_REQUIREF(errors, TEST_BLITTER_RESULT_SELECTION, unselectedResult < 0 || unselected.size() != 1, "Unselected result:%i databases:%u.", unselectedResult, unselected.size());
+	LLC_TEST_CHECK(errors, TEST_BLITTER_RESULT_SELECTION, unselected[0].Val.Blocks.size() != 0);
 	rtrn 0;
 }

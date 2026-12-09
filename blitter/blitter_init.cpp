@@ -298,15 +298,8 @@ sttc	::llc::err_t		table_description_load			(::blt::STableDescription & tableDes
 			continue;
 		}
 		// -- Load json database file.
-		if(0 == databasesToLoad.size()) {
+		if(0 == databasesToLoad.size() || 0 <= databasesToLoad.find(jsonDB.Key)) {
 			if_fail_fef(::blt::tableFileLoad(loadCache, jsonDB, folder), "Failed to load database: %.*s.", LLC_VIEW_ARGS(dbfilename));
-		}
-		else {
-			for(u2_t  iDB = 0; iDB = databasesToLoad.size(); ++iDB)
-				if(databasesToLoad[iDB] == jsonDB.Key) {
-					if_fail_fef(::blt::tableFileLoad(loadCache, jsonDB, folder), "Failed to load database: %.*s.", LLC_VIEW_ARGS(dbfilename));
-					break;
-				}
 		}
 	}
 	return 0;
