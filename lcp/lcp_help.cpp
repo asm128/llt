@@ -12,7 +12,7 @@ sttc llc::aobj<SHelpTopic> HelpTopics;
 llc::err_t helpLoad(llc::vcst_t fileName) {
 	llc::SJSONFile file;
 	if_fail_fe(llc::fileToMemory(fileName, file.Bytes));
-	if_fail_fe(llc::jsonParse(file.Reader, file.Bytes, llc::JSON_PARSE_STRICT));
+	if_fail_fe(llc::readerRead(file.Reader.Reader, file.Bytes, llc::jsonReaderRulesSet(file.Reader.Reader), (llc::u1_t)llc::JSON_PARSE_STRICT));
 	cnst auto & reader = file.Reader;
 	cnst llc::err_t count = llc::jsonArraySize(reader, 0);
 	if_fail_fe(count);

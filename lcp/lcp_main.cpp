@@ -82,7 +82,7 @@ sttc	::llc::err_t	lcpToolCall			(cnst ::llc::SJSONReader & reader, ::llc::err_t 
 
 sttc	::llc::err_t	lcpRequest			(::llc::SJSONReader & reader, ::llc::vcst_t request, ::llc::SPathTree & tree, SRelayPeer * relay, bool debug) {
 	if_fail_fe(reader.Reset());
-	if(::llc::failed(::llc::jsonParse(reader, request, ::llc::JSON_PARSE_STRICT)))
+	if(::llc::failed(::llc::readerRead(reader.Reader, request, ::llc::jsonReaderRulesSet(reader.Reader), (::llc::u1_t)::llc::JSON_PARSE_STRICT)))
 		rtrn ::lcpWrite("{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}\n");
 	cnst ::llc::err_t id = ::llc::jsonObjectValueGet(reader, 0, "id");
 	if(0 > id) rtrn 0;
