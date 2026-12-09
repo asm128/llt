@@ -50,7 +50,7 @@ LLC_USING_TYPEINT();
 	, ::llc::aobj<::blt::SRangeBlockInfo>	& output_records
 	) {
 	const ::llc::SJSONReader	& jsonBlock		= database.Val.Blocks[iNewBlock]->Reader;
-	if_true_fef(jsonBlock.Reader.Tree.size(), "iNewBlock:%i.", iNewBlock);
+	if_zero_fef(jsonBlock.Reader.Tree.size(), "iNewBlock:%i.", iNewBlock);
 	const ::llc::SJSONNode		& jsonRoot			= *jsonBlock[0];
 	if_true_fef(::llc::JSON_TYPE_ARRAY != jsonRoot.Token->Type, "Invalid json type: %s", ::llc::get_value_label(jsonRoot.Token->Type).begin());
 
