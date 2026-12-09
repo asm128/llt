@@ -21,21 +21,6 @@ LLC_USING_TYPEINT();
 	return 0;
 }
 
-sttc ::llc::err_t	requestEnvironment
-	( cnst ::llc::SRuntimeValues						& runtimeValues
-	, ::llc::aobj<::llc::keyval<::llc::vcst_t>>	& environment
-	) {
-	::llc::aobj<::llc::vcst_t> environmentText = runtimeValues.EntryPointArgs.Environment;
-	if(0 == environmentText.size())
-		if_fail_fe(::llc::viewsFromEnvp(environmentText, environ));
-	for(cnst ::llc::vcst_t entryText : environmentText) {
-		::llc::keyval<::llc::vcst_t> entry = {};
-		if(0 <= ::llc::keyval_split(entryText, entry))
-			if_fail_fe(environment.push_back(entry));
-	}
-	return 0;
-}
-
 sttc ::llc::err_t	requestQuerySplit(::llc::SHTTPAPIRequest & request) {
 	if_zero_vi(0, request.QueryString.size());
 	if_fail_fe(::llc::split(request.QueryString, '&', request.QueryStringElements));
@@ -51,8 +36,11 @@ sttc ::llc::err_t	requestFromRuntime
 	, ::llc::string					& contentBody
 	) {
 	::llc::aobj<::llc::keyval<::llc::vcst_t>> environmentStorage;
-	if_fail_fe(::requestEnvironment(runtimeValues, environmentStorage));
-	cnst ::llc::view<cnst ::llc::keyval<::llc::vcst_t>> environment = environmentStorage;
+	::llc::view<cnst ::llc::keyval<::llc::vcst_t>> environment = runtimeValues.EntryPointArgs.Environment;
+	if(0 == environment.size()) {
+		if_fail_fe(::llc::viewsFromEnvp(environmentStorage, environ));
+		environment = environmentStorage;
+	}
 
 	::llc::vcst_t value;
 	request.IsCGIEnviron = 0 <= ::llc::find(::llc::vcst_t{"REMOTE_ADDR"}, environment, value);
