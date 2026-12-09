@@ -89,10 +89,8 @@ sttc ::llc::err_t	blitEntryPoint(::llc::SRuntimeValues & runtimeValues) {
 	if_fail_fe(::requestFromRuntime(runtimeValues, requestReceived, contentBody));
 
 	::llc::string output;
-	if(requestReceived.IsCGIEnviron) {
-		if_fail_fe(output.append(::llc::vcst_t{"Content-type: application/json\r\n"}));
-		if_fail_fe(output.append(::llc::vcst_t{"\r\n"}));
-	}
+	if(requestReceived.IsCGIEnviron)
+		if_fail_fe(output.append(::llc::vcst_t{"Content-type: application/json\n\n"}));
 
 	::blt::SBlitter app = {};
 	if_fail_fef(::blt::requestProcess(app.ExpressionReader, app.Query, requestReceived, app.ExpansionKeyStorage), "%s", "Failed to process request.");
