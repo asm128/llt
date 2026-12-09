@@ -1,7 +1,4 @@
 {
-    "depends":  [
-                    "llc",
-                    "lrt"
-                ],
+    "depends":  ["llc", "lrt"],
     "interface":  "window"
 }

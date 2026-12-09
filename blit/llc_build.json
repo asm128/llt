@@ -1,7 +1,4 @@
 {
-    "depends":  [
-                    "llc",
-                    "blitter"
-                ],
+    "depends":  ["llc", "blitter"],
     "interface":  "console"
 }
