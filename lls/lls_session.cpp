@@ -6,7 +6,7 @@
 
 sttc llc::err_t llsJobTool(cnst SBuildJob & job, llc::string & tool, llc::string & action) {
 	llc::SJSONReader reader;
-	if(llc::failed(llc::jsonParse(reader, job.Request, llc::JSON_PARSE_STRICT))) rtrn 0;
+	if(llc::failed(::llc::readerRead(reader.Reader, job.Request, ::llc::jsonReaderRulesSet(reader.Reader), (::llc::u1_t)::llc::JSON_PARSE_STRICT))) rtrn 0;
 	llc::vcst_t value;
 	if(llc::succeeded(llc::jsonExpressionResolve("params.name", reader, 0, value))) { if_fail_fe(tool.append(value)); }
 	if(llc::succeeded(llc::jsonExpressionResolve("params.arguments.action", reader, 0, value))) { if_fail_fe(action.append(value)); }

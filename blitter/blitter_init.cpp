@@ -94,7 +94,7 @@ sttc	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TNamedB
 		jsonDB.Val.Blocks[idxBlock].create();
 		::llc::SJSONFile									& dbBlock					= *jsonDB.Val.Blocks[idxBlock];
 		if_fail_fef(::llc::fileToMemorySecure(loadCache, fileName, jsonDB.Val.EncryptionKey.as<u0_c>(), llc::bit_true(jsonDB.Val.HostType, ::blt::DATABASE_HOST_DEFLATE), dbBlock.Bytes), "Failed to open block file: %.*s.", LLC_VIEW_ARGS(fileName));
-		if_fail_fef(::llc::jsonParse(dbBlock.Reader, ::llc::vcst_t{(sc_c*)dbBlock.Bytes.begin(), dbBlock.Bytes.size()}), "Failed to parse database block file: %.*s.", LLC_VIEW_ARGS(fileName));
+		if_fail_fef(::llc::readerRead(dbBlock.Reader.Reader, dbBlock.Bytes, ::llc::jsonReaderRulesSet(dbBlock.Reader.Reader), (::llc::u1_t)::llc::JSON_PARSE_LLC), "Failed to parse database block file: %.*s.", LLC_VIEW_ARGS(fileName));
 		return idxBlock;
 	}
 	else {
@@ -118,7 +118,7 @@ sttc	::llc::err_t		dbFileLoad					(::llc::SLoadCache & loadCache, ::blt::TNamedB
 		dbBlock.Bytes	.clear();
 		dbBlock.Reader	.Reset();
 		if_fail_fef(::llc::fileToMemorySecure(loadCache, fileName, jsonDB.Val.EncryptionKey.as<u0_c>(), llc::bit_true(jsonDB.Val.HostType, ::blt::DATABASE_HOST_DEFLATE), dbBlock.Bytes), "Failed to open block file: %.*s.", LLC_VIEW_ARGS(fileName));
-		if_fail_fef(::llc::jsonParse(dbBlock.Reader, ::llc::vcst_t{(sc_c*)dbBlock.Bytes.begin(), dbBlock.Bytes.size()}), "Failed to parse database block file: %.*s.", LLC_VIEW_ARGS(fileName));
+		if_fail_fef(::llc::readerRead(dbBlock.Reader.Reader, dbBlock.Bytes, ::llc::jsonReaderRulesSet(dbBlock.Reader.Reader), (::llc::u1_t)::llc::JSON_PARSE_LLC), "Failed to parse database block file: %.*s.", LLC_VIEW_ARGS(fileName));
 		dirty[idxBlock]									= true;
 		return idxBlock;
 	}
@@ -356,11 +356,13 @@ sttc	::llc::err_t		queryLoad						(::blt::SBlitterQuery& query, const ::llc::vie
 			query.Database									= {query.Database.begin()			, (u2_t )indexPath};
 
 		if(query.Path.size())
-			if_fail_fef(::llc::expressionReaderParse(expressionReader, query.Path, ::llc::EXPRESSION_PARSE_LLC), "Invalid path syntax? %.*s", LLC_VIEW_ARGS(query.Path));
+			if_fail_fef(::llc::readerRead(expressionReader.Reader, query.Path, ::llc::expressionReaderRulesSet(expressionReader.Reader), (::llc::u1_t)::llc::EXPRESSION_PARSE_LLC), "Invalid path syntax? %.*s", LLC_VIEW_ARGS(query.Path));
 	}
 	query.Record									= request.ContentBody;
-	if_fail_fef(::llc::jsonParse(query.RecordReader, query.Record), "Failed to parse JSON record '%.*s'", LLC_VIEW_ARGS(query.Record));
+	if_fail_fef(::llc::readerRead(query.RecordReader.Reader, query.Record, ::llc::jsonReaderRulesSet(query.RecordReader.Reader), (::llc::u1_t)((::llc::u1_t)::llc::JSON_PARSE_LLC & ~::llc::JSON_PARSE_OPTION_BUILD_TREE)), "Failed to parse JSON record '%.*s'", LLC_VIEW_ARGS(query.Record));
 	// --- Retrieve query data from querystring.
 	if_fail_fef(::queryLoad(query, request.QueryStringKeyVals, expansionKeyStorage), "%s", "Out of memory?");
+	if(query.Command == ::llc::vcst_t{"push_back"})
+		if_fail_fe(::llc::readerTreeRebuild<::llc::JSON_TYPE>(query.RecordReader.Reader.Token, query.RecordReader.Reader.Tree, query.RecordReader.Reader.UnwrapContainers));
 	return 0;
 }
