@@ -32,7 +32,7 @@ GDEFINE_ENUM_VALUED(TEST_SEASON_RESULT, JSON_CONTENT	, 6, "A season block loaded
 		};
 
 	::llc::SJSONReader sourceReader;
-	if_fail_fe(::llc::jsonParse(sourceReader, inputJSON));
+	if_fail_fe(::llc::readerRead(sourceReader.Reader, inputJSON, ::llc::jsonReaderRulesSet(sourceReader.Reader), (::llc::u1_t)::llc::JSON_PARSE_LLC));
 	::llc::aobj<::llc::string> expectedBlocks;
 	if_fail_fe(::llc::jsonArraySplit(*sourceReader[0], sourceReader.Reader.View, 2, expectedBlocks));
 

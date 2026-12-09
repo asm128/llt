@@ -326,7 +326,7 @@ sttc	s3_t			pushNewBlock
 		if_fail_fef(::llc::jsonWrite(recordToAdd[0], recordToAdd.Reader.View, *(::llc::string*)&loadCache.Deflated), "Failed to write json record! %s", "Invalid format?");
 		if_fail_fe(newBlock->Bytes.append(loadCache.Deflated.as<sc_c>()));
 		newBlock->Bytes.push_back(']');
-		if_fail_fef(::llc::jsonParse(newBlock->Reader, newBlock->Bytes), "%s", "Failed to parse new block.");
+		if_fail_fef(::llc::readerRead(newBlock->Reader.Reader, newBlock->Bytes, ::llc::jsonReaderRulesSet(newBlock->Reader.Reader), (::llc::u1_t)::llc::JSON_PARSE_LLC), "%s", "Failed to parse new block.");
 		const u2_t 										indexBlock			= database.Val.Blocks.push_back(newBlock);
 		database.Val.BlockIndices.push_back(idNewBlock);
 		database.Val.BlocksOnDisk.push_back(idNewBlock);
@@ -355,7 +355,7 @@ sttc	s3_t			pushNewBlock
 		if_fail_fef(::llc::jsonWrite(recordToAdd[0], recordToAdd.Reader.View, *(::llc::string*)&loadCache.Deflated), "Failed to write json record! %s", "Invalid format?");
 		if_fail_fe(newBlock.Bytes.append(loadCache.Deflated.as<sc_c>()));
 		if_fail_fe(newBlock.Bytes.push_back(']'));
-		if_fail_fef(::llc::jsonParse(newBlock.Reader, newBlock.Bytes), "%s", "Failed to parse new block.");
+		if_fail_fef(::llc::readerRead(newBlock.Reader.Reader, newBlock.Bytes, ::llc::jsonReaderRulesSet(newBlock.Reader.Reader), (::llc::u1_t)::llc::JSON_PARSE_LLC), "%s", "Failed to parse new block.");
 		database.Val.BlockIndices	[idxBlock]			= idNewBlock;
 		database.Val.BlocksOnDisk.push_back(idNewBlock);
 		database.Val.Offsets		[idxBlock]			= idNewBlock * database.Val.BlockSize;
@@ -390,34 +390,12 @@ sttc	s3_t								appendRecord
 	stateReader.CurrentElement						= &block.Reader.Reader[stateReader.IndexCurrentElement];
 	stateReader.Flags.DoneReading							= false;
 	for(stateReader.IndexCurrentChar = insertPos; stateReader.IndexCurrentChar < (s2_t)block.Bytes.size(); ++stateReader.IndexCurrentChar) {
-		if_fail_fef(::llc::jsonParseStep(block.Reader, block.Bytes), "%s", "Parse step failed.");
+		if_fail_fef(::llc::readerReadStep(block.Reader.Reader, block.Bytes, ::llc::jsonReaderRulesSet(block.Reader.Reader), (::llc::u1_t)((::llc::u1_t)::llc::JSON_PARSE_LLC & ~::llc::JSON_PARSE_OPTION_BUILD_TREE)), "%s", "Parse step failed.");
 		if_true_bif(stateReader.Flags.DoneReading, "%i json characters read.", stateReader.IndexCurrentChar + 1);
 	}
 	if_true_fef(stateReader.NestLevel, "Nest level: %i (Needs to be zero).", stateReader.NestLevel);
-	block.Reader.Reader.View.resize(block.Reader.Reader.Token.size());
-	for(u2_t  iView = 0; iView < block.Reader.Reader.Token.size(); ++iView) {
-		::llc::SJSONToken												& currentElement									= block.Reader.Reader[iView];
-		block.Reader.Reader.View[iView]									= ::llc::vcst_t{(sc_c*)&block.Bytes[currentElement.Span.Begin], currentElement.Span.End - currentElement.Span.Begin};
-		if_fail_fe(block.Bytes.slice(block.Reader.Reader.View[iView], currentElement.Span.Begin, currentElement.Span.End - currentElement.Span.Begin));
-	}
-	block.Reader.Reader.Tree.resize(block.Reader.Reader.Token.size());
-	for(u2_t  iToken = indexOfToken; iToken < block.Reader.Reader.Token.size(); ++iToken) {
-		::llc::pobj<::llc::SJSONNode>	& pcurrentNode				= block.Reader[iToken];
-		pcurrentNode->Token			= &block.Reader.Reader[iToken];
-		::llc::SJSONNode				& currentNode				= *pcurrentNode;
-		currentNode.ObjectIndex		= iToken;
-		//if(-1 != currentNode.Token->ParentIndex)
-		//	currentNode.Parent							= block.Reader[currentNode.Token->ParentIndex];
-	}
-	//const s2_t										idxRecordNode			= ::llc::jsonArrayValueGet(block.Reader, 0, ::llc::jsonArraySize(block.Reader, 0) - 1);
-	::llc::pobj<::llc::SJSONNode>	& recordNode			= block.Reader[indexOfToken];
-	if(-1 != recordNode->Token->ParentIndex)
-		recordNode->Parent			= block.Reader[recordNode->Token->ParentIndex];
-	::llc::SJSONNode				& arrayNode				= *block.Reader[0];
-	arrayNode.Children.push_back(recordNode);
-	//::llc::jsonTreeRebuild(block.Reader.Token, block.Reader.Tree);
-	//block.Reader.Reset();
-	//if_fail_fef(::llc::jsonParse(block.Reader, block.Bytes), "%s", "Failed to read JSON!");
+	if_fail_fe(::llc::readerTreeRebuild<::llc::JSON_TYPE>(block.Reader.Reader.Token, block.Reader.Reader.Tree, block.Reader.Reader.UnwrapContainers, indexOfToken));
+	::llc::SJSONNode & arrayNode = *block.Reader[0];
 	database.BlockDirty.resize((database.Blocks.size() / 32) + 1, 0);
 	::llc::view_bit<u2_t >{database.BlockDirty.begin(), database.Blocks.size()}[indexBlock]	= true;
 	return database.Offsets[indexBlock] + arrayNode.Children.size() - 1;

@@ -120,7 +120,7 @@ sttc	::llc::err_t	llsToolCall			(cnst ::llc::SJSONReader & reader, SBuildResult 
 sttc	::llc::err_t	llsRequest			(::llc::SJSONReader & reader, ::llc::vcst_t request, SApplication * app, llc::pobj<SRelayPeer> route = {}) {
 	SRelayPeer * peer = route;
 	if_fail_fe(reader.Reset());
-	if(::llc::failed(::llc::jsonParse(reader, request, ::llc::JSON_PARSE_STRICT)))
+	if(::llc::failed(::llc::readerRead(reader.Reader, request, ::llc::jsonReaderRulesSet(reader.Reader), (::llc::u1_t)::llc::JSON_PARSE_STRICT)))
 		rtrn peer ? relayQueue(*peer, "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}\n") : ::llsWrite("{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}\n");
 	cnst ::llc::err_t id = ::llc::jsonObjectValueGet(reader, 0, "id");
 	if(0 > id) rtrn 0;
@@ -331,7 +331,7 @@ sttc	::llc::err_t	llsRequest			(::llc::SJSONReader & reader, ::llc::vcst_t reque
 		rtrn 0;
 	}
 	::llc::SJSONReader reader;
-	if_fail_fe(llc::jsonParse(reader, request, llc::JSON_PARSE_STRICT));
+	if_fail_fe(::llc::readerRead(reader.Reader, request, ::llc::jsonReaderRulesSet(reader.Reader), (::llc::u1_t)::llc::JSON_PARSE_STRICT));
 	cnst llc::err_t id = llc::jsonObjectValueGet(reader, 0, "id");
 	if_fail_fe(id);
 	SRelayPeer * peer = route;
@@ -351,7 +351,7 @@ sttc	::llc::err_t	llsRequest			(::llc::SJSONReader & reader, ::llc::vcst_t reque
 			llc::string encoded;
 			llc::SJSONReader responseReader;
 			if_fail_fe(llc::append_strings(encoded, '{', job.Response, '}'));
-			if(llc::succeeded(llc::jsonParse(responseReader, encoded, llc::JSON_PARSE_STRICT))) {
+			if(llc::succeeded(::llc::readerRead(responseReader.Reader, encoded, ::llc::jsonReaderRulesSet(responseReader.Reader), (::llc::u1_t)::llc::JSON_PARSE_STRICT))) {
 				cnst auto responseResult = llc::jsonObjectValueGet(responseReader, 0, "result");
 				bool isError = false;
 				if(responseResult >= 0 && llc::succeeded(llc::jsonObjectGetAsBoolean(responseReader, responseResult, "isError", isError)) && isError && !outcome.Status && !outcome.ExitCode)

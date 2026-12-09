@@ -32,7 +32,7 @@ GDEFINE_ENUM_VALUED(TEST_REASON_RESULT, JSON_CONTENT	, 6, "The JSON loaded by Bl
 		};
 
 	::llc::SJSONReader sourceReader;
-	if_fail_fe(::llc::jsonParse(sourceReader, inputJSON));
+	if_fail_fe(::llc::readerRead(sourceReader.Reader, inputJSON, ::llc::jsonReaderRulesSet(sourceReader.Reader), (::llc::u1_t)::llc::JSON_PARSE_LLC));
 	::llc::string expectedJSON;
 	if_fail_fe(::llc::jsonWrite(sourceReader[0], sourceReader.Reader.View, expectedJSON));
 

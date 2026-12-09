@@ -41,7 +41,7 @@ inline err_t llsStoreLoad(vcst_t path, string & data, SJSONReader & reader, u2_t
 	cnst s3_t size = fileSize(path);
 	if_true_fe(size < 0 || size > max);
 	if_fail_fe(fileToMemory(path, data, max));
-	rtrn jsonParse(reader, data, JSON_PARSE_STRICT);
+	rtrn ::llc::readerRead(reader.Reader, data, ::llc::jsonReaderRulesSet(reader.Reader), (::llc::u1_t)::llc::JSON_PARSE_STRICT);
 }
 #else
 inline err_t llsStoreDirectory(vcst_t) { rtrn -1; }
