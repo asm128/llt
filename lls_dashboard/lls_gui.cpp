@@ -1027,7 +1027,7 @@ llc::err_t llsGUISetup(SApplication & app) {
 	gui.Fonts = fonts.Fonts;
 	gui.SelectedFont = 7; // Existing 8x16 font; readable without scaling the entire dashboard.
 	if_fail_fe(llc::fileToMemory("lls_gui.json", ui.Layout.Bytes));
-	if_fail_fe(llc::jsonParse(ui.Layout.Reader, ui.Layout.Bytes, llc::JSON_PARSE_STRICT));
+	if_fail_fe(llc::readerRead(ui.Layout.Reader.Reader, ui.Layout.Bytes, llc::jsonReaderRulesSet(ui.Layout.Reader.Reader), (llc::u1_t)llc::JSON_PARSE_STRICT));
 	if_fail_fe(llsJSONLabels(ui.Layout.Reader, "tabs", "{title}", ui.TabText, ui.TabValues));
 	{
 		llc::au2_t values;

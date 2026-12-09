@@ -47,7 +47,7 @@ sttc llc::err_t lcpWordIndex(llc::u2_t tool, llc::vcst_t text) {
 llc::err_t lcpToolsLoad(llc::vcst_t fileName) {
 	llc::SJSONFile file;
 	if_fail_fe(llc::fileToMemory(fileName, file.Bytes));
-	if_fail_fe(llc::jsonParse(file.Reader, file.Bytes, llc::JSON_PARSE_STRICT));
+	if_fail_fe(llc::readerRead(file.Reader.Reader, file.Bytes, llc::jsonReaderRulesSet(file.Reader.Reader), (llc::u1_t)llc::JSON_PARSE_STRICT));
 	if_fail_fe(Tools.clear());
 	if_fail_fe(ToolWordDict.clear());
 	if_fail_fe(::llc::append_string(Tools, "\"result\":"));

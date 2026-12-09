@@ -30,7 +30,7 @@ sttc llc::err_t dashboardString(cnst llc::SJSONReader & reader, llc::u2_t node, 
 
 sttc llc::err_t dashboardSnapshot(SApplication & app, llc::vcst_t response) {
 	llc::SJSONReader reader;
-	if_fail_fe(llc::jsonParse(reader, response, llc::JSON_PARSE_STRICT));
+	if_fail_fe(llc::readerRead(reader.Reader, response, llc::jsonReaderRulesSet(reader.Reader), (llc::u1_t)llc::JSON_PARSE_STRICT));
 	cnst llc::err_t root = llc::jsonExpressionResolve("result.structuredContent", reader, 0);
 	if_fail_fe(root);
 	llc::u3_t session = 0, elapsed = 0;
@@ -96,7 +96,7 @@ sttc llc::err_t dashboardTemplateSanitize(llc::string & text) {
 
 sttc llc::err_t dashboardCommandRequest(cnst llc::SJSONReader & layout, llc::vcst_t command, llc::string & request) {
 	llc::SJSONReader input;
-	if_fail_fe(llc::jsonParse(input, command, llc::JSON_PARSE_STRICT));
+	if_fail_fe(llc::readerRead(input.Reader, command, llc::jsonReaderRulesSet(input.Reader), (llc::u1_t)llc::JSON_PARSE_STRICT));
 	if_true_fe(!input.size() || input.Reader[0].Type != llc::JSON_TYPE_OBJECT);
 	if(llc::jsonObjectValueGet(input, 0, "method") >= 0) {
 		llc::vcst_t method, name;
@@ -123,7 +123,7 @@ sttc llc::err_t dashboardCommandRequest(cnst llc::SJSONReader & layout, llc::vcs
 	if_fail_fe(llc::jsonStringFormat(format, input, 0, request));
 	if_fail_fe(dashboardTemplateSanitize(request));
 	llc::SJSONReader check;
-	rtrn llc::jsonParse(check, request, llc::JSON_PARSE_STRICT);
+	rtrn llc::readerRead(check.Reader, request, llc::jsonReaderRulesSet(check.Reader), (llc::u1_t)llc::JSON_PARSE_STRICT);
 }
 
 llc::err_t llsCommandQueue(SApplication & app, llc::vcst_t command) {
@@ -160,7 +160,7 @@ llc::err_t llsServiceQueue(SApplication & app, llc::vcst_t action, llc::vcst_t e
 sttc llc::err_t dashboardCommandResult(llc::err_t called, llc::vcst_t response, llc::string & output) {
 	if(llc::failed(called)) rtrn ::llc::append_string(output, "Command transport failed.");
 	llc::SJSONReader reader;
-	if_fail_fe(llc::jsonParse(reader, response, llc::JSON_PARSE_STRICT));
+	if_fail_fe(llc::readerRead(reader.Reader, response, llc::jsonReaderRulesSet(reader.Reader), (llc::u1_t)llc::JSON_PARSE_STRICT));
 	rtrn output.append(response);
 }
 
