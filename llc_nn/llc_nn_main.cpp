@@ -756,16 +756,14 @@ sttc ::llc::err_t nnLoadImage(SApplication & app, SNNSession & session, vcst_c &
 		}
 		auto area = gui.Controls.Placement[v.IdControl].Area;
 		if(gui.Controls.IsPressed(title) && (delta.x || delta.y)) {
-			area.Offset.x += delta.x;
-			area.Offset.y += delta.y;
 			area.Offset.x = (::llc::s1_t)::llc::max(0, ::llc::min(int(area.Offset.x), workspaceSize.x - 80));
 			area.Offset.y = (::llc::s1_t)::llc::max(int(app.WorkspaceTop), ::llc::min(int(area.Offset.y), workspaceSize.y - 30));
 			if_fail_fe(nnViewportSize(app, i, area.Offset.x, area.Offset.y, area.Size.x, v.UnfoldedSize.y));
 		}
 		if(!gui.Controls.IsHidden(v.IdControls[::llc::VIEWPORT_CONTROL_TARGET]) && gui.Controls.IsPressed(v.IdControls[::llc::VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT]) && (delta.x || delta.y)) {
 			const int minWidth = i % NN_PANES ? 240 : 520, minHeight = i % NN_PANES ? 200 : 460;
-			const int width = ::llc::min(::llc::max(minWidth, int(area.Size.x) + delta.x), workspaceSize.x - area.Offset.x - 4);
-			const int height = ::llc::min(::llc::max(minHeight, int(area.Size.y) + delta.y), workspaceSize.y - area.Offset.y - 4);
+			const int width = ::llc::min(::llc::max(minWidth, int(area.Size.x)), workspaceSize.x - area.Offset.x - 4);
+			const int height = ::llc::min(::llc::max(minHeight, int(area.Size.y)), workspaceSize.y - area.Offset.y - 4);
 			if_fail_fe(nnViewportSize(app, i, area.Offset.x, area.Offset.y, width, height));
 		}
 		if(doubleClick && gui.Controls.IsHovered(title)) if_fail_fe(::llc::viewportFold(gui, v));
