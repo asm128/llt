@@ -15,7 +15,7 @@ llc::err_t lcpVSBuildCommand(cnst llc::SJSONReader & reader, llc::string & appli
 	if_fail_fe(llc::jsonExpressionResolve("params.arguments.configuration", reader, 0, configuration));
 	if_fail_fe(llc::split<llc::sc_c>('|', configuration, configuration, platform));
 	if_true_fe(!configuration.size() || !platform.size());
-	if_fail_fe(llc::jsonStringFormat("MSBuild.exe \"{params.arguments.solution}\" /t:\"{params.arguments.project}\"", reader, 0, command));
+	if_fail_fe(llc::jsonStringCompose("MSBuild.exe \"{params.arguments.solution}\" /t:\"{params.arguments.project}\"", reader, 0, command));
 	rtrn llc::append_strings(command, " /p:Configuration=\"", configuration, "\" /p:Platform=\"", platform, '"');
 }
 
