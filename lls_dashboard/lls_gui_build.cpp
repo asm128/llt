@@ -39,7 +39,7 @@ llc::err_t llsJSONLabels(cnst llc::SJSONReader & reader, llc::vcst_t expression,
 		cnst llc::err_t item = llc::jsonArrayValueGet(reader, array, i);
 		if_fail_fe(item);
 		llc::string formatted, decoded;
-		if_fail_fe(llc::jsonStringFormat(format, reader, item, formatted));
+		if_fail_fe(llc::jsonStringCompose(format, reader, item, formatted));
 		llc::vcst_t text = formatted;
 		if_fail_fe(lcpStringDecode(text, decoded));
 		labels[i] = text;

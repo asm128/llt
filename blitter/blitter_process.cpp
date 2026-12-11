@@ -176,7 +176,7 @@ sttc ::llc::err_t querySearch
 				if_fail_fe(formatted.clear());
 				const ::llc::err_t iNode = ::llc::jsonArrayValueGet(*reader[0], iRecord);
 				if_fail_fe(iNode);
-				if_fail_fe(::llc::jsonStringFormat(database.SearchFormat, reader, iNode, formatted));
+				if_fail_fe(::llc::jsonStringCompose(database.SearchFormat, reader, iNode, formatted));
 				itemIndex = database.BlockSize ? blockId * database.BlockSize + iRecord : iRecord;
 				rtrn ::llc::split(::llc::vcst_t{formatted.begin(), formatted.size()}, ' ', words);
 			};
