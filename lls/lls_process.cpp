@@ -1,4 +1,5 @@
 #include "lls_app.h"
+#include "../lcp/lcp_commands.h"
 #include "llc_process_broker.h"
 #include "llc_args.h"
 
@@ -34,34 +35,23 @@ llc::err_t llsProcess(SApplication & app, llc::u2_t jobIndex, llc::vcst_t applic
 		if_fail_fe(app.Jobs[jobIndex].Command.append(command));
 		++app.Revision;
 	}
-	llc::SProcessBrokerJob process;
-	process.CommandLineApp = application;
-	process.CommandLine = command;
+	llc::au0_t request;
 	llc::as0_t environment;
 	if_fail_fe(llc::environmentBlock(environment, app.Runtime.EntryPointArgs.Environment));
-	if_fail_fe(process.Request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
-	if_fail_fe(process.Request.append(input));
+	if_fail_fe(request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
+	if_fail_fe(request.append(input));
 	if_fail_fe(lcpMetricsRecord(COMMUNICATION_CHANNEL::Process, false, input));
-	cnst llc::err_t result = llc::processBrokerRun(process);
-	if_fail_fe(output.append(process.Response));
-	if_fail_fe(output.append(process.ErrorOutput));
+	llc::u2_t processId = 0;
+	llc::err_t result;
+	if_fail_e(result = lcpProcess(application, command, request, output, processId, exitCode));
 	if_fail_fe(lcpMetricsRecord(COMMUNICATION_CHANNEL::Process, true, output));
-#ifdef LLC_WINDOWS
-	exitCode = 0;
-#elif defined(LLC_LINUX)
-	exitCode = process.Process.ExitCode;
-#endif
 	{
 		llc::lock_guard guard(app.Lock);
 		SBuildJob & job = app.Jobs[jobIndex];
 		job.ProcessStarted = llc::succeeded(result);
 		job.ProcessFinished = true;
 		job.Detached = false;
-#ifdef LLC_WINDOWS
-		job.PID = process.Process.ProcessInfo.dwProcessId;
-#elif defined(LLC_LINUX)
-		job.PID = 0;
-#endif
+		job.PID = processId;
 		if_fail_fe(app.Jobs[jobIndex].Output.append({(cnst char*)output.begin(), output.size()}));
 		++app.Revision;
 	}
