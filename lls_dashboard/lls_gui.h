@@ -5,8 +5,8 @@
 #include "lls_gui_build.h"
 #include "lls_explorer.h"
 #include "lls_gui_surface.h"
-#include <atomic>
-#include <memory>
+
+
 
 #ifndef LLS_GUI_H
 #define LLS_GUI_H
@@ -129,11 +129,6 @@ enum LLS_GUI_VIEWPORT : llc::u0_t {
 	LLS_GUI_VIEWPORT_COUNT,
 };
 
-stct SConsoleWork {
-	llc::SProcessBrokerJob Job = {};
-	std::atomic<int> Status = 0;
-};
-
 stct SLLSGUI {
 	llc::SFramework		Framework;
 	SLLSGUISurface Surface;
@@ -150,7 +145,9 @@ stct SLLSGUI {
 	llc::SInputBox		Input, ConsoleInput;
 	llc::acid			Rows, Lines, Processable, Tabs, Breadcrumbs;
 	llc::aobj<llc::string> ConsoleLines;
-	std::shared_ptr<SConsoleWork> PendingConsole = {};
+	llc::SProcessBroker ProcessBroker;
+	llc::err_t PendingConsole = -1;
+	bool ConsoleLineOpen = false;
 	llc::aobj<llc::string> RowText, TabText, CommandTemplateText, CommandTemplateJSON;
 	llc::aobj<llc::vcst_t> Paths, DetailLines, DetailPaths;
 	llc::aobj<llc::vcst_t> HelpLines;
