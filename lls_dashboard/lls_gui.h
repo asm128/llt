@@ -148,6 +148,7 @@ stct SLLSGUI {
 	llc::SProcessBroker ProcessBroker;
 	llc::err_t PendingConsole = -1;
 	bool ConsoleLineOpen = false;
+	llc::au0_t ConsoleErrorOutput;
 	llc::aobj<llc::string> RowText, TabText, CommandTemplateText, CommandTemplateJSON;
 	llc::aobj<llc::vcst_t> Paths, DetailLines, DetailPaths;
 	llc::aobj<llc::vcst_t> HelpLines;
