@@ -170,7 +170,7 @@ sttc ::llc::err_t llsConsoleOutputAppend(SLLSGUI & ui, ::llc::vcu0_t output) {
 	while(remaining.size()) {
 		::llc::vcst_t line = {}, next = {};
 		cnst ::llc::err_t found = ::llc::split('\n', remaining, line, next);
-		if(ui.ConsoleLineOpen) {
+		if(ui.ConsoleLineOpen && ui.ConsoleLines.size()) {
 			if_fail_fe(ui.ConsoleLines[ui.ConsoleLines.size() - 1].append(line));
 		}
 		else {
@@ -245,13 +245,16 @@ sttc ::llc::err_t llsConsolePoll(SLLSGUI & ui) {
 		switch(event->Type) {
 		case ::llc::PROCESS_EVENT_Output: rtrn ::llsConsoleOutputAppend(ui, data);
 		case ::llc::PROCESS_EVENT_Error:
-			if_fail_fe(::llsConsoleOutputAppend(ui, data));
+			if_fail_fe(ui.ConsoleErrorOutput.append(data));
 			break;
 		case ::llc::PROCESS_EVENT_Complete: {
 			::llc::err_t result;
 			if_fail_fe(::llc::loadPOD(data, result));
 			if_fail_fe(::llc::processBrokerClose(ui.ProcessBroker, handle));
 			ui.PendingConsole = -1;
+			ui.ConsoleLineOpen = false;
+			if_fail_fe(::llsConsoleOutputAppend(ui, ui.ConsoleErrorOutput));
+			if_fail_fe(ui.ConsoleErrorOutput.clear());
 			ui.ConsoleLineOpen = false;
 			if_fail_ef(result, "Console job: %i.", handle);
 			break;
@@ -263,7 +266,7 @@ sttc ::llc::err_t llsConsolePoll(SLLSGUI & ui) {
 sttc llc::err_t llsConsoleCommand(SLLSGUI & ui) {
 	auto & gui = *ui.Framework.GUI;
 	llc::string command = ui.ConsoleInput.Text;
-	if(command == "clear") { if_fail_fe(ui.ConsoleLines.clear()); }
+	if(command == "clear") { if_fail_fe(ui.ConsoleLines.clear()); ui.ConsoleLineOpen = false; }
 	else if(command == "pwd") { if_fail_fe(llsConsoleWrite(ui, ui.ConsoleFolder)); }
 	else if(command == "help") { if_fail_fe(llsConsoleWrite(ui, "Commands: cd PATH, help, pwd, clear. Other commands run through the LLC process broker.")); }
 	else if(command.size() > 3 && llc::vcst_t{command.begin(), 3} == "cd ") {

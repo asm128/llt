@@ -20,6 +20,7 @@
 // The existing command workers wait for their result; the broker and GUI do not.
 llc::err_t lcpProcess(llc::vcst_t application, llc::vcst_t command, llc::vcu0_t request, llc::au0_t & output, llc::u2_t & processId, llc::u2_t & exitCode) {
 	llc::SProcessBroker broker;
+	llc::au0_t errorOutput;
 	llc::err_t handle;
 	if_fail_fe(handle = llc::processBrokerCreate(broker, request, application, command));
 	llc::err_t result;
@@ -35,8 +36,8 @@ llc::err_t lcpProcess(llc::vcst_t application, llc::vcst_t command, llc::vcu0_t 
 				if_fail_fe(llc::loadPOD(data, eventHandle));
 				if_true_fef(eventHandle != handle, "Expected handle: %i. Event handle: %i.", handle, eventHandle);
 				switch(event->Type) {
-				case llc::PROCESS_EVENT_Output:
-				case llc::PROCESS_EVENT_Error: if_fail_fe(output.append(data)); break;
+				case llc::PROCESS_EVENT_Output: if_fail_fe(output.append(data)); break;
+				case llc::PROCESS_EVENT_Error: if_fail_fe(errorOutput.append(data)); break;
 				case llc::PROCESS_EVENT_Complete:
 					if_fail_fe(llc::loadPOD(data, result));
 					complete = true;
@@ -50,6 +51,7 @@ llc::err_t lcpProcess(llc::vcst_t application, llc::vcst_t command, llc::vcu0_t 
 	llc::err_t infoResult, closeResult;
 	if_fail_e(infoResult = llc::processBrokerInfo(broker, handle, processId, exitCode));
 	if_fail_e(closeResult = llc::processBrokerClose(broker, handle));
+	if_fail_fe(output.append(errorOutput));
 	if_fail_fe(result);
 	if_fail_fe(infoResult);
 	rtrn closeResult;
