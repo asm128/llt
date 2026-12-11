@@ -14,6 +14,48 @@
 #include "llc_string_compose.h"
 #include "llc_encoding.h"
 #include "llc_base64.h"
+#include "llc_apod_serialize.h"
+#include "llc_chrono.h"
+
+// The existing command workers wait for their result; the broker and GUI do not.
+llc::err_t lcpProcess(llc::vcst_t application, llc::vcst_t command, llc::vcu0_t request, llc::au0_t & output, llc::u2_t & processId, llc::u2_t & exitCode) {
+	llc::SProcessBroker broker;
+	llc::au0_t errorOutput;
+	llc::err_t handle;
+	if_fail_fe(handle = llc::processBrokerCreate(broker, request, application, command));
+	llc::err_t result;
+	if_fail_e(result = llc::processBrokerRun(broker, handle));
+	if(llc::succeeded(result)) {
+		bool complete = false;
+		while(!complete) {
+			llc::TProcessEventQueue events;
+			if_fail_fe(llc::processBrokerCollect(broker, events));
+			if_fail_fe(events.for_each([&](cnst auto & event) -> llc::err_t {
+				llc::vcu0_t data = event->Data;
+				llc::err_t eventHandle;
+				if_fail_fe(llc::loadPOD(data, eventHandle));
+				if_true_fef(eventHandle != handle, "Expected handle: %i. Event handle: %i.", handle, eventHandle);
+				switch(event->Type) {
+				case llc::PROCESS_EVENT_Output: if_fail_fe(output.append(data)); break;
+				case llc::PROCESS_EVENT_Error: if_fail_fe(errorOutput.append(data)); break;
+				case llc::PROCESS_EVENT_Complete:
+					if_fail_fe(llc::loadPOD(data, result));
+					complete = true;
+					break;
+				}
+				rtrn 0;
+			}));
+			if(!complete) llc::sleep(1);
+		}
+	}
+	llc::err_t infoResult, closeResult;
+	if_fail_e(infoResult = llc::processBrokerInfo(broker, handle, processId, exitCode));
+	if_fail_e(closeResult = llc::processBrokerClose(broker, handle));
+	if_fail_fe(output.append(errorOutput));
+	if_fail_fe(result);
+	if_fail_fe(infoResult);
+	rtrn closeResult;
+}
 
 #ifdef LLC_WINDOWS
 #include <shellapi.h>
@@ -200,19 +242,16 @@ llc::err_t lcpShellCall(cnst llc::SJSONReader & reader, llc::string & body, llc:
 	if(execute)
 		status = execute(resolvedApplication, command, stdinBytes, output, exitCode);
 	else {
-		llc::SProcessBrokerJob process;
-		process.CommandLineApp = resolvedApplication;
-		process.CommandLine = command;
+		llc::au0_t request;
 		llc::as0_t environment;
 		llc::aobj<llc::vcst_t> environmentViews;
 		if_fail_fe(llc::viewsFromEnvp(environmentViews, environ));
 		if_fail_fe(llc::environmentBlock(environment, environmentViews));
-		if_fail_fe(process.Request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
-		if_fail_fe(process.Request.append(stdinBytes));
+		if_fail_fe(request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
+		if_fail_fe(request.append(stdinBytes));
 		if_fail_fe(lcpMetricsRecord(COMMUNICATION_CHANNEL::Process, false, stdinBytes));
-		status = llc::processBrokerRun(process);
-		if_fail_fe(output.append(process.Response));
-		if_fail_fe(output.append(process.ErrorOutput));
+		llc::u2_t processId = 0;
+		if_fail_e(status = lcpProcess(resolvedApplication, command, request, output, processId, exitCode));
 		if_fail_fe(lcpMetricsRecord(COMMUNICATION_CHANNEL::Process, true, output));
 	}
 	if_fail_fe(llc::append_strings(result, "status ", llc::str(status), ", exit code ", llc::str(exitCode), '\n', llc::vcst_t{(cnst llc::sc_t*)output.begin(), output.size()}));
