@@ -25,6 +25,7 @@ llc::err_t lcpProcess(llc::vcst_t application, llc::vcst_t command, llc::vcu0_t 
 	if_fail_fe(handle = llc::processBrokerCreate(broker, request, application, command));
 	llc::err_t result;
 	if_fail_e(result = llc::processBrokerRun(broker, handle));
+	if_fail_e(llc::processBrokerCloseInput(broker, handle));
 	if(llc::succeeded(result)) {
 		bool complete = false;
 		while(!complete) {
