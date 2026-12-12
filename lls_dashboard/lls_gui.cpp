@@ -10,7 +10,7 @@
 #include "llc_gui_control_list.h"
 #include "llc_args.h"
 #include "llc_path.h"
-#include <thread>
+#include "llc_apod_serialize.h"
 #if defined(__linux__)
 #include <sys/stat.h>
 #endif
@@ -165,78 +165,108 @@ sttc llc::err_t llsConsoleWrite(SLLSGUI & ui, llc::vcst_t message) {
 	rtrn llsConsoleRowsRefresh(ui);
 }
 
-sttc llc::err_t llsConsoleOutputAppend(SLLSGUI & ui, llc::vcu0_t output) {
-	llc::vcst_t remaining = {(cnst char*)output.begin(), llc::min(output.size(), (llc::u2_t)(64 * 1024))};
+sttc ::llc::err_t llsConsoleOutputAppend(SLLSGUI & ui, ::llc::vcu0_t output) {
+	::llc::vcst_t remaining = output.as<const char>();
 	while(remaining.size()) {
-		llc::vcst_t line = {}, next = {};
-		cnst llc::err_t found = llc::split('\n', remaining, line, next);
-		if(line.size() && line[line.size() - 1] == '\r') if_fail_fe(line.slice(line, 0, line.size() - 1));
-		if_fail_fe(llsConsoleWrite(ui, line));
-		remaining = found < 0 ? llc::vcst_t{} : next;
+		::llc::vcst_t line = {}, next = {};
+		cnst ::llc::err_t found = ::llc::split('\n', remaining, line, next);
+		if(ui.ConsoleLineOpen && ui.ConsoleLines.size()) {
+			if_fail_fe(ui.ConsoleLines[ui.ConsoleLines.size() - 1].append(line));
+		}
+		else {
+			if_fail_fe(::llsConsoleWrite(ui, line));
+		}
+		::llc::string & current = ui.ConsoleLines[ui.ConsoleLines.size() - 1];
+		if(found >= 0 && current.size() && current[current.size() - 1] == '\r')
+			if_fail_fe(current.resize(current.size() - 1));
+		ui.ConsoleLineOpen = found < 0;
+		remaining = found < 0 ? ::llc::vcst_t{} : next;
 	}
-	rtrn 0;
+	rtrn ::llsConsoleRowsRefresh(ui);
 }
-
 sttc llc::err_t llsConsoleBrokerRun(SLLSGUI & ui, llc::vcst_t command) {
-	if(ui.PendingConsole) rtrn llsConsoleWrite(ui, "Previous command is still running.");
-	ui.PendingConsole = std::make_shared<SConsoleWork>();
-	llc::SProcessBrokerJob & job = ui.PendingConsole->Job;
+	if(0 <= ui.PendingConsole) rtrn llsConsoleWrite(ui, "Previous command is still running.");
+	llc::string commandLineApp, commandLine;
+	llc::au0_t request;
 #if defined(_WIN32)
 	char systemDirectory[MAX_PATH] = {};
 	cnst UINT directoryLength = ::GetSystemDirectoryA(systemDirectory, llc::size(systemDirectory));
 	if_zero_fef(directoryLength && directoryLength < llc::size(systemDirectory), "GetSystemDirectoryA size:%u.", directoryLength);
-	if_fail_fe(llc::pathNameCompose(llc::vcst_t{systemDirectory, directoryLength}, "cmd.exe", job.CommandLineApp));
-	job.CommandLine = "cmd.exe /Q /D";
+	if_fail_fe(llc::pathNameCompose(llc::vcst_t{systemDirectory, directoryLength}, "cmd.exe", commandLineApp));
+	commandLine = "cmd.exe /Q /D";
 #else
-	job.CommandLineApp = "/bin/sh";
-	job.CommandLine = "sh -s";
+	commandLineApp = "/bin/sh";
+	commandLine = "sh -s";
 #endif
 	llc::aobj<llc::vcst_t> environmentViews = {};
 	if_fail_fe(llc::viewsFromEnvp(environmentViews, environ));
 	llc::as0_t environment = {};
 	if_fail_fe(llc::environmentBlock(environment, environmentViews));
-	if_fail_fe(job.Request.append(llc::vcu0_t{(cnst llc::u0_t*)environment.begin(), environment.size()}));
+	if_fail_fe(request.append(llc::vcu0_t{(cnst llc::u0_t*)environment.begin(), environment.size()}));
 #if defined(_WIN32)
 	llc::string directoryCommand = {};
 	if_fail_fef(llc::append_strings(directoryCommand, "cd /D \"", ui.ConsoleFolder, "\"\r\n"), "Console folder:%.*s.", LLC_VIEW_ARGS(ui.ConsoleFolder));
-	if_fail_fef(job.Request.append(llc::vcu0_t{(cnst llc::u0_t*)directoryCommand.begin(), directoryCommand.size()}), "Console folder:%.*s.", LLC_VIEW_ARGS(ui.ConsoleFolder));
+	if_fail_fef(request.append(llc::vcu0_t{(cnst llc::u0_t*)directoryCommand.begin(), directoryCommand.size()}), "Console folder:%.*s.", LLC_VIEW_ARGS(ui.ConsoleFolder));
 #else
 	llc::string directoryCommand = {};
 	if_fail_fef(llc::append_strings(directoryCommand, "cd \"", ui.ConsoleFolder, "\"\n"), "Console folder:%.*s.", LLC_VIEW_ARGS(ui.ConsoleFolder));
-	if_fail_fef(job.Request.append(llc::vcu0_t{(cnst llc::u0_t*)directoryCommand.begin(), directoryCommand.size()}), "Console folder:%.*s.", LLC_VIEW_ARGS(ui.ConsoleFolder));
+	if_fail_fef(request.append(llc::vcu0_t{(cnst llc::u0_t*)directoryCommand.begin(), directoryCommand.size()}), "Console folder:%.*s.", LLC_VIEW_ARGS(ui.ConsoleFolder));
 #endif
-	if_fail_fe(job.Request.append(llc::vcu0_t{(cnst llc::u0_t*)command.begin(), command.size()}));
+	if_fail_fe(request.append(llc::vcu0_t{(cnst llc::u0_t*)command.begin(), command.size()}));
 #if defined(_WIN32)
 	stxp char tail[] = "\r\nexit\r\n";
 #else
 	stxp char tail[] = "\nexit\n";
 #endif
-	if_fail_fe(job.Request.append(llc::vcu0_t{(cnst llc::u0_t*)tail, llc::size(tail) - 1}));
-	std::shared_ptr<SConsoleWork> work = ui.PendingConsole;
-	std::thread([work] {
-		cnst llc::err_t result = llc::processBrokerRun(work->Job);
-		work->Status.store(llc::failed(result) ? -1 : 1, std::memory_order_release);
-	}).detach();
+	if_fail_fe(request.append(llc::vcu0_t{(cnst llc::u0_t*)tail, llc::size(tail) - 1}));
+	if_fail_fe(ui.PendingConsole = llc::processBrokerCreate(ui.ProcessBroker, request, commandLineApp, commandLine));
+	llc::err_t submitted;
+	if_fail_e(submitted = llc::processBrokerRun(ui.ProcessBroker, ui.PendingConsole));
+	if(llc::failed(submitted)) {
+		if_fail_fe(llc::processBrokerClose(ui.ProcessBroker, ui.PendingConsole));
+		ui.PendingConsole = -1;
+		rtrn submitted;
+	}
+	ui.ConsoleLineOpen = false;
 	llc::string prompt = {};
 	if_fail_fe(llc::append_strings(prompt, ui.ConsoleFolder, "> ", command));
 	if_fail_fe(llsConsoleWrite(ui, prompt));
 	rtrn llsConsoleWrite(ui, "Command running...");
 }
 
-sttc llc::err_t llsConsolePoll(SLLSGUI & ui) {
-	if(!ui.PendingConsole || !ui.PendingConsole->Status.load(std::memory_order_acquire)) rtrn 0;
-	std::shared_ptr<SConsoleWork> completed = ui.PendingConsole;
-	ui.PendingConsole.reset();
-	if_fail_fe(llsConsoleOutputAppend(ui, completed->Job.Response));
-	if_fail_fe(llsConsoleOutputAppend(ui, completed->Job.ErrorOutput));
-	if(completed->Status.load(std::memory_order_relaxed) < 0) if_fail_fe(llsConsoleWrite(ui, "Process launch failed."));
-	rtrn 0;
+sttc ::llc::err_t llsConsolePoll(SLLSGUI & ui) {
+	::llc::TProcessEventQueue events;
+	if_fail_fe(::llc::processBrokerCollect(ui.ProcessBroker, events));
+	rtrn events.for_each([&ui](const auto & event) -> ::llc::err_t {
+		::llc::vcu0_t data = event->Data;
+		::llc::err_t handle;
+		if_fail_fe(::llc::loadPOD(data, handle));
+		if_true_fef(handle != ui.PendingConsole, "Console job: %i. Event job: %i.", ui.PendingConsole, handle);
+		switch(event->Type) {
+		case ::llc::PROCESS_EVENT_Output: rtrn ::llsConsoleOutputAppend(ui, data);
+		case ::llc::PROCESS_EVENT_Error:
+			if_fail_fe(ui.ConsoleErrorOutput.append(data));
+			break;
+		case ::llc::PROCESS_EVENT_Complete: {
+			::llc::err_t result;
+			if_fail_fe(::llc::loadPOD(data, result));
+			if_fail_fe(::llc::processBrokerClose(ui.ProcessBroker, handle));
+			ui.PendingConsole = -1;
+			ui.ConsoleLineOpen = false;
+			if_fail_fe(::llsConsoleOutputAppend(ui, ui.ConsoleErrorOutput));
+			if_fail_fe(ui.ConsoleErrorOutput.clear());
+			ui.ConsoleLineOpen = false;
+			if_fail_ef(result, "Console job: %i.", handle);
+			break;
+		}
+		}
+		rtrn 0;
+	});
 }
-
 sttc llc::err_t llsConsoleCommand(SLLSGUI & ui) {
 	auto & gui = *ui.Framework.GUI;
 	llc::string command = ui.ConsoleInput.Text;
-	if(command == "clear") { if_fail_fe(ui.ConsoleLines.clear()); }
+	if(command == "clear") { if_fail_fe(ui.ConsoleLines.clear()); ui.ConsoleLineOpen = false; }
 	else if(command == "pwd") { if_fail_fe(llsConsoleWrite(ui, ui.ConsoleFolder)); }
 	else if(command == "help") { if_fail_fe(llsConsoleWrite(ui, "Commands: cd PATH, help, pwd, clear. Other commands run through the LLC process broker.")); }
 	else if(command.size() > 3 && llc::vcst_t{command.begin(), 3} == "cd ") {

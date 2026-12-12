@@ -1,5 +1,6 @@
 #include "llc_string_compose.h"
 #include "lcp_vs.h"
+#include "lcp_commands.h"
 #include "lcp_metrics.h"
 #include "lcp_text.h"
 #include "llc_json_expression.h"
@@ -562,17 +563,14 @@ llc::err_t lcpVSCall(cnst llc::SJSONReader & reader, llc::string & body, llc::er
 		llc::au0_t output;
 		llc::u2_t exitCode = 0;
 		if(llc::succeeded(status)) {
-			llc::SProcessBrokerJob process;
-			process.CommandLineApp = application;
-			process.CommandLine = command;
+			llc::au0_t request;
 			llc::as0_t environment;
 			llc::aobj<llc::vcst_t> environmentViews;
 			if_fail_fe(llc::viewsFromEnvp(environmentViews, environ));
 			if_fail_fe(llc::environmentBlock(environment, environmentViews));
-			if_fail_fe(process.Request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
-			status = llc::processBrokerRun(process);
-			if_fail_fe(output.append(process.Response));
-			if_fail_fe(output.append(process.ErrorOutput));
+			if_fail_fe(request.append((cnst llc::u0_t*)environment.begin(), environment.size()));
+			llc::u2_t processId = 0;
+		if_fail_e(status = lcpProcess(application, command, request, output, processId, exitCode));
 		}
 		if_fail_fe(lcpMetricsRecord(COMMUNICATION_CHANNEL::Process, true, output));
 		if_fail_fe(lcpVSBuildSummary({(cnst llc::sc_t*)output.begin(), output.size()}, status, exitCode, text));
