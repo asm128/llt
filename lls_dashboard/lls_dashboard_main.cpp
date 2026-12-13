@@ -120,7 +120,7 @@ sttc llc::err_t dashboardCommandRequest(cnst llc::SJSONReader & layout, llc::vcs
 	if_fail_fe(llc::jsonExpressionResolve("mcp.request", layout, 0, format));
 	llc::string decodedFormat;
 	if_fail_fe(lcpStringDecode(format, decodedFormat));
-	if_fail_fe(llc::jsonStringFormat(format, input, 0, request));
+	if_fail_fe(llc::jsonStringCompose(format, input, 0, request));
 	if_fail_fe(dashboardTemplateSanitize(request));
 	llc::SJSONReader check;
 	rtrn llc::readerRead(check.Reader, request, llc::jsonReaderRulesSet(check.Reader), (llc::u1_t)llc::JSON_PARSE_STRICT);

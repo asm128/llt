@@ -60,8 +60,8 @@ llc::err_t lcpToolsLoad(llc::vcst_t fileName) {
 		cnst llc::err_t item = llc::jsonArrayValueGet(file.Reader, array, i);
 		if_fail_fe(item);
 		if_fail_fe(llc::clear(ToolNames[i], ToolTitles[i]));
-		if_fail_fe(llc::jsonStringFormat("{name}", file.Reader, item, ToolNames[i]));
-		if_fail_fe(llc::jsonStringFormat("{title}", file.Reader, item, ToolTitles[i]));
+		if_fail_fe(llc::jsonStringCompose("{name}", file.Reader, item, ToolNames[i]));
+		if_fail_fe(llc::jsonStringCompose("{title}", file.Reader, item, ToolTitles[i]));
 		llc::string searchable;
 		if_fail_fe(llc::jsonWrite(file.Reader[(llc::u2_t)item], file.Reader.Reader.View, searchable));
 		if_fail_fe(lcpWordIndex(i, searchable));
