@@ -20,7 +20,7 @@ llc::err_t llsSurfaceUpdate(SLLSGUISurface & surface, llc::SGUI & parent, llc::c
 	if(visible) {
 		cnst auto size = area.Size.u2();
 		if(surface.Target.metrics() != size) { if_fail_fe(surface.Target.resize(size)); }
-		if_fail_fe(llc::guiUpdateMetrics(surface.GUI, size.u1(), surface.GUI.LastSize != size.u1()));
+		if_fail_fe(llc::guiUpdateMetrics(surface.GUI, size.u1(), false));
 	}
 	rtrn llc::guiProcessInput(surface.GUI, surface.Input);
 }
